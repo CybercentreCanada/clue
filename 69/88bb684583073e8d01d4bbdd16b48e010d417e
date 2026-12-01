@@ -1,0 +1,33 @@
+api/clue/services/mongo_service.py
+  s_56d8c1b1a7af30::t_5f0274fdd64136 7,219,260,268-279,282,287-292,301
+api/test/integration/services/test_mongo_service.py
+  s_56d8c1b1a7af30::t_c507e034621ef9 400-402,404,406-424,426-427,429-433,435-440,444,446-447,449-455,482,507-511,514-516,518,522
+ui/src/lib/database/replication.integration.test.ts
+  s_56d8c1b1a7af30::t_b02951ffaca57a 33
+  s_56d8c1b1a7af30::t_61cdb17684a43c 1-2,4-5,7,34-46,48-73,76,89-91,93-96,98-101,103-106,115-118
+  s_c2eb2a22140b9c::t_504aaa5aeb5822 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6988bb684583073e8d01d4bbdd16b48e010d417e",
+  "prompts": {},
+  "sessions": {
+    "s_56d8c1b1a7af30": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcd317ee0ffebK70suc2e4YuSE",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_c2eb2a22140b9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcda4c221ffe1KANtaAaEIEuAu",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": null
+    }
+  }
+}
