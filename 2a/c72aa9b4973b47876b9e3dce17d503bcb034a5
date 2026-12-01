@@ -1,0 +1,56 @@
+api/test/integration/services/test_mongo_service.py
+  s_c2eb2a22140b9c::t_ab73480dc53804 407,409
+  s_c2eb2a22140b9c::t_9506af33a0bacc 436-440,442
+  s_c2eb2a22140b9c::t_fdbcd2a70573e7 512-528
+  s_c2eb2a22140b9c::t_c8c98be7b8506b 529
+  s_c2eb2a22140b9c::t_bb76cae0abc96c 530-537,539-541,548
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 422
+  s_c2eb2a22140b9c::t_71f9cc7b1b5666 455-480,487-498
+  s_c2eb2a22140b9c::t_438b38b39eec57 11,499-511
+  s_c2eb2a22140b9c::t_1462577d467c19 427-435,441,443-454
+  s_c2eb2a22140b9c::t_7248c9f47da163 538,542-547
+  s_c2eb2a22140b9c::t_dbc55d2f6f8673 395-406,408,410-421,423-426
+mkdocs/docs/developer/design/replication.fr.md
+  s_c2eb2a22140b9c::t_d78a500202ee55 68-70
+  s_c2eb2a22140b9c::t_66b2f10ab25271 54-55
+  s_c2eb2a22140b9c::t_7248c9f47da163 58-67,71
+api/clue/services/mongo_service.py
+  s_c2eb2a22140b9c::t_1a1d94ae52bb60 219-220,222-245,247-262
+  s_c2eb2a22140b9c::t_89e0ce25b93db7 369
+  s_c2eb2a22140b9c::t_db99526c63b864 15,221,276,293-303,377-378
+  s_c2eb2a22140b9c::t_84985bda26e6c8 246
+  s_c2eb2a22140b9c::t_66b2f10ab25271 142-146,330-331
+  s_c2eb2a22140b9c::t_0dac4a7ff768bd 141,272-274,278-281,317-329,332-333
+  s_c2eb2a22140b9c::t_9b8071d8ebc092 11,270-271,334-335,376,379,381
+  s_c2eb2a22140b9c::t_04e6c854cf3f63 275,277,282-292,304-316
+mkdocs/docs/developer/design/replication.en.md
+  s_c2eb2a22140b9c::t_d78a500202ee55 66-67
+  s_c2eb2a22140b9c::t_66b2f10ab25271 54-55
+  s_c2eb2a22140b9c::t_7248c9f47da163 58-65,68
+ui/src/lib/database/replication.test.ts
+  s_c2eb2a22140b9c::t_f9264bc9280417 860-877
+ui/src/lib/database/replication.integration.test.ts
+  s_c2eb2a22140b9c::t_504aaa5aeb5822 1-53,59-93
+  s_c2eb2a22140b9c::t_e013b141922c04 94-133
+  s_c2eb2a22140b9c::t_3489bb50d2aac6 54-58
+ui/src/lib/database/replication.ts
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 45,167
+api/clue/cronjobs/expiry.py
+  s_c2eb2a22140b9c::t_0dac4a7ff768bd 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2ac72aa9b4973b47876b9e3dce17d503bcb034a5",
+  "prompts": {},
+  "sessions": {
+    "s_c2eb2a22140b9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcda4c221ffe1KANtaAaEIEuAu",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": null
+    }
+  }
+}
