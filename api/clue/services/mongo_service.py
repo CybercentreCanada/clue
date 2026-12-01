@@ -4,6 +4,7 @@ load_dotenv()
 
 import json
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
 
@@ -12,7 +13,6 @@ from pymongo import ASCENDING, DESCENDING, MongoClient, ReturnDocument
 from pymongo.collection import Collection
 from pymongo.errors import ConnectionFailure
 from redis.client import PubSub
-from redis.lock import Lock
 
 from clue.common.exceptions import ClueRuntimeError, ClueValueError
 from clue.common.logging import get_logger
@@ -216,9 +216,7 @@ def push(user: str, collection: str, change_rows: list[ChangeRow]) -> list[Selec
 
     user_collection = _get_collection(user, collection)
 
-    redis = get_redis()
-    with redis.lock(f"clue:expiry:{user}-{collection}", timeout=300, blocking_timeout=30) as lock:
-        _publish_pending_expiries(user, collection, user_collection, lock)
+    with _collection_lock(user, collection, user_collection) as lock:
         with user_collection.database.client.start_session() as session:
             with session.start_transaction():
                 try:
@@ -259,7 +257,7 @@ def push(user: str, collection: str, change_rows: list[ChangeRow]) -> list[Selec
 
         if len(event.documents) > 0:
             logger.info("Publishing event")
-            redis.publish(f"{user}-{collection}", event.model_dump_json(by_alias=True, exclude_none=True))
+            get_redis().publish(f"{user}-{collection}", event.model_dump_json(by_alias=True, exclude_none=True))
 
     if len(conflicts) > 0:
         logger.info("Returning %s conflicts", len(conflicts))
@@ -267,48 +265,40 @@ def push(user: str, collection: str, change_rows: list[ChangeRow]) -> list[Selec
     return conflicts
 
 
+@contextmanager
+def _collection_lock(user: str, collection: str, user_collection: Collection[dict[str, Any]]):
+    """Serialize collection mutations/sweeps and retry pending expiry notifications first."""
+    with get_redis().lock(f"clue:expiry:{user}-{collection}", timeout=300, blocking_timeout=30) as lock:
+        for record in user_collection.find({"_expiry_notification_pending": True}).sort(
+            [("updated_at", ASCENDING), ("id", ASCENDING)]
+        ):
+            lock.extend(300, replace_ttl=True)
+            _publish_expiry(user, collection, user_collection, record)
+        yield lock
+
+
 def _expire_collection(user: str, collection: str, user_collection: Collection[dict[str, Any]]) -> None:
     """Tombstone expired documents and publish them in checkpoint order."""
-    redis = get_redis()
-    # Multiple API workers and pulls can sweep the same collection concurrently.
-    # Serialize them so notifications and their checkpoints remain ordered.
-    with redis.lock(f"clue:expiry:{user}-{collection}", timeout=300, blocking_timeout=30) as lock:
-        _publish_pending_expiries(user, collection, user_collection, lock)
-
+    with _collection_lock(user, collection, user_collection) as lock:
         latest = user_collection.find_one({}, sort=[("updated_at", DESCENDING)])
         updated_at = max(generate_updated_at(), (latest or {}).get("updated_at", 0) + 1)
         now = datetime.now(timezone.utc)
 
-        while True:
+        while record := user_collection.find_one_and_update(
+            {"_deleted": False, "expiry": {"$lte": now}},
+            {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
+            sort=[("id", ASCENDING)],
+            return_document=ReturnDocument.AFTER,
+        ):
             lock.extend(300, replace_ttl=True)
-            record = user_collection.find_one_and_update(
-                {"_deleted": False, "expiry": {"$lte": now}},
-                {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
-                sort=[("id", ASCENDING)],
-                return_document=ReturnDocument.AFTER,
-            )
-            if not record:
-                break
             _publish_expiry(user, collection, user_collection, record)
-
-
-def _publish_pending_expiries(
-    user: str, collection: str, user_collection: Collection[dict[str, Any]], lock: Lock
-) -> None:
-    """Retry notifications before publishing any newer checkpoint."""
-    for record in user_collection.find({"_expiry_notification_pending": True}).sort(
-        [("updated_at", ASCENDING), ("id", ASCENDING)]
-    ):
-        lock.extend(300, replace_ttl=True)
-        _publish_expiry(user, collection, user_collection, record)
 
 
 def _publish_expiry(user: str, collection: str, user_collection: Collection[dict[str, Any]], record: dict) -> None:
     """Publish a tombstone and clear its durable notification marker after success."""
     document = SelectorDocument.model_validate(record)
     event = PublishEvent(documents=[document], checkpoint=Checkpoint(id=document.id, updated_at=document.updated_at))
-    payload = event.model_dump(mode="json", by_alias=True, exclude_none=True)
-    payload["resync"] = True
+    payload = {**event.model_dump(mode="json", by_alias=True, exclude_none=True), "resync": True}
     get_redis().publish(f"{user}-{collection}", json.dumps(payload))
     user_collection.update_one(
         {"_id": record["_id"], "updated_at": document.updated_at, "_expiry_notification_pending": True},
