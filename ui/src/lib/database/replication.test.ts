@@ -857,6 +857,24 @@ describe('replicateSelectorCollection', () => {
       expect(emitted).toEqual([event]);
     });
 
+    it('should request a pull for an expiry notification instead of advancing the stream checkpoint', async () => {
+      await replicateSelectorCollection(DUMMY_ID, buildMockCollection(), buildMockConfig());
+      const emitted: unknown[] = [];
+      capturedConfig.pull.stream$.subscribe((event: unknown) => emitted.push(event));
+
+      const tombstone = { ...buildSelectorDoc('expired', 1200), _deleted: true };
+      xhrInstances[0].responseText =
+        JSON.stringify({
+          id: 1,
+          documents: [tombstone],
+          checkpoint: { id: 'expired', updated_at: 1200 },
+          resync: true
+        }) + '\n';
+      xhrInstances[0].onprogress?.();
+
+      expect(emitted).toEqual(['RESYNC']);
+    });
+
     it('should normalize the server checkpoint wire shape and reset backoff for valid events', async () => {
       await replicateSelectorCollection(DUMMY_ID, buildMockCollection(), buildMockConfig());
       const emitted: unknown[] = [];

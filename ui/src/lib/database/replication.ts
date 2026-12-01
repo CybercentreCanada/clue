@@ -42,6 +42,7 @@ const buildRequestConfig = (config: DatabaseConfig): AxiosRequestConfig => {
 
 interface EventStreamEntry extends DocumentsWithCheckpoint<SelectorDocType, Checkpoint> {
   id: number;
+  resync?: boolean;
 }
 
 const parseStreamEvent = (line: string): EventStreamEntry | null => {
@@ -163,7 +164,7 @@ const stream = (collection: SelectorCollection, config: DatabaseConfig) => {
         }
 
         loggedEvents.push(event.id);
-        stream$.next(event);
+        stream$.next(event.resync === true ? 'RESYNC' : event);
       }
     };
 

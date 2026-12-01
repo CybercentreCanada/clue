@@ -8,6 +8,7 @@ import json
 import threading
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -392,11 +393,159 @@ class TestPush:
 
 
 # ---------------------------------------------------------------------------
+# expiry sweep
+# ---------------------------------------------------------------------------
+
+
+def test_expiry_sweep_notifies_connected_clients_and_preserves_live_documents(test_user, live_redis):
+    now = datetime.now(timezone.utc)
+    expired = _make_doc(id="expired", updated_at=int(now.timestamp()) - 10, expiry=now - timedelta(seconds=1))
+    future = _make_doc(id="future", expiry=now + timedelta(hours=1))
+    no_expiry = _make_doc(id="no-expiry", expiry=None)
+    mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc) for doc in (expired, future, no_expiry)])
+
+    pubsub = live_redis.pubsub()
+    pubsub.subscribe(f"{test_user}-selectors")
+    assert pubsub.get_message(timeout=2)["type"] == "subscribe"
+    try:
+        with patch.object(config.ui, "replication", True):
+            mongo_service.expire_documents()
+        message = pubsub.get_message(timeout=2)
+    finally:
+        pubsub.close()
+
+    assert message is not None
+    event = json.loads(message["data"])
+    assert [doc["id"] for doc in event["documents"]] == ["expired"]
+    assert event["documents"][0]["_deleted"] is True
+    assert event["checkpoint"]["updated_at"] > expired.updated_at
+    assert event["resync"] is True
+    results = mongo_service.pull(test_user, "selectors", None, 0, 100, omit_deleted=True)
+    assert {doc.id for doc in results} == {"future", "no-expiry"}
+
+
+def test_expiry_sweep_retries_notification_after_publish_failure(test_user, live_redis):
+    now = datetime.now(timezone.utc)
+    expired = _make_doc(id="expired", expiry=now - timedelta(seconds=1))
+    mongo_service.push(test_user, "selectors", [_make_row(new_doc=expired)])
+    pubsub = live_redis.pubsub()
+    pubsub.subscribe(f"{test_user}-selectors")
+    assert pubsub.get_message(timeout=2)["type"] == "subscribe"
+
+    try:
+        with (
+            patch.object(config.ui, "replication", True),
+            patch.object(mongo_service, "get_redis", return_value=live_redis),
+        ):
+            with patch.object(live_redis, "publish", side_effect=RuntimeError("publish failed")) as publish:
+                mongo_service.expire_documents()
+                assert publish.called
+            mongo_service.expire_documents()
+        message = pubsub.get_message(timeout=2)
+    finally:
+        pubsub.close()
+
+    assert message is not None
+    event = json.loads(message["data"])
+    assert event["resync"] is True
+    assert event["documents"][0]["id"] == "expired"
+    assert event["documents"][0]["_deleted"] is True
+
+
+def test_push_retries_pending_expiry_before_publishing_newer_checkpoint(test_user, live_redis):
+    now = datetime.now(timezone.utc)
+    expired = _make_doc(id="expired", expiry=now - timedelta(seconds=1))
+    mongo_service.push(test_user, "selectors", [_make_row(new_doc=expired)])
+    pubsub = live_redis.pubsub()
+    pubsub.subscribe(f"{test_user}-selectors")
+    assert pubsub.get_message(timeout=2)["type"] == "subscribe"
+
+    try:
+        with (
+            patch.object(config.ui, "replication", True),
+            patch.object(mongo_service, "get_redis", return_value=live_redis),
+        ):
+            with patch.object(live_redis, "publish", side_effect=RuntimeError("publish failed")):
+                mongo_service.expire_documents()
+            mongo_service.push(test_user, "selectors", [_make_row(new_doc=_make_doc(id="fresh", expiry=None))])
+        events = [json.loads(pubsub.get_message(timeout=2)["data"]) for _ in range(2)]
+    finally:
+        pubsub.close()
+
+    assert events[0]["resync"] is True
+    assert events[0]["documents"][0]["id"] == "expired"
+    assert events[1]["documents"][0]["id"] == "fresh"
+    assert events[1]["checkpoint"]["updated_at"] > events[0]["checkpoint"]["updated_at"]
+
+
+# ---------------------------------------------------------------------------
 # pull
 # ---------------------------------------------------------------------------
 
 
 class TestPull:
+    @pytest.fixture(autouse=True)
+    def replication_enabled(self):
+        with patch.object(config.ui, "replication", True):
+            yield
+
+    def test_expiry_is_not_processed_when_replication_disabled(self, test_user, live_redis):
+        doc = _make_doc(expiry=datetime.now(timezone.utc) - timedelta(seconds=1))
+        mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc)])
+        with patch.object(config.ui, "replication", False):
+            results = mongo_service.pull(test_user, "selectors", None, 0, 100)
+        assert len(results) == 1 and not results[0].deleted
+
+    def test_expired_document_is_returned_as_tombstone_after_checkpoint(self, test_user, live_redis):
+        now = datetime.now(timezone.utc)
+        doc = _make_doc(id="expired", updated_at=int(now.timestamp()) - 10, expiry=now - timedelta(seconds=1))
+        mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc)])
+
+        results = mongo_service.pull(test_user, "selectors", id=doc.id, updated_at=doc.updated_at, batch_size=100)
+
+        assert len(results) == 1
+        assert results[0].id == doc.id
+        assert results[0].deleted is True
+        assert results[0].updated_at > doc.updated_at
+        assert mongo_service.pull(test_user, "selectors", None, 0, 100, omit_deleted=True) == []
+
+    def test_expired_tombstones_are_paginated_after_latest_checkpoint(self, test_user, live_redis):
+        now = datetime.now(timezone.utc)
+        checkpoint = int(now.timestamp()) + 100
+        docs = [
+            _make_doc(id="a", updated_at=100, expiry=now - timedelta(seconds=1)),
+            _make_doc(id="b", updated_at=100, expiry=now - timedelta(seconds=1)),
+            _make_doc(id="z", updated_at=checkpoint, expiry=None),
+        ]
+        mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc) for doc in docs])
+
+        first = mongo_service.pull(test_user, "selectors", id="z", updated_at=checkpoint, batch_size=1)
+        assert len(first) == 1 and first[0].id == "a" and first[0].deleted
+        second = mongo_service.pull(
+            test_user, "selectors", id=first[0].id, updated_at=first[0].updated_at, batch_size=1
+        )
+        assert len(second) == 1 and second[0].id == "b" and second[0].deleted
+        assert mongo_service.pull(test_user, "selectors", id="b", updated_at=second[0].updated_at, batch_size=1) == []
+
+    def test_new_document_is_visible_after_expiry_checkpoint(self, test_user, live_redis):
+        now = datetime.now(timezone.utc)
+        timestamp = int(now.timestamp())
+        expired = _make_doc(id="expired", updated_at=timestamp, expiry=now - timedelta(seconds=1))
+        mongo_service.push(test_user, "selectors", [_make_row(new_doc=expired)])
+        tombstone = mongo_service.pull(test_user, "selectors", None, 0, 100)[0]
+
+        fresh = _make_doc(id="fresh", updated_at=timestamp, expiry=None)
+        conflicts = mongo_service.push(test_user, "selectors", [_make_row(new_doc=fresh)])
+
+        results = mongo_service.pull(test_user, "selectors", tombstone.id, tombstone.updated_at, 100)
+        assert [doc.id for doc in results] == ["fresh"]
+        assert conflicts == results  # The client receives the server-assigned checkpoint in its master state.
+
+        updated = results[0].model_copy(update={"value": "5.6.7.8"})
+        conflicts = mongo_service.push(test_user, "selectors", [_make_row(new_doc=updated, assumed=results[0])])
+        assert conflicts[0].value == "5.6.7.8"
+        assert conflicts[0].updated_at > results[0].updated_at
+
     def test_returns_pushed_documents(self, test_user, live_redis):
         doc = _make_doc(value="9.9.9.9")
         mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc)])
