@@ -1,0 +1,34 @@
+api/clue/cronjobs/expiry.py
+  s_c2eb2a22140b9c::t_0dac4a7ff768bd 1-8
+api/clue/services/mongo_service.py
+  s_c2eb2a22140b9c::t_9b8071d8ebc092 11,260-261,297-298,339-341,343
+  s_c2eb2a22140b9c::t_0dac4a7ff768bd 140,262-277,281-296
+  s_c2eb2a22140b9c::t_89e0ce25b93db7 332
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 278-280
+ui/src/lib/database/replication.test.ts
+  s_c2eb2a22140b9c::t_f9264bc9280417 860-877
+ui/src/lib/database/replication.ts
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 45,167
+api/test/integration/services/test_mongo_service.py
+  s_c2eb2a22140b9c::t_fdbcd2a70573e7 446-463
+  s_c2eb2a22140b9c::t_dbc55d2f6f8673 395-406,408,410-421,423-426
+  s_c2eb2a22140b9c::t_438b38b39eec57 11,433-445
+  s_c2eb2a22140b9c::t_ab73480dc53804 407,409
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 422
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "87d43b86225dd15bc9f078275e3efece3b41866d",
+  "prompts": {},
+  "sessions": {
+    "s_c2eb2a22140b9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcda4c221ffe1KANtaAaEIEuAu",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
