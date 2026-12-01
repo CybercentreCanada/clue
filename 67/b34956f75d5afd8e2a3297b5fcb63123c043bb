@@ -1,0 +1,52 @@
+ui/src/lib/database/replication.test.ts
+  s_c2eb2a22140b9c::t_f9264bc9280417 860-877
+mkdocs/docs/developer/design/replication.en.md
+  s_c2eb2a22140b9c::t_66b2f10ab25271 54-55
+  s_c2eb2a22140b9c::t_7248c9f47da163 58-68
+api/clue/services/mongo_service.py
+  s_c2eb2a22140b9c::t_89e0ce25b93db7 361
+  s_c2eb2a22140b9c::t_66b2f10ab25271 141-145,322-323
+  s_c2eb2a22140b9c::t_04e6c854cf3f63 273-274,276-278,280,285-308
+  s_c2eb2a22140b9c::t_9b8071d8ebc092 11,268-269,326-327,368-370,372
+  s_c2eb2a22140b9c::t_1a1d94ae52bb60 218-260
+  s_c2eb2a22140b9c::t_bb76cae0abc96c 275,279
+  s_c2eb2a22140b9c::t_0dac4a7ff768bd 140,270-272,281-284,309-321,324-325
+ui/src/lib/database/replication.ts
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 45,167
+api/test/integration/services/test_mongo_service.py
+  s_c2eb2a22140b9c::t_9a6ade1f0fa95e 422
+  s_c2eb2a22140b9c::t_dbc55d2f6f8673 395-406,408,410-421,423-426
+  s_c2eb2a22140b9c::t_438b38b39eec57 11,461-473
+  s_c2eb2a22140b9c::t_7248c9f47da163 500,504-509
+  s_c2eb2a22140b9c::t_bb76cae0abc96c 492-499,501-503,510
+  s_c2eb2a22140b9c::t_ab73480dc53804 407,409
+  s_c2eb2a22140b9c::t_1462577d467c19 427-435,441,443-454
+  s_c2eb2a22140b9c::t_fdbcd2a70573e7 474-490
+  s_c2eb2a22140b9c::t_9506af33a0bacc 436-440,442
+  s_c2eb2a22140b9c::t_c8c98be7b8506b 491
+api/clue/cronjobs/expiry.py
+  s_c2eb2a22140b9c::t_0dac4a7ff768bd 1-8
+ui/src/lib/database/replication.integration.test.ts
+  s_c2eb2a22140b9c::t_3489bb50d2aac6 54-58
+  s_c2eb2a22140b9c::t_e013b141922c04 94-133
+  s_c2eb2a22140b9c::t_504aaa5aeb5822 1-53,59-93
+mkdocs/docs/developer/design/replication.fr.md
+  s_c2eb2a22140b9c::t_66b2f10ab25271 54-55
+  s_c2eb2a22140b9c::t_7248c9f47da163 58-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "67b34956f75d5afd8e2a3297b5fcb63123c043bb",
+  "prompts": {},
+  "sessions": {
+    "s_c2eb2a22140b9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcda4c221ffe1KANtaAaEIEuAu",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": null
+    }
+  }
+}
