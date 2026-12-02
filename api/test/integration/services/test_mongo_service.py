@@ -503,6 +503,34 @@ class TestPull:
         assert len(second) == 1 and second[0].id == "b" and second[0].deleted
         assert mongo_service.pull(test_user, "selectors", id="b", updated_at=second[0].updated_at, batch_size=1) == []
 
+    def test_pull_returns_tombstones_when_expiry_publish_fails(self, test_user, live_redis):
+        now = datetime.now(timezone.utc)
+        docs = [
+            _make_doc(id="a", expiry=now - timedelta(seconds=1)),
+            _make_doc(id="b", expiry=now - timedelta(seconds=1)),
+        ]
+        mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc) for doc in docs])
+
+        pubsub = live_redis.pubsub()
+        pubsub.subscribe(f"{test_user}-selectors")
+        assert pubsub.get_message(timeout=2)["type"] == "subscribe"
+        try:
+            with (
+                patch.object(mongo_service, "get_redis", return_value=live_redis),
+                patch.object(live_redis, "publish", side_effect=RuntimeError("publish failed")),
+            ):
+                results = mongo_service.pull(test_user, "selectors", None, 0, 100)
+
+            assert [doc.id for doc in results] == ["a", "b"]
+            assert all(doc.deleted for doc in results)
+
+            mongo_service.expire_documents()
+            event = json.loads(pubsub.get_message(timeout=2)["data"])
+            assert event["resync"] is True
+            assert [doc["id"] for doc in event["documents"]] == ["a", "b"]
+        finally:
+            pubsub.close()
+
     def test_new_document_is_visible_after_expiry_checkpoint(self, test_user, live_redis):
         now = datetime.now(timezone.utc)
         timestamp = int(now.timestamp())
@@ -702,7 +730,7 @@ class TestInvalidateExisting:
         ):
             mongo_service.invalidate_existing("user1", "selectors", selectors, sources)
 
-        lock.assert_called_once_with("user1", "selectors", collection)
+        lock.assert_called_once_with("user1", "selectors", collection, flush_pending=False)
         collection.update_many.assert_called_once()
         query, update = collection.update_many.call_args.args
         assert query == {
@@ -715,6 +743,40 @@ class TestInvalidateExisting:
         }
         assert update["$set"]["_deleted"] is True
         assert update["$set"]["updated_at"]
+        assert update["$set"]["_expiry_notification_pending"] is True
+
+    def test_invalidation_flushes_pending_resync_before_next_push(self, test_user, live_redis):
+        selectors = [Selector(type="ipv4", value="1.2.3.4")]
+        sources = [ExternalSource(name="plugin_a", url="http://plugin_a/")]
+
+        pubsub = live_redis.pubsub()
+        pubsub.subscribe(f"{test_user}-selectors")
+        assert pubsub.get_message(timeout=2)["type"] == "subscribe"
+        try:
+            with patch.object(config.ui, "replication", True):
+                mongo_service.push(
+                    test_user,
+                    "selectors",
+                    [_make_row(new_doc=_make_doc(id="stale", source="plugin_a", type="ipv4", value="1.2.3.4"))],
+                )
+                assert pubsub.get_message(timeout=2)["type"] == "message"
+
+                mongo_service.invalidate_existing(test_user, "selectors", selectors, sources)
+                mongo_service.push(
+                    test_user,
+                    "selectors",
+                    [_make_row(new_doc=_make_doc(id="replacement", source="plugin_a", type="ipv4", value="1.2.3.4"))],
+                )
+
+            first = json.loads(pubsub.get_message(timeout=2)["data"])
+            second = json.loads(pubsub.get_message(timeout=2)["data"])
+            assert first["resync"] is True
+            assert [doc["id"] for doc in first["documents"]] == ["stale"]
+            assert first["documents"][0]["_deleted"] is True
+            assert [doc["id"] for doc in second["documents"]] == ["replacement"]
+            assert second["checkpoint"]["updated_at"] > first["checkpoint"]["updated_at"]
+        finally:
+            pubsub.close()
 
     def test_invalidation_uses_monotonic_checkpoint_after_same_second_push(self, test_user, live_redis):
         timestamp = int(datetime.now(timezone.utc).timestamp())

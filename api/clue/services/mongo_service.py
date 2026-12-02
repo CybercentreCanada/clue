@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from flask import Response
-from pymongo import ASCENDING, DESCENDING, MongoClient, ReturnDocument
+from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.collection import Collection
 from pymongo.errors import ConnectionFailure
 from redis.client import PubSub
@@ -49,6 +49,7 @@ INITIALIZED_COLLECTIONS: set[str] = set()
 
 REDIS_EVENT_ID_KEY = "clue:event_id"
 _CONNECT_BACKOFF_BASE = 0.5  # seconds; delay = base * 2^attempt
+_EXPIRY_BATCH_SIZE = 250
 
 
 def _get_event_id() -> int:
@@ -266,14 +267,17 @@ def push(user: str, collection: str, change_rows: list[ChangeRow]) -> list[Selec
 
 
 @contextmanager
-def _collection_lock(user: str, collection: str, user_collection: Collection[dict[str, Any]]):
-    """Serialize collection mutations/sweeps and retry pending expiry notifications first."""
+def _collection_lock(
+    user: str,
+    collection: str,
+    user_collection: Collection[dict[str, Any]],
+    *,
+    flush_pending: bool = True,
+):
+    """Serialize collection mutations/sweeps and optionally retry pending expiry notifications first."""
     with get_redis().lock(f"clue:expiry:{user}-{collection}", timeout=300, blocking_timeout=30) as lock:
-        for record in user_collection.find({"_expiry_notification_pending": True}).sort(
-            [("updated_at", ASCENDING), ("id", ASCENDING)]
-        ):
-            lock.extend(300, replace_ttl=True)
-            _publish_expiry(user, collection, user_collection, record)
+        if flush_pending:
+            _flush_pending_expiry_notifications(user, collection, user_collection, lock, raise_on_error=True)
         yield lock
 
 
@@ -284,39 +288,55 @@ def _next_updated_at(user_collection: Collection[dict[str, Any]]) -> int:
 
 
 def _expire_collection(user: str, collection: str, user_collection: Collection[dict[str, Any]]) -> None:
-    """Tombstone expired documents and publish them in checkpoint order."""
-    with _collection_lock(user, collection, user_collection) as lock:
+    """Tombstone expired documents and publish pending resync notifications in checkpoint order."""
+    with _collection_lock(user, collection, user_collection, flush_pending=False) as lock:
         updated_at = _next_updated_at(user_collection)
         now = datetime.now(timezone.utc)
-        candidate_ids = [
-            doc["_id"]
-            for doc in user_collection.find(
-                {"_deleted": False, "expiry": {"$lte": now}},
-                {"_id": 1},
-            ).sort([("id", ASCENDING)])
-        ]
-
-        for doc_id in candidate_ids:
-            lock.extend(300, replace_ttl=True)
-            record = user_collection.find_one_and_update(
-                {"_id": doc_id, "_deleted": False, "expiry": {"$lte": now}},
-                {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
-                return_document=ReturnDocument.AFTER,
-            )
-            if record is not None:
-                _publish_expiry(user, collection, user_collection, record)
+        user_collection.update_many(
+            {"_deleted": False, "expiry": {"$lte": now}},
+            {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
+        )
+        _flush_pending_expiry_notifications(user, collection, user_collection, lock, raise_on_error=False)
 
 
-def _publish_expiry(user: str, collection: str, user_collection: Collection[dict[str, Any]], record: dict) -> None:
-    """Publish a tombstone and clear its durable notification marker after success."""
-    document = SelectorDocument.model_validate(record)
-    event = PublishEvent(documents=[document], checkpoint=Checkpoint(id=document.id, updated_at=document.updated_at))
-    payload = {**event.model_dump(mode="json", by_alias=True, exclude_none=True), "resync": True}
-    get_redis().publish(f"{user}-{collection}", json.dumps(payload))
-    user_collection.update_one(
-        {"_id": record["_id"], "updated_at": document.updated_at, "_expiry_notification_pending": True},
-        {"$unset": {"_expiry_notification_pending": ""}},
-    )
+def _flush_pending_expiry_notifications(
+    user: str,
+    collection: str,
+    user_collection: Collection[dict[str, Any]],
+    lock: Any,
+    *,
+    raise_on_error: bool,
+) -> None:
+    """Publish pending tombstone resync notifications in bounded checkpoint-ordered batches."""
+    while records := (
+        user_collection.find({"_expiry_notification_pending": True})
+        .sort([("updated_at", ASCENDING), ("id", ASCENDING)])
+        .limit(_EXPIRY_BATCH_SIZE)
+        .to_list()
+    ):
+        lock.extend(300, replace_ttl=True)
+        documents = [SelectorDocument.model_validate(record) for record in records]
+        last_doc = documents[-1]
+        event = PublishEvent(
+            documents=documents,
+            checkpoint=Checkpoint(id=last_doc.id, updated_at=last_doc.updated_at),
+        )
+        payload = {**event.model_dump(mode="json", by_alias=True, exclude_none=True), "resync": True}
+        try:
+            get_redis().publish(f"{user}-{collection}", json.dumps(payload))
+        except Exception:
+            if raise_on_error:
+                raise
+            logger.exception("Failed to publish expiry notification for %s-%s", user, collection)
+            return
+
+        user_collection.update_many(
+            {
+                "_id": {"$in": [record["_id"] for record in records]},
+                "_expiry_notification_pending": True,
+            },
+            {"$unset": {"_expiry_notification_pending": ""}},
+        )
 
 
 def expire_documents() -> None:
@@ -462,7 +482,7 @@ def invalidate_existing(
         selector_pairs = [{"type": selector.type, "value": selector.value} for selector in selectors]
         user_collection = _get_collection(user, collection)
 
-        with _collection_lock(user, collection, user_collection):
+        with _collection_lock(user, collection, user_collection, flush_pending=False):
             updated_at = _next_updated_at(user_collection)
             user_collection.update_many(
                 {
@@ -470,7 +490,7 @@ def invalidate_existing(
                     "_deleted": False,
                     "$or": selector_pairs,
                 },
-                {"$set": {"_deleted": True, "updated_at": updated_at}},
+                {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
             )
     except ClueRuntimeError:
         # ClueRuntimeError if mongodb isn't functional - we'll silently fail so enrichment can continue
