@@ -32,13 +32,6 @@ const LocalSection: FC = () => {
         onEdit={async value => setFlattenJson(JSON.parse(value))}
       />
       <TableRow>
-        <TableCell colSpan={3} sx={{ paddingTop: '0 !important' }}>
-          <Typography variant="caption" color="text.secondary">
-            {t('page.settings.local.hits.layout.description')}
-          </Typography>
-        </TableCell>
-      </TableRow>
-      <TableRow>
         <TableCell sx={CELL_SX} style={{ whiteSpace: 'nowrap' }}>
           {t('page.settings.local.results.count')}
         </TableCell>
