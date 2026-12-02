@@ -1,0 +1,21 @@
+ui/src/locales/en/translation.json
+  s_62559811f07dc7::t_51605be70a6263 78-85
+ui/src/locales/fr/translation.json
+  s_62559811f07dc7::t_1e4e9074850136 78-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8e3d5a289189904000eb08cc1c5a21e4868414d0",
+  "prompts": {},
+  "sessions": {
+    "s_62559811f07dc7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc8de44e9ffeQ0emyyIQEorUJj",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
