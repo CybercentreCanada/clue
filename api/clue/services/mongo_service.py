@@ -277,21 +277,34 @@ def _collection_lock(user: str, collection: str, user_collection: Collection[dic
         yield lock
 
 
+def _next_updated_at(user_collection: Collection[dict[str, Any]]) -> int:
+    """Return a monotonic updated_at strictly greater than any existing document."""
+    latest = user_collection.find_one({}, sort=[("updated_at", DESCENDING)])
+    return max(generate_updated_at(), (latest or {}).get("updated_at", 0) + 1)
+
+
 def _expire_collection(user: str, collection: str, user_collection: Collection[dict[str, Any]]) -> None:
     """Tombstone expired documents and publish them in checkpoint order."""
     with _collection_lock(user, collection, user_collection) as lock:
-        latest = user_collection.find_one({}, sort=[("updated_at", DESCENDING)])
-        updated_at = max(generate_updated_at(), (latest or {}).get("updated_at", 0) + 1)
+        updated_at = _next_updated_at(user_collection)
         now = datetime.now(timezone.utc)
+        candidate_ids = [
+            doc["_id"]
+            for doc in user_collection.find(
+                {"_deleted": False, "expiry": {"$lte": now}},
+                {"_id": 1},
+            ).sort([("id", ASCENDING)])
+        ]
 
-        while record := user_collection.find_one_and_update(
-            {"_deleted": False, "expiry": {"$lte": now}},
-            {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
-            sort=[("id", ASCENDING)],
-            return_document=ReturnDocument.AFTER,
-        ):
+        for doc_id in candidate_ids:
             lock.extend(300, replace_ttl=True)
-            _publish_expiry(user, collection, user_collection, record)
+            record = user_collection.find_one_and_update(
+                {"_id": doc_id, "_deleted": False, "expiry": {"$lte": now}},
+                {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
+                return_document=ReturnDocument.AFTER,
+            )
+            if record is not None:
+                _publish_expiry(user, collection, user_collection, record)
 
 
 def _publish_expiry(user: str, collection: str, user_collection: Collection[dict[str, Any]], record: dict) -> None:
@@ -447,15 +460,18 @@ def invalidate_existing(
     try:
         sources = [source.name for source in external_sources]
         selector_pairs = [{"type": selector.type, "value": selector.value} for selector in selectors]
+        user_collection = _get_collection(user, collection)
 
-        _get_collection(user, collection).update_many(
-            {
-                "source": {"$in": sources},
-                "_deleted": False,
-                "$or": selector_pairs,
-            },
-            {"$set": {"_deleted": True, "updated_at": generate_updated_at()}},
-        )
+        with _collection_lock(user, collection, user_collection):
+            updated_at = _next_updated_at(user_collection)
+            user_collection.update_many(
+                {
+                    "source": {"$in": sources},
+                    "_deleted": False,
+                    "$or": selector_pairs,
+                },
+                {"$set": {"_deleted": True, "updated_at": updated_at}},
+            )
     except ClueRuntimeError:
         # ClueRuntimeError if mongodb isn't functional - we'll silently fail so enrichment can continue
         pass

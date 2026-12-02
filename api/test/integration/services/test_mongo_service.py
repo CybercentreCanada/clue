@@ -422,6 +422,7 @@ class TestExpirySweep:
             _make_doc(id="no-expiry", expiry=None),
         )
         mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc) for doc in docs])
+        assert selectors_pubsub.get_message(timeout=2)["type"] == "message"
 
         mongo_service.expire_documents()
         event = json.loads(selectors_pubsub.get_message(timeout=2)["data"])
@@ -436,6 +437,7 @@ class TestExpirySweep:
     def test_retries_pending_expiry_after_publish_failure(self, test_user, live_redis, selectors_pubsub, retry_via):
         expired = _make_doc(id="expired", expiry=datetime.now(timezone.utc) - timedelta(seconds=1))
         mongo_service.push(test_user, "selectors", [_make_row(new_doc=expired)])
+        assert selectors_pubsub.get_message(timeout=2)["type"] == "message"
 
         with patch.object(mongo_service, "get_redis", return_value=live_redis):
             with patch.object(live_redis, "publish", side_effect=RuntimeError("publish failed")) as publish:
@@ -689,15 +691,18 @@ class TestInvalidateExisting:
 
     def test_marks_matching_cached_documents_as_deleted(self):
         collection = MagicMock()
+        collection.find_one.return_value = None
         selectors = [Selector(type="ipv4", value="1.2.3.4"), Selector(type="domain", value="example.com")]
         sources = [ExternalSource(name="plugin_a", url="http://plugin_a/")]
 
         with (
             patch.object(config.ui, "replication", True),
             patch("clue.services.mongo_service._get_collection", return_value=collection),
+            patch("clue.services.mongo_service._collection_lock") as lock,
         ):
             mongo_service.invalidate_existing("user1", "selectors", selectors, sources)
 
+        lock.assert_called_once_with("user1", "selectors", collection)
         collection.update_many.assert_called_once()
         query, update = collection.update_many.call_args.args
         assert query == {
@@ -710,6 +715,29 @@ class TestInvalidateExisting:
         }
         assert update["$set"]["_deleted"] is True
         assert update["$set"]["updated_at"]
+
+    def test_invalidation_uses_monotonic_checkpoint_after_same_second_push(self, test_user, live_redis):
+        timestamp = int(datetime.now(timezone.utc).timestamp())
+        docs = [
+            _make_doc(id="a", source="plugin_a", type="ipv4", value="1.2.3.4", updated_at=timestamp),
+            _make_doc(id="b", source="plugin_a", type="domain", value="example.com", updated_at=timestamp),
+        ]
+        selectors = [Selector(type="ipv4", value="1.2.3.4"), Selector(type="domain", value="example.com")]
+        sources = [ExternalSource(name="plugin_a", url="http://plugin_a/")]
+
+        with patch.object(config.ui, "replication", True):
+            mongo_service.push(test_user, "selectors", [_make_row(new_doc=doc) for doc in docs])
+            pulled = mongo_service.pull(test_user, "selectors", None, 0, 100)
+            latest = pulled[-1]
+            assert latest.updated_at == timestamp + 1
+
+            with patch("clue.services.mongo_service.generate_updated_at", return_value=timestamp):
+                mongo_service.invalidate_existing(test_user, "selectors", selectors, sources)
+
+            tombstones = mongo_service.pull(test_user, "selectors", latest.id, latest.updated_at, 100)
+
+        assert [doc.id for doc in tombstones] == ["a", "b"]
+        assert all(doc.deleted and doc.updated_at > latest.updated_at for doc in tombstones)
 
     def test_silently_ignores_mongo_runtime_errors(self):
         selectors = [Selector(type="ipv4", value="1.2.3.4")]
