@@ -1,0 +1,25 @@
+api/clue/services/mongo_service.py
+  s_202b89bf0ccd70::t_b796cf2c91bbfe 12,52
+  s_202b89bf0ccd70::t_f0575f5b95518d 270-277,279-280,291-292,295-299,301-339
+  s_202b89bf0ccd70::t_e2183efa08d97e 485,493
+api/test/integration/services/test_mongo_service.py
+  s_202b89bf0ccd70::t_67241a6803b7e0 506-533,752-755,778-779
+  s_202b89bf0ccd70::t_0485750573959c 749-751
+  s_202b89bf0ccd70::t_6c20cb18db74cc 756-758,775-777
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b90cf06a5e3a2422597a75ff3a5d40614bfb913d",
+  "prompts": {},
+  "sessions": {
+    "s_202b89bf0ccd70": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc8dff40affe6egGNiDCTbpJxE",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
