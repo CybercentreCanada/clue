@@ -813,6 +813,7 @@ description = "DNS toolkit"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
+markers = "extra == \"server\""
 files = [
     {file = "dnspython-2.9.2-py3-none-any.whl", hash = "sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8"},
     {file = "dnspython-2.9.2.tar.gz", hash = "sha256:8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9"},
@@ -1828,10 +1829,9 @@ virtualenv = ">=20.10.0"
 name = "prometheus-client"
 version = "0.20.0"
 description = "Python client for the Prometheus monitoring system."
-optional = true
+optional = false
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra == \"server\""
 files = [
     {file = "prometheus_client-0.20.0-py3-none-any.whl", hash = "sha256:cde524a85bce83ca359cc837f28b8c0db5cac7aa653a588fd7e84ba061c329e7"},
     {file = "prometheus_client-0.20.0.tar.gz", hash = "sha256:287629d00b147a32dcb2be0b9df905da599b2d82f80377083ec8463309a4bb89"},
@@ -3296,9 +3296,9 @@ files = [
 cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and python_version < \"3.14\"", "cffi (>=2.0.0b0) ; platform_python_implementation != \"PyPy\" and python_version >= \"3.14\""]
 
 [extras]
-server = ["PyYAML", "Werkzeug", "apscheduler", "authlib", "bcrypt", "flasgger", "flask-cors", "passlib", "prometheus-client", "pyjwt", "pymongo", "pyroute2", "python-baseconv", "pytz"]
+server = ["PyYAML", "Werkzeug", "apscheduler", "authlib", "bcrypt", "flasgger", "flask-cors", "passlib", "pyjwt", "pymongo", "pyroute2", "python-baseconv", "pytz"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "075569df0d94c109b56754623cb4e98b52f638d4065f48ee281caa31a70f6991"
+content-hash = "667d3a90b703d23e9426e3db7cdf91a6aeb2a19a588382b3680d5191d7caf0c8"
