@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.3](https://github.com/CybercentreCanada/clue/compare/ui-v1.5.2...ui-v1.5.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* propagate replicated selector expiry ([#158](https://github.com/CybercentreCanada/clue/issues/158)) ([ba31f5a](https://github.com/CybercentreCanada/clue/commit/ba31f5a2686fe096abe6301218180af0bc85ec76))
+* **ui:** add missing localization files ([8e3d5a2](https://github.com/CybercentreCanada/clue/commit/8e3d5a289189904000eb08cc1c5a21e4868414d0))
+
 ## [1.5.2](https://github.com/CybercentreCanada/clue/compare/ui-v1.5.1...ui-v1.5.2) (2026-11-24)
 
 
