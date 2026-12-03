@@ -51,8 +51,23 @@ La réplication porte principalement sur les entités `SelectorDocument` stocké
 Champs clés pour la réplication :
 
 * `id` : UUID unique.
-* `updated_at` : Horodatage (secondes depuis l'époque) utilisé pour la résolution de conflits et les points de contrôle.
+* `updated_at` : Horodatage (initialement en secondes depuis l'époque) utilisé pour la résolution de conflits et les
+  points de contrôle; il peut être avancé au-delà de l'heure réelle pour préserver leur ordre.
 * `_deleted` : Indicateur de suppression logique (mappé sur `deleted` dans le modèle).
+
+### Expiration et rétention
+
+Les sélecteurs répliqués expirés sont supprimés logiquement plutôt que retirés de MongoDB. Une opération de nettoyage
+s'exécute chaque minute lorsque la réplication est activée, et les récupérations traitent également les documents
+expirés. Les marqueurs de suppression reçoivent un point de contrôle plus récent que les documents existants afin que
+les répliques hors ligne puissent les récupérer lors de leur prochaine synchronisation. Les notifications d'expiration
+demandent une resynchronisation aux clients connectés; les notifications échouées sont réessayées lors d'un nettoyage
+ultérieur. Les sélecteurs sans expiration ou dont l'expiration est future restent actifs. Les marqueurs de suppression
+sont conservés pour les répliques hors ligne.
+
+Lorsque la réplication est activée, l'API attribue un `updated_at` plus récent lorsqu'un horodatage envoyé se trouve
+derrière le point de contrôle actuel de la collection. Elle retourne l'état enregistré comme conflit pour que RxDB adopte
+l'horodatage attribué par le serveur.
 
 ## Points de terminaison de l'API
 

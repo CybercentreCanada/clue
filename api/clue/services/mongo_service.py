@@ -4,6 +4,7 @@ load_dotenv()
 
 import json
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
 
@@ -48,6 +49,7 @@ INITIALIZED_COLLECTIONS: set[str] = set()
 
 REDIS_EVENT_ID_KEY = "clue:event_id"
 _CONNECT_BACKOFF_BASE = 0.5  # seconds; delay = base * 2^attempt
+_EXPIRY_BATCH_SIZE = 250
 
 
 def _get_event_id() -> int:
@@ -137,6 +139,12 @@ def _get_collection(user: str, collection: str) -> Collection[dict[str, Any]]:
                 [("updated_at", DESCENDING), ("id", ASCENDING)], name="rxdb::updated_at+id"
             )
 
+        database[collection_name].create_index([("_deleted", ASCENDING), ("expiry", ASCENDING)], name="expiry")
+        database[collection_name].create_index(
+            [("_expiry_notification_pending", ASCENDING)],
+            name="expiry::pending",
+            partialFilterExpression={"_expiry_notification_pending": True},
+        )
         INITIALIZED_COLLECTIONS.add(collection_name)
 
     return database[collection_name]
@@ -209,51 +217,143 @@ def push(user: str, collection: str, change_rows: list[ChangeRow]) -> list[Selec
 
     user_collection = _get_collection(user, collection)
 
-    with user_collection.database.client.start_session() as session:
-        with session.start_transaction():
-            try:
-                for row in change_rows:
-                    existing_record = user_collection.find_one({"id": row.new_document_state.id}, session=session)
+    with _collection_lock(user, collection, user_collection) as lock:
+        with user_collection.database.client.start_session() as session:
+            with session.start_transaction():
+                try:
+                    latest = user_collection.find_one({}, sort=[("updated_at", DESCENDING)], session=session)
+                    latest_updated_at = (latest or {}).get("updated_at", 0)
+                    for row in change_rows:
+                        lock.extend(300, replace_ttl=True)
+                        existing_record = user_collection.find_one({"id": row.new_document_state.id}, session=session)
 
-                    existing_selector: SelectorDocument | None = None
-                    if existing_record:
-                        existing_selector = SelectorDocument.model_validate(existing_record)
+                        existing_selector: SelectorDocument | None = None
+                        if existing_record:
+                            existing_selector = SelectorDocument.model_validate(existing_record)
 
-                        if not row.assumed_master_state:
-                            conflicts.append(existing_selector)
-                            continue
-                        elif (
-                            row.assumed_master_state
-                            and existing_selector.updated_at != row.assumed_master_state.updated_at
-                        ):
-                            conflicts.append(existing_selector)
-                            continue
+                            if not row.assumed_master_state:
+                                conflicts.append(existing_selector)
+                                continue
+                            elif (
+                                row.assumed_master_state
+                                and existing_selector.updated_at != row.assumed_master_state.updated_at
+                            ):
+                                conflicts.append(existing_selector)
+                                continue
 
-                    data = _to_mongo_doc(row.new_document_state.model_dump(mode="python", by_alias=True))
-                    user_collection.replace_one(
-                        {"id": row.new_document_state.id},
-                        data,
-                        upsert=True,
-                        session=session,
-                    )
-                    event.documents.append(row.new_document_state)
-                    event.checkpoint = Checkpoint(
-                        id=row.new_document_state.id,
-                        updated_at=row.new_document_state.updated_at,
-                    )
-            except Exception:
-                logger.exception("Exception on push transaction to %s-%s", user, collection)
-                session.abort_transaction()
-                raise
+                        document = row.new_document_state
+                        if config.ui.replication and document.updated_at <= latest_updated_at:
+                            document = document.model_copy(update={"updated_at": latest_updated_at + 1})
+                            # RxDB must learn the server-assigned state before its next push.
+                            conflicts.append(document)
+                        latest_updated_at = document.updated_at
+                        data = _to_mongo_doc(document.model_dump(mode="python", by_alias=True))
+                        user_collection.replace_one({"id": document.id}, data, upsert=True, session=session)
+                        event.documents.append(document)
+                        event.checkpoint = Checkpoint(id=document.id, updated_at=document.updated_at)
+                except Exception:
+                    logger.exception("Exception on push transaction to %s-%s", user, collection)
+                    session.abort_transaction()
+                    raise
 
-    if len(event.documents) > 0:
-        logger.info("Publishing event")
-        get_redis().publish(f"{user}-{collection}", event.model_dump_json(by_alias=True, exclude_none=True))
+        if len(event.documents) > 0:
+            logger.info("Publishing event")
+            get_redis().publish(f"{user}-{collection}", event.model_dump_json(by_alias=True, exclude_none=True))
 
     if len(conflicts) > 0:
         logger.info("Returning %s conflicts", len(conflicts))
 
     return conflicts
+
+
+@contextmanager
+def _collection_lock(
+    user: str,
+    collection: str,
+    user_collection: Collection[dict[str, Any]],
+    *,
+    flush_pending: bool = True,
+):
+    """Serialize collection mutations/sweeps and optionally retry pending expiry notifications first."""
+    with get_redis().lock(f"clue:expiry:{user}-{collection}", timeout=300, blocking_timeout=30) as lock:
+        if flush_pending:
+            _flush_pending_expiry_notifications(user, collection, user_collection, lock, raise_on_error=True)
+        yield lock
+
+
+def _next_updated_at(user_collection: Collection[dict[str, Any]]) -> int:
+    """Return a monotonic updated_at strictly greater than any existing document."""
+    latest = user_collection.find_one({}, sort=[("updated_at", DESCENDING)])
+    return max(generate_updated_at(), (latest or {}).get("updated_at", 0) + 1)
+
+
+def _expire_collection(user: str, collection: str, user_collection: Collection[dict[str, Any]]) -> None:
+    """Tombstone expired documents and publish pending resync notifications in checkpoint order."""
+    with _collection_lock(user, collection, user_collection, flush_pending=False) as lock:
+        updated_at = _next_updated_at(user_collection)
+        now = datetime.now(timezone.utc)
+        user_collection.update_many(
+            {"_deleted": False, "expiry": {"$lte": now}},
+            {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
+        )
+        _flush_pending_expiry_notifications(user, collection, user_collection, lock, raise_on_error=False)
+
+
+def _flush_pending_expiry_notifications(
+    user: str,
+    collection: str,
+    user_collection: Collection[dict[str, Any]],
+    lock: Any,
+    *,
+    raise_on_error: bool,
+) -> None:
+    """Publish pending tombstone resync notifications in bounded checkpoint-ordered batches."""
+    while records := (
+        user_collection.find({"_expiry_notification_pending": True})
+        .sort([("updated_at", ASCENDING), ("id", ASCENDING)])
+        .limit(_EXPIRY_BATCH_SIZE)
+        .to_list()
+    ):
+        lock.extend(300, replace_ttl=True)
+        documents = [SelectorDocument.model_validate(record) for record in records]
+        last_doc = documents[-1]
+        event = PublishEvent(
+            documents=documents,
+            checkpoint=Checkpoint(id=last_doc.id, updated_at=last_doc.updated_at),
+        )
+        payload = {**event.model_dump(mode="json", by_alias=True, exclude_none=True), "resync": True}
+        try:
+            get_redis().publish(f"{user}-{collection}", json.dumps(payload))
+        except Exception:
+            if raise_on_error:
+                raise
+            logger.exception("Failed to publish expiry notification for %s-%s", user, collection)
+            return
+
+        user_collection.update_many(
+            {
+                "_id": {"$in": [record["_id"] for record in records]},
+                "_expiry_notification_pending": True,
+            },
+            {"$unset": {"_expiry_notification_pending": ""}},
+        )
+
+
+def expire_documents() -> None:
+    """Sweep replicated collections, including those without a connected client."""
+    if not config.ui.replication:
+        return
+
+    database = _connect()[config.core.mongodb.database]
+    for name in database.list_collection_names():
+        for collection in ALLOWED_COLLECTIONS:
+            suffix = f"-{collection}"
+            if name.endswith(suffix) and len(name) > len(suffix):
+                try:
+                    user = name[: -len(suffix)]
+                    _expire_collection(user, collection, _get_collection(user, collection))
+                except Exception:
+                    logger.exception("Failed to expire documents in %s", name)
 
 
 def pull(user: str, collection: str, id: str | None, updated_at: int, batch_size: int, omit_deleted: bool = False):
@@ -289,19 +389,19 @@ def pull(user: str, collection: str, id: str | None, updated_at: int, batch_size
             {
                 "updated_at": {"$gt": updated_at},
             },
-            {"updated_at": updated_at, "id": id},
+            {"updated_at": updated_at, "id": {"$gt": id}},
         ]
     }
 
     if omit_deleted:
         query["_deleted"] = False
 
+    user_collection = _get_collection(user, collection)
+    if config.ui.replication:
+        _expire_collection(user, collection, user_collection)
+
     query_result = (
-        _get_collection(user, collection)
-        .find(query)
-        .sort([("updated_at", ASCENDING), ("id", ASCENDING)])
-        .limit(batch_size)
-        .to_list()
+        user_collection.find(query).sort([("updated_at", ASCENDING), ("id", ASCENDING)]).limit(batch_size).to_list()
     )
 
     models: list[SelectorDocument] = [SelectorDocument.model_validate(record) for record in query_result]
@@ -380,15 +480,18 @@ def invalidate_existing(
     try:
         sources = [source.name for source in external_sources]
         selector_pairs = [{"type": selector.type, "value": selector.value} for selector in selectors]
+        user_collection = _get_collection(user, collection)
 
-        _get_collection(user, collection).update_many(
-            {
-                "source": {"$in": sources},
-                "_deleted": False,
-                "$or": selector_pairs,
-            },
-            {"$set": {"_deleted": True, "updated_at": generate_updated_at()}},
-        )
+        with _collection_lock(user, collection, user_collection, flush_pending=False):
+            updated_at = _next_updated_at(user_collection)
+            user_collection.update_many(
+                {
+                    "source": {"$in": sources},
+                    "_deleted": False,
+                    "$or": selector_pairs,
+                },
+                {"$set": {"_deleted": True, "updated_at": updated_at, "_expiry_notification_pending": True}},
+            )
     except ClueRuntimeError:
         # ClueRuntimeError if mongodb isn't functional - we'll silently fail so enrichment can continue
         pass

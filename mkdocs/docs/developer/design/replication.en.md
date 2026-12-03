@@ -51,8 +51,20 @@ The replication primarily deals with `SelectorDocument` entities stored in per-u
 Key fields for replication:
 
 * `id`: Unique UUID.
-* `updated_at`: Timestamp (epoch seconds) for conflict resolution and checkpointing.
+* `updated_at`: Timestamp (initially epoch seconds) for conflict resolution and checkpointing; it may be advanced
+  beyond the wall clock to preserve checkpoint order.
 * `_deleted`: Soft deletion flag (mapped to `deleted` in the model).
+
+### Expiry and retention
+
+Expired replicated selectors are soft-deleted rather than removed from MongoDB. A sweep runs every minute while
+replication is enabled, and pulls also process expired records. Tombstones receive a checkpoint later than existing
+documents so that offline replicas can retrieve them on their next pull. Expiry notifications request a resync on
+connected clients; failed notifications are retried by a later sweep. Selectors without an expiry or with a future
+expiry remain live. Tombstones are retained for offline replicas.
+
+When replication is enabled, the API assigns a later `updated_at` when a pushed timestamp would fall behind the
+current collection checkpoint. It returns that stored state as a conflict so RxDB can adopt the server-assigned timestamp.
 
 ## API Endpoints
 
