@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.3](https://github.com/CybercentreCanada/clue/compare/api-v1.7.2...api-v1.7.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **api:** block handle 500 to leak information about the active version of clue ([#137](https://github.com/CybercentreCanada/clue/issues/137)) ([9ccb616](https://github.com/CybercentreCanada/clue/commit/9ccb616d43b5ead31494aec715e2fd3e89e054b2))
+* **api:** removing key enumeration and bruteforce ([#153](https://github.com/CybercentreCanada/clue/issues/153)) ([cbbddbe](https://github.com/CybercentreCanada/clue/commit/cbbddbeb1ffdb1a3519b19a6e3095997150060a7))
+* **base:** add prometheus_client as base dependency ([62fd66e](https://github.com/CybercentreCanada/clue/commit/62fd66ef16ffa9af810f8a1f875328775a262d71))
+* propagate replicated selector expiry ([#158](https://github.com/CybercentreCanada/clue/issues/158)) ([ba31f5a](https://github.com/CybercentreCanada/clue/commit/ba31f5a2686fe096abe6301218180af0bc85ec76))
+
 ## [1.7.2](https://github.com/CybercentreCanada/clue/compare/api-v1.7.1...api-v1.7.2) (2026-11-24)
 
 
