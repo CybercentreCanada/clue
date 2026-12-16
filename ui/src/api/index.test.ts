@@ -412,11 +412,7 @@ describe('API Index', () => {
     });
 
     it('should attempt token refresh on 401 when refresh token exists', async () => {
-      // Mock the fetch calls
-      client.fetch
-        .mockResolvedValueOnce([{ api_error_message: 'Unauthorized' }, 401]) // First call fails
-        .mockResolvedValueOnce([{ api_response: { app_token: 'new-token' } }, 200]) // Refresh succeeds
-        .mockResolvedValueOnce([{ api_response: 'retry-success' }, 200]); // Retry succeeds
+      mockRefreshAndRetry();
 
       const result = await hget('/test');
 
@@ -523,12 +519,7 @@ describe('API Index', () => {
       ])('keeps the stored credentials and propagates %s', async (_, failRefresh) => {
         failRefresh();
 
-        const outcome = await hget('/test').then(
-          () => 'resolved',
-          () => 'rejected'
-        );
-
-        expect(outcome).toBe('rejected');
+        await expect(hget('/test')).rejects.toBeDefined();
         expect(client.fetch).toHaveBeenCalledTimes(2);
         expect(localStorage.saveLoginCredential).not.toHaveBeenCalled();
       });

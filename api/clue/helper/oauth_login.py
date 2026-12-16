@@ -56,8 +56,6 @@ def get_oauth_client(oauth_provider: str) -> tuple[ClueOAuth2App, dict[str, str]
         logger.critical("OAuth client failed to create!")
         raise ClueValueError(f"Authlib could not create an OAuth client for provider '{oauth_provider}'.")
 
-    oauth_provider_config = config.auth.oauth.providers[oauth_provider]
-
     # The client ID is resolved from config or <PROVIDER>_CLIENT_ID when the configuration loads (OAuth.prepare_model).
     if not provider.client_id:
         logger.critical("client id not set! Cannot complete oauth")
@@ -70,7 +68,8 @@ def get_oauth_client(oauth_provider: str) -> tuple[ClueOAuth2App, dict[str, str]
     kwargs: dict[str, str] = {}
     if not provider.client_secret:
         client_secret = default_string_value(
-            oauth_provider_config.client_secret, env_name=f"{oauth_provider.upper()}_CLIENT_SECRET"
+            config.auth.oauth.providers[oauth_provider].client_secret,
+            env_name=f"{oauth_provider.upper()}_CLIENT_SECRET",
         )
         if not client_secret:
             logger.critical("client secret not set! Cannot complete oauth")

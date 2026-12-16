@@ -23,7 +23,7 @@ from clue.models.config import OAuthProvider
 logger = get_logger(__file__)
 
 # Fields of the Clue provider configuration that are not Authlib client settings.
-CLUE_ONLY_PROVIDER_FIELDS = (
+CLUE_ONLY_PROVIDER_FIELDS = {
     "auto_create",
     "auto_sync",
     "user_get",
@@ -34,7 +34,7 @@ CLUE_ONLY_PROVIDER_FIELDS = (
     "user_groups_data_field",
     "user_groups_name_field",
     "app_provider",
-)
+}
 
 
 def _is_valid_jwk(jwk: Any) -> bool:
@@ -263,9 +263,9 @@ class ClueOAuth(OAuth):
 
 def provider_client_kwargs(name: str, provider: OAuthProvider) -> dict[str, Any]:
     """Translate a Clue provider configuration into Authlib client registration arguments."""
-    raw_provider: dict[str, Any] = provider.model_dump(mode="json", exclude_none=True)
-    for field in CLUE_ONLY_PROVIDER_FIELDS:
-        raw_provider.pop(field, None)
+    raw_provider: dict[str, Any] = provider.model_dump(
+        mode="json", exclude_none=True, exclude=CLUE_ONLY_PROVIDER_FIELDS
+    )
 
     # Authlib reads the trusted issuer from the "issuer" metadata key.
     issuer = raw_provider.pop("iss", None)

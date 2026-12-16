@@ -41,14 +41,10 @@ const AUTH_ROUTES = ['/login', '/logout'];
  */
 export const removeOAuthCallbackParams = (search: string): string => {
   const params = new URLSearchParams(search);
-  const remaining = new URLSearchParams();
-  params.forEach((value, key) => {
-    if (!OAUTH_URL_PARAMS.has(key.toLowerCase())) {
-      remaining.append(key, value);
-    }
-  });
-
-  const query = remaining.toString();
+  Array.from(params.keys())
+    .filter(key => OAUTH_URL_PARAMS.has(key.toLowerCase()))
+    .forEach(key => params.delete(key));
+  const query = params.toString();
   return query ? `?${query}` : '';
 };
 
@@ -78,22 +74,19 @@ export const removeOAuthCallbackFragment = (hash: string): string => (hasSensiti
  * local absolute path, an authentication route, or a URL carrying OAuth callback data or credentials.
  */
 export const getSafeRedirectDestination = (pathname: unknown, search?: unknown): string | null => {
-  if (typeof pathname !== 'string' || !pathname.startsWith('/') || pathname.startsWith('//')) {
-    return null;
-  }
-
-  // Backslashes and control characters can be normalized into scheme-relative or cross-origin URLs by browsers.
-  // eslint-disable-next-line no-control-regex
-  if (/[\\\u0000-\u001f]/.test(pathname)) {
+  // Backslashes, control characters, '?' and '#' can smuggle scheme-relative, cross-origin or query/fragment data.
+  if (
+    typeof pathname !== 'string' ||
+    !pathname.startsWith('/') ||
+    pathname.startsWith('//') ||
+    // eslint-disable-next-line no-control-regex
+    /[\\\u0000-\u001f?#]/.test(pathname)
+  ) {
     return null;
   }
 
   const normalizedPath = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   if (AUTH_ROUTES.some(route => normalizedPath === route || normalizedPath.startsWith(`${route}/`))) {
-    return null;
-  }
-
-  if (pathname.includes('?') || pathname.includes('#')) {
     return null;
   }
 

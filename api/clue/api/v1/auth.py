@@ -1,4 +1,5 @@
-from typing import Any
+from functools import wraps
+from typing import Any, Callable
 
 import requests
 from authlib.integrations.base_client import OAuthError
@@ -43,10 +44,44 @@ auth_api._doc = "Allow user to authenticate to the web server"  # type: ignore
 logger = get_logger(__file__)
 
 
+def _handle_auth_errors(func: Callable[..., Any]) -> Callable[..., Any]:
+    @wraps(func)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return func(*args, **kwargs)
+        except (OAuthError, JoseError, JoserfcError) as err:
+            # Only the error class and code are logged: descriptions can contain provider- or attacker-supplied text,
+            # and the code itself is copied from the callback query string or token-endpoint response.
+            logger.warning(
+                "OAuth/OIDC validation failure. (IP:%s) [%s: %s]",
+                client_ip(),
+                type(err).__name__,
+                sanitize_log_value(getattr(err, "error", None)),
+            )
+            return unauthorized(err="Authentication failed.")
+        except AuthenticationException as err:
+            logger.warning(f"Authentication failure. (IP:{client_ip()}) [{sanitize_log_value(err)}]")
+            return unauthorized(err=str(err))
+        except AccessDeniedException as err:
+            logger.warning(f"Authorization failure. (IP:{client_ip()}) [{sanitize_log_value(err)}]")
+            return forbidden(err=err.message)
+        except InvalidDataException as err:
+            return bad_request(err=err.message or str(err))
+        except requests.RequestException as err:
+            logger.warning("OAuth provider request failed. (IP:%s) [%s]", client_ip(), type(err).__name__)
+            return bad_gateway(err="The OAuth provider could not be reached. Try again later.")
+        except ClueException:
+            logger.exception(f"Internal Authentication Error. (IP:{client_ip()})")
+            return internal_error(err="Unhandled exception occured while Authenticating. Contact your administrator.")
+
+    return wrapper
+
+
 # noinspection PyBroadException,PyPropertyAccess
 @generate_swagger_docs()
 @auth_api.route("/login", methods=["GET"])
-def login(**_) -> dict[str, Any]:  # noqa: C901
+@_handle_auth_errors
+def login(**_) -> dict[str, Any]:
     """Authenticate a user through an OAuth provider (browser authorization-code flow).
 
     The initial request redirects the user to the selected OAuth provider. The callback exchanges the authorization
@@ -97,66 +132,42 @@ def login(**_) -> dict[str, Any]:  # noqa: C901
     if request.method != "GET":
         abort(405, valid_methods=["GET"])
 
-    try:
-        args = request.args
-        oauth_provider = provider_name_from_args(args)
-        if not oauth_provider:
-            raise AuthenticationException("Not enough information to proceed with authentication")
+    args = request.args
+    oauth_provider = provider_name_from_args(args)
+    if not oauth_provider:
+        raise AuthenticationException("Not enough information to proceed with authentication")
 
-        is_callback = bool(OAUTH_CALLBACK_MARKERS & args.keys())
-        allowed = OAUTH_CALLBACK_PARAMS if is_callback else OAUTH_PROVIDER_PARAMS
-        ensure_single_valued(args, allowed)
-        if is_callback and ("state" not in args or not ({"code", "error"} & args.keys())):
-            raise AuthenticationException("The OAuth callback is missing its state or authorization code.")
+    is_callback = bool(OAUTH_CALLBACK_MARKERS & args.keys())
+    allowed = OAUTH_CALLBACK_PARAMS if is_callback else OAUTH_PROVIDER_PARAMS
+    ensure_single_valued(args, allowed)
+    if is_callback and ("state" not in args or not ({"code", "error"} & args.keys())):
+        raise AuthenticationException("The OAuth callback is missing its state or authorization code.")
 
-        provider, kwargs = get_oauth_client(oauth_provider)
+    provider, kwargs = get_oauth_client(oauth_provider)
 
-        if not is_callback:
-            # Authlib generates the state and nonce and binds them to this browser session.
-            return provider.authorize_redirect(redirect_uri=oauth_redirect_uri(oauth_provider))
+    if not is_callback:
+        # Authlib generates the state and nonce and binds them to this browser session.
+        return provider.authorize_redirect(redirect_uri=oauth_redirect_uri(oauth_provider))
 
-        # Authlib rejects missing, forged, foreign-session and replayed state before exchanging the code, then
-        # validates the ID token with ClueOAuth2App.parse_id_token against the session-bound nonce.
-        provider.validate_callback_issuer(args.get("iss"))
-        token_data = provider.authorize_access_token(**kwargs)
-        if "id_token" in token_data or requests_openid(provider):
-            # Authlib replaces raw JSON userinfo with UserInfo only after parse_id_token succeeds.
-            identity_data = token_data.get("userinfo")
-            if "id_token" not in token_data or not isinstance(identity_data, UserInfo):
-                raise AuthenticationException("The OAuth provider did not return a verified identity token.")
-        else:
-            identity_data = token_data.get("userinfo", token_data)
+    # Authlib rejects missing, forged, foreign-session and replayed state before exchanging the code, then
+    # validates the ID token with ClueOAuth2App.parse_id_token against the session-bound nonce.
+    provider.validate_callback_issuer(args.get("iss"))
+    token_data = provider.authorize_access_token(**kwargs)
+    if "id_token" in token_data or requests_openid(provider):
+        # Authlib replaces raw JSON userinfo with UserInfo only after parse_id_token succeeds.
+        identity_data = token_data.get("userinfo")
+        if "id_token" not in token_data or not isinstance(identity_data, UserInfo):
+            raise AuthenticationException("The OAuth provider did not return a verified identity token.")
+    else:
+        identity_data = token_data.get("userinfo", token_data)
 
-        return authenticated_response(oauth_provider, token_data, identity_data)
-    except (OAuthError, JoseError, JoserfcError) as err:
-        # Only the error class and code are logged: descriptions can contain provider- or attacker-supplied text, and
-        # the code itself is copied from the callback query string.
-        logger.warning(
-            "OAuth/OIDC validation failure. (IP:%s) [%s: %s]",
-            client_ip(),
-            type(err).__name__,
-            sanitize_log_value(getattr(err, "error", None)),
-        )
-        return unauthorized(err="Authentication failed.")
-    except AuthenticationException as err:
-        logger.warning(f"Authentication failure. (IP:{client_ip()}) [{sanitize_log_value(err)}]")
-        return unauthorized(err=str(err))
-    except AccessDeniedException as err:
-        logger.warning(f"Authorization failure. (IP:{client_ip()}) [{sanitize_log_value(err)}]")
-        return forbidden(err=err.message)
-    except InvalidDataException as err:
-        return bad_request(err=err.message or str(err))
-    except requests.RequestException as err:
-        logger.warning("OAuth provider request failed. (IP:%s) [%s]", client_ip(), type(err).__name__)
-        return bad_gateway(err="The OAuth provider could not be reached. Try again later.")
-    except ClueException:
-        logger.exception(f"Internal Authentication Error. (IP:{client_ip()})")
-        return internal_error(err="Unhandled exception occured while Authenticating. Contact your administrator.")
+    return authenticated_response(oauth_provider, token_data, identity_data)
 
 
 @generate_swagger_docs()
 @auth_api.route("/refresh", methods=["POST"])
-def refresh(**_) -> dict[str, Any]:  # noqa: C901
+@_handle_auth_errors
+def refresh(**_) -> dict[str, Any]:
     """Exchange an OAuth refresh token for a new access token.
 
     The request must be a JSON body containing exactly ``provider`` and ``refresh_token``; query parameters and form
@@ -175,54 +186,29 @@ def refresh(**_) -> dict[str, Any]:  # noqa: C901
 
             {"app_token": "<OAuth access token>", "refresh_token": "<OAuth refresh token>", "provider": "keycloak", ...}
     """
+    if request.args:
+        raise InvalidDataException("Token refresh does not accept query parameters.")
+
+    if not request.is_json:
+        raise InvalidDataException("Token refresh requires a JSON body.")
+
     try:
-        if request.args:
-            raise InvalidDataException("Token refresh does not accept query parameters.")
+        body = RefreshRequest.model_validate(request.get_json(silent=True))
+    except ValidationError as e:
+        raise InvalidDataException("Invalid token refresh request.") from e
 
-        if not request.is_json:
-            raise InvalidDataException("Token refresh requires a JSON body.")
+    provider, kwargs = get_oauth_client(body.provider)
 
-        try:
-            body = RefreshRequest.model_validate(request.get_json(silent=True))
-        except ValidationError as e:
-            raise InvalidDataException("Invalid token refresh request.") from e
+    token_data = provider.fetch_access_token(
+        refresh_token=body.refresh_token,
+        grant_type="refresh_token",
+        **kwargs,
+    )
+    if "id_token" in token_data:
+        identity_data = provider.parse_refreshed_id_token(token_data)
+    elif requests_openid(provider):
+        raise AuthenticationException("The OAuth provider did not return a verified identity token.")
+    else:
+        identity_data = token_data.get("userinfo", token_data)
 
-        provider, kwargs = get_oauth_client(body.provider)
-
-        token_data = provider.fetch_access_token(
-            refresh_token=body.refresh_token,
-            grant_type="refresh_token",
-            **kwargs,
-        )
-        if "id_token" in token_data:
-            identity_data = provider.parse_refreshed_id_token(token_data)
-        elif requests_openid(provider):
-            raise AuthenticationException("The OAuth provider did not return a verified identity token.")
-        else:
-            identity_data = token_data.get("userinfo", token_data)
-
-        return authenticated_response(body.provider, token_data, identity_data)
-    except (OAuthError, JoseError, JoserfcError) as err:
-        # Only the error class and code are logged: descriptions can contain provider- or attacker-supplied text, and
-        # the code itself comes from the token-endpoint response.
-        logger.warning(
-            "OAuth/OIDC validation failure. (IP:%s) [%s: %s]",
-            client_ip(),
-            type(err).__name__,
-            sanitize_log_value(getattr(err, "error", None)),
-        )
-        return unauthorized(err="Authentication failed.")
-    except AuthenticationException as err:
-        logger.warning(f"Authentication failure. (IP:{client_ip()}) [{sanitize_log_value(err)}]")
-        return unauthorized(err=str(err))
-    except AccessDeniedException as err:
-        logger.warning(f"Authorization failure. (IP:{client_ip()}) [{sanitize_log_value(err)}]")
-        return forbidden(err=err.message)
-    except InvalidDataException as err:
-        return bad_request(err=err.message or str(err))
-    except requests.RequestException as err:
-        logger.warning("OAuth provider request failed. (IP:%s) [%s]", client_ip(), type(err).__name__)
-        return bad_gateway(err="The OAuth provider could not be reached. Try again later.")
-    except ClueException:
-        logger.exception(f"Internal Authentication Error. (IP:{client_ip()})")
-        return internal_error(err="Unhandled exception occured while Authenticating. Contact your administrator.")
+    return authenticated_response(body.provider, token_data, identity_data)

@@ -58,40 +58,19 @@ describe('OAuthLogin', () => {
     expect(window.sessionStorage.length).toBe(0);
   });
 
-  it('redeems provider error callbacks so their sensitive URL params are cleared', async () => {
-    mocks.location.search = '?state=server-state&error=access_denied';
+  it.each([
+    ['?state=server-state&error=access_denied', true],
+    ['?ACCESS_TOKEN=t', true],
+    ['?Refresh_Token=r', true],
+    ['#access_token=t', true],
+    ['#section', false],
+    ['?provider=keycloak', false]
+  ])('handles URL %s (redeems=%s)', async (raw, shouldRedeem) => {
+    mocks.location[raw.startsWith('?') ? 'search' : 'hash'] = raw;
     mocks.doOAuth.mockResolvedValueOnce(undefined);
 
     await renderLogin(['keycloak']);
 
-    expect(mocks.doOAuth).toHaveBeenCalledOnce();
-  });
-
-  it.each(['?ACCESS_TOKEN=t', '?Refresh_Token=r', '#access_token=t'])(
-    'cleans up credentials in %s regardless of key case',
-    async raw => {
-      if (raw.startsWith('?')) {
-        mocks.location.search = raw;
-      } else {
-        mocks.location.hash = raw;
-      }
-      mocks.doOAuth.mockResolvedValueOnce(undefined);
-
-      await renderLogin(['keycloak']);
-
-      expect(mocks.doOAuth).toHaveBeenCalledOnce();
-    }
-  );
-
-  it.each(['#section', '?provider=keycloak'])('does not redeem a URL without callback data (%s)', async raw => {
-    if (raw.startsWith('?')) {
-      mocks.location.search = raw;
-    } else {
-      mocks.location.hash = raw;
-    }
-
-    await renderLogin(['keycloak']);
-
-    expect(mocks.doOAuth).not.toHaveBeenCalled();
+    expect(mocks.doOAuth).toHaveBeenCalledTimes(shouldRedeem ? 1 : 0);
   });
 });

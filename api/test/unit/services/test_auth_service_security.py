@@ -94,15 +94,12 @@ def _make_oidc(monkeypatch, **provider_overrides):
             "exp": now + 300,
             "iat": now,
             "preferred_username": "local-user",
+            **({"nonce": nonce} if nonce is not None else {}),
+            **claims_overrides,
         }
-        if nonce is not None:
-            claims["nonce"] = nonce
-        claims.update(claims_overrides)
         for claim in drop:
             claims.pop(claim, None)
-        header = {"alg": alg}
-        if kid is not None:
-            header["kid"] = kid
+        header = {"alg": alg, **({"kid": kid} if kid is not None else {})}
         return {
             "access_token": "synthetic-access",
             "refresh_token": "synthetic-refresh",
@@ -138,6 +135,13 @@ def callback(oidc, params):
 
 def refresh(oidc, body):
     return oidc.client.post(REFRESH, json=body, base_url=BASE_URL)
+
+
+def non_openid_token(**userinfo):
+    return {
+        "access_token": "synthetic-access",
+        "userinfo": {"sub": "local-user", "preferred_username": "local-user", **userinfo},
+    }
 
 
 def assert_no_secrets(response, *secrets):
@@ -261,11 +265,7 @@ def test_login_succeeds_with_s256_pkce_bound_to_session(monkeypatch, scope):
     with oidc.client.session_transaction(base_url=BASE_URL) as session:
         verifier = session[f"_state_local_{params['state']}"]["data"]["code_verifier"]
     expected_challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-    oidc.exchange.return_value = (
-        oidc.token(params["nonce"])
-        if "openid" in scope
-        else {"access_token": "synthetic-access", "userinfo": {"sub": "local-user", "preferred_username": "local-user"}}
-    )
+    oidc.exchange.return_value = oidc.token(params["nonce"]) if "openid" in scope else non_openid_token()
 
     # Informational parameters from the provider are accepted alongside the code.
     response = callback(
@@ -305,10 +305,7 @@ def test_oidc_callback_iss_must_name_the_configured_issuer(monkeypatch, configur
     """RFC 9207 mix-up defence; ignored when the provider has no configured issuer."""
     oidc = _make_oidc(monkeypatch, scope="email profile", iss=configured_iss)
     params = begin_login(oidc)
-    oidc.exchange.return_value = {
-        "access_token": "synthetic-access",
-        "userinfo": {"sub": "local-user", "preferred_username": "local-user"},
-    }
+    oidc.exchange.return_value = non_openid_token()
 
     response = callback(oidc, {"provider": "local", "code": "synthetic-code", "state": params["state"], "iss": iss})
 
@@ -339,6 +336,8 @@ def test_token_exchange_network_failure_is_a_controlled_502(oidc, failure):
         {"grant_type": "refresh_token"},
         {"redirect_uri": "https://evil.invalid/"},
         {"unexpected": "value"},
+        # The nonce is generated and checked on the server only; a browser-supplied one is rejected before exchange.
+        {"nonce": None},
         # A list repeats the parameter after its legitimate value.
         {"code": ["second-value"]},
         {"state": ["second-value"]},
@@ -350,28 +349,18 @@ def test_oidc_callback_rejects_injected_or_repeated_parameters_before_exchange(o
     oidc.exchange.return_value = oidc.token(params["nonce"])
     request_params = {"provider": "local", "code": "synthetic-code", "state": params["state"]}
     for key, value in injected.items():
-        request_params[key] = [request_params[key], *value] if isinstance(value, list) else value
+        if value is None:
+            request_params[key] = params[key]
+        else:
+            request_params[key] = [request_params[key], *value] if isinstance(value, list) else value
 
     response = callback(oidc, request_params)
 
     assert response.status_code == 400
     assert not oidc.exchange.called
-    assert_no_secrets(response, *[value for value in injected.values() if isinstance(value, str)])
+    assert_no_secrets(response, *[v for k, v in request_params.items() if k in injected and isinstance(v, str)])
     # The legitimate transaction is untouched and can still complete.
     assert callback(oidc, {"provider": "local", "code": "synthetic-code", "state": params["state"]}).status_code == 200
-
-
-def test_browser_supplied_nonce_on_callback_is_rejected(oidc):
-    """The nonce is generated and checked on the server only; a browser-supplied one is rejected before exchange."""
-    params = begin_login(oidc)
-    oidc.exchange.return_value = oidc.token(params["nonce"])
-
-    response = callback(
-        oidc, {"provider": "local", "code": "synthetic-code", "state": params["state"], "nonce": params["nonce"]}
-    )
-
-    assert response.status_code == 400
-    assert not oidc.exchange.called
 
 
 @pytest.mark.parametrize("case", ["forged", "missing", "reused", "other_provider"])
@@ -414,7 +403,7 @@ def test_login_csrf_attacker_callback_is_rejected_in_the_victim_browser(oidc):
     assert oidc.exchange.call_args.kwargs["code"] == "victim-code"
 
 
-def test_oidc_provider_error_callback_is_controlled_and_does_not_exchange(oidc):
+def test_oidc_provider_error_callback_is_controlled_and_does_not_exchange(oidc, caplog):
     params = begin_login(oidc)
 
     response = callback(
@@ -422,7 +411,7 @@ def test_oidc_provider_error_callback_is_controlled_and_does_not_exchange(oidc):
         {
             "provider": "local",
             "state": params["state"],
-            "error": "access_denied",
+            "error": "access_denied\r\nForged log line",
             "error_description": "<script>reflected</script>",
         },
     )
@@ -430,16 +419,6 @@ def test_oidc_provider_error_callback_is_controlled_and_does_not_exchange(oidc):
     assert response.status_code == 401
     assert not oidc.exchange.called
     assert "reflected" not in response.get_data(as_text=True)
-
-
-def test_oidc_provider_error_code_cannot_forge_log_lines(oidc, caplog):
-    params = begin_login(oidc)
-
-    response = callback(
-        oidc, {"provider": "local", "state": params["state"], "error": "access_denied\r\nForged log line"}
-    )
-
-    assert response.status_code == 401
     assert "access_deniedForged log line" in caplog.text
     assert not any("\n" in record.getMessage() or "\r" in record.getMessage() for record in caplog.records)
 
@@ -555,18 +534,6 @@ def test_oidc_valid_identity_token_variants_are_accepted(oidc, token_kwargs, ext
     assert response.json["api_response"]["user"]["uname"] == "local-user"
 
 
-def test_oidc_unknown_kid_refreshes_jwks_once_then_fails_closed(oidc):
-    params = begin_login(oidc)
-    oidc.exchange.return_value = INVALID_ID_TOKENS["unknown_kid"](oidc, params["nonce"])
-
-    response = callback(oidc, {"provider": "local", "code": "synthetic-code", "state": params["state"]})
-
-    assert response.status_code == 401
-    assert response.json["api_error_message"] == "The ID token signing key is not trusted."
-    assert oidc.jwks_fetches == [JWKS_URI]
-    assert oidc.network.jwks_timeouts == [10]
-
-
 def test_oidc_rotated_signing_key_is_fetched_from_trusted_jwks(oidc):
     params = begin_login(oidc)
     rotated = JsonWebKey.generate_key("RSA", 2048, is_private=True, options={"kid": "rotated-key"})
@@ -596,11 +563,16 @@ def test_oidc_unknown_kids_cannot_trigger_a_jwks_fetch_per_login(oidc, monkeypat
     clock = _clock(monkeypatch)
     attacker_key = JsonWebKey.generate_key("RSA", 2048, is_private=True)
 
-    statuses = [_login_status(oidc, key=attacker_key, kid=f"unknown-{i}").status_code for i in range(3)]
+    first = _login_status(oidc, key=attacker_key, kid="unknown-0")
+    assert first.status_code == 401
+    assert first.json["api_error_message"] == "The ID token signing key is not trusted."
+    assert oidc.jwks_fetches == [JWKS_URI]
+    assert oidc.network.jwks_timeouts == [10]
+    statuses = [_login_status(oidc, key=attacker_key, kid=f"unknown-{i}").status_code for i in range(1, 3)]
     clock.now += 61
     statuses.append(_login_status(oidc, key=attacker_key, kid="unknown-after-cooldown").status_code)
 
-    assert statuses == [401, 401, 401, 401]
+    assert statuses == [401, 401, 401]
     assert oidc.jwks_fetches == [JWKS_URI, JWKS_URI]
 
 
@@ -793,10 +765,7 @@ def test_refresh_endpoint_exchanges_refresh_token_and_validates_identity(oidc):
 @pytest.mark.parametrize("groups, status", [(["allowed"], 200), ([], 403)])
 def test_non_openid_refresh_parses_userinfo(monkeypatch, groups, status):
     oidc = _make_oidc(monkeypatch, scope="email profile", required_groups=["allowed"])
-    oidc.exchange.return_value = {
-        "access_token": "synthetic-access",
-        "userinfo": {"sub": "local-user", "preferred_username": "local-user", "groups": groups},
-    }
+    oidc.exchange.return_value = non_openid_token(groups=groups)
 
     response = refresh(oidc, {"provider": "local", "refresh_token": "refresh-credential"})
 
@@ -1041,7 +1010,7 @@ def test_validate_apikey_repeated_lockouts_back_off_exponentially_up_to_cap(apik
         apikey_lockout.redis.delete(state.lockout_key)
 
 
-def test_validate_APIKEY_LOCKOUT_history_expires_and_resets_backoff(apikey_lockout):
+def test_validate_apikey_lockout_history_expires_and_resets_backoff(apikey_lockout):
     client_ip = _unique_ip()
     _fail_until_locked_out(client_ip)
     first = _lockout_state(apikey_lockout, client_ip)
