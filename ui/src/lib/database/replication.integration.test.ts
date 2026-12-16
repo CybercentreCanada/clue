@@ -1,10 +1,14 @@
 import api from 'api';
-import { createRxDatabase, type RxDatabase, type RxJsonSchema } from 'rxdb';
+import { addRxPlugin, createRxDatabase, type RxDatabase, type RxJsonSchema } from 'rxdb';
+import { RxDBMigrationSchemaPlugin } from 'rxdb/plugins/migration-schema';
 import { getRxStorageMemory } from 'rxdb/plugins/storage-memory';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { selectorMigrationStrategies } from './index';
 import { replicateSelectorCollection } from './replication';
 import selectorSchema from './selector.schema.json';
 import type { SelectorDocType } from './types';
+
+addRxPlugin(RxDBMigrationSchemaPlugin);
 
 vi.mock('api', () => ({
   default: { sync: { get: vi.fn(), post: vi.fn() } },
@@ -49,7 +53,10 @@ const setupDb = async (name: string) => {
   const database: RxDatabase = await createRxDatabase({ name, storage: getRxStorageMemory() });
   cleanups.push(() => database.close());
   await database.addCollections({
-    selectors: { schema: { ...selectorSchema, keyCompression: false } as RxJsonSchema<SelectorDocType> }
+    selectors: {
+      schema: { ...selectorSchema, keyCompression: false } as RxJsonSchema<SelectorDocType>,
+      migrationStrategies: selectorMigrationStrategies
+    }
   });
   return database.collections.selectors;
 };

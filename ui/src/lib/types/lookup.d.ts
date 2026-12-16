@@ -17,6 +17,7 @@ export interface Annotation {
   analytic_icon?: string;
   author?: string;
   confidence: number;
+  group_by?: 'icon' | 'analytic_icon' | null;
   icon?: string;
   link?: string;
   priority?: number;

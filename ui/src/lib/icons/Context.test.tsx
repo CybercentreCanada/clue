@@ -132,6 +132,38 @@ describe('ContextIcon - renders icons from annotation.analytic_icon', () => {
   });
 });
 
+describe('ContextIcon - group_by', () => {
+  it('groups by analytic_icon when group_by is "analytic_icon"', () => {
+    renderContextIcon([
+      baseAnnotation({ icon: 'mdi:fire', analytic_icon: 'mdi:robot', group_by: 'analytic_icon', value: 'a' }),
+      baseAnnotation({ icon: 'mdi:ice', analytic_icon: 'mdi:robot', group_by: 'analytic_icon', value: 'b' })
+    ]);
+    const icons = screen.getAllByTestId('context-icon');
+    expect(icons).toHaveLength(1);
+    expect(icons[0].getAttribute('data-icon')).toBe('mdi:robot');
+  });
+
+  it('groups by icon when group_by is "icon"', () => {
+    renderContextIcon([
+      baseAnnotation({ icon: 'mdi:fire', analytic_icon: 'mdi:robot', group_by: 'icon', value: 'a' }),
+      baseAnnotation({ icon: 'mdi:ice', analytic_icon: 'mdi:robot', group_by: 'icon', value: 'b' })
+    ]);
+    const icons = screen.getAllByTestId('context-icon');
+    expect(icons).toHaveLength(2);
+    expect(icons.map(i => i.getAttribute('data-icon'))).toEqual(expect.arrayContaining(['mdi:fire', 'mdi:ice']));
+  });
+
+  it('falls back to icon when group_by is "analytic_icon" and analytic_icon is missing', () => {
+    renderContextIcon([baseAnnotation({ icon: 'mdi:fire', group_by: 'analytic_icon' })]);
+    expect(screen.getByTestId('context-icon').getAttribute('data-icon')).toBe('mdi:fire');
+  });
+
+  it('falls back to analytic_icon when group_by is "icon" and icon is missing', () => {
+    renderContextIcon([baseAnnotation({ analytic_icon: 'mdi:robot', group_by: 'icon' })]);
+    expect(screen.getByTestId('context-icon').getAttribute('data-icon')).toBe('mdi:robot');
+  });
+});
+
 describe('ContextIcon - showExtraIcon', () => {
   it('shows the extra newspaper icon when showExtraIcon=true and there are icon-less annotations', () => {
     renderContextIcon([baseAnnotation()], { showExtraIcon: true });

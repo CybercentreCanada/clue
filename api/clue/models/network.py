@@ -247,6 +247,14 @@ class Annotation(BaseModel):
             examples=["material-symbols:sound-detection-dog-barking", None],
         ),
     ] = None
+    group_by: Annotated[
+        Literal["icon", "analytic_icon"] | None,
+        Field(
+            description="Which icon field to group this context annotation by in the UI. Defaults to preferring "
+            "'icon' over 'analytic_icon' when omitted.",
+            examples=["icon", "analytic_icon", None],
+        ),
+    ] = None
     ubiquitous: Annotated[
         bool,
         Field(
@@ -334,6 +342,9 @@ class Annotation(BaseModel):
 
         if self.icon and self.type != "context":
             raise AssertionError("Icons are currently only supported for 'context' annotations.")
+
+        if self.group_by and self.type != "context":
+            raise AssertionError("group_by is currently only supported for 'context' annotations.")
 
         if self.icon and len(self.icon.split(":")) != 2:
             raise AssertionError("Icon field not formatted correctly. Must be in the format <icon_type>:<icon_id>.")

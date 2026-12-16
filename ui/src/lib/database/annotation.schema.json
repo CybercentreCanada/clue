@@ -102,6 +102,12 @@
       "examples": ["material-symbols:sound-detection-dog-barking", null],
       "title": "Icon"
     },
+    "group_by": {
+      "anyOf": [{ "enum": ["icon", "analytic_icon"], "type": "string" }, { "type": "null" }],
+      "description": "Which icon field to group this context annotation by in the UI. Defaults to preferring 'icon' over 'analytic_icon' when omitted.",
+      "examples": ["icon", "analytic_icon", null],
+      "title": "Group By"
+    },
     "ubiquitous": {
       "description": "Does this annotation show up on the vast majority of selectors (i.e. asset provenance, organization ownership/non-ownership of IP address)",
       "examples": [true, false],

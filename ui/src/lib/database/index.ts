@@ -2,6 +2,7 @@ import throttle from 'lodash-es/throttle';
 import { addRxPlugin, createRxDatabase, type RxJsonSchema } from 'rxdb';
 import { RxDBJsonDumpPlugin } from 'rxdb/plugins/json-dump';
 import { wrappedKeyCompressionStorage } from 'rxdb/plugins/key-compression';
+import { RxDBMigrationSchemaPlugin } from 'rxdb/plugins/migration-schema';
 import { getRxStorageLocalstorage } from 'rxdb/plugins/storage-localstorage';
 import { getRxStorageMemory } from 'rxdb/plugins/storage-memory';
 import { RxDBUpdatePlugin } from 'rxdb/plugins/update';
@@ -35,6 +36,10 @@ const checkVitest = () => {
   }
 };
 const IS_VITEST = checkVitest();
+
+export const selectorMigrationStrategies = {
+  1: (oldDoc: SelectorDocType) => oldDoc
+};
 
 const selectorMethods: SelectorDocMethods = {
   getAnnotations: function (this: SelectorDocument) {
@@ -121,6 +126,7 @@ const buildDatabase = async (_config: DatabaseConfig = {}) => {
   addRxPlugin(RxDBUpdatePlugin);
   addRxPlugin(RxDBJsonDumpPlugin);
   addRxPlugin(RxDBStatePlugin);
+  addRxPlugin(RxDBMigrationSchemaPlugin);
 
   /* v8 ignore next 10 -- @preserve */
   if (config.devMode) {
@@ -149,18 +155,23 @@ const buildDatabase = async (_config: DatabaseConfig = {}) => {
     allowSlowCount: config.devMode
   });
 
-  if (config.storageType === 'memory') {
-    selectorSchema.keyCompression = false;
-    statusSchema.keyCompression = false;
-  }
+  const resolvedSelectorSchema: RxJsonSchema<SelectorDocType> = {
+    ...(selectorSchema as RxJsonSchema<SelectorDocType>),
+    keyCompression: config.storageType !== 'memory'
+  };
+  const resolvedStatusSchema: RxJsonSchema<StatusDocType> = {
+    ...(statusSchema as RxJsonSchema<StatusDocType>),
+    keyCompression: config.storageType !== 'memory'
+  };
 
   await database.addCollections({
     selectors: {
-      schema: selectorSchema as RxJsonSchema<SelectorDocType>,
-      methods: selectorMethods
+      schema: resolvedSelectorSchema,
+      methods: selectorMethods,
+      migrationStrategies: selectorMigrationStrategies
     },
     status: {
-      schema: statusSchema as RxJsonSchema<StatusDocType>,
+      schema: resolvedStatusSchema,
       methods: statusMethods,
       statics: statusStatics
     }

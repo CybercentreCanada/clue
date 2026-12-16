@@ -1,6 +1,11 @@
+import { createRxDatabase, type RxJsonSchema } from 'rxdb';
+import { wrappedKeyCompressionStorage } from 'rxdb/plugins/key-compression';
+import { getRxStorageLocalstorage } from 'rxdb/plugins/storage-localstorage';
+import { wrappedValidateAjvStorage } from 'rxdb/plugins/validate-ajv';
 import { v4 as uuid } from 'uuid';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import buildDatabase from './index';
+import selectorSchema from './selector.schema.json';
 import { ClueDatabase, SelectorDocType } from './types';
 
 // Mock environment
@@ -84,6 +89,36 @@ describe('Database', () => {
       expect(result.source).toBe(mockSelectorData.source);
       expect(result.type).toBe(mockSelectorData.type);
       expect(result.value).toBe(mockSelectorData.value);
+    });
+
+    it('should accept annotations with group_by set to analytic_icon or null', async () => {
+      const mockSelectorData = {
+        ...buildMock(),
+        annotations: [
+          {
+            confidence: 1,
+            type: 'context' as const,
+            value: 'grouped',
+            summary: 'grouped annotation',
+            quantity: 1,
+            ubiquitous: false,
+            group_by: 'analytic_icon' as const
+          },
+          {
+            confidence: 1,
+            type: 'context' as const,
+            value: 'default',
+            summary: 'default annotation',
+            quantity: 1,
+            ubiquitous: false,
+            group_by: null
+          }
+        ]
+      };
+
+      const result = await database.selectors.insert(mockSelectorData);
+      expect(result.annotations[0].group_by).toBe('analytic_icon');
+      expect(result.annotations[1].group_by).toBeNull();
     });
 
     it('should retrieve a selector document by id', async () => {
@@ -341,6 +376,121 @@ describe('Database', () => {
         .exec();
 
       expect(results).toHaveLength(0);
+    });
+  });
+
+  describe('Schema Migration (v0 -> v1)', () => {
+    it('migrates persisted sessionStorage v0 selectors to v1 and allows writing group_by', async () => {
+      vi.useRealTimers();
+      sessionStorage.clear();
+
+      const { group_by: _omitted, ...v0AnnotationProperties } = selectorSchema.properties.annotations.items.properties;
+      const v0SelectorSchema: RxJsonSchema<SelectorDocType> = {
+        ...(selectorSchema as RxJsonSchema<SelectorDocType>),
+        version: 0,
+        keyCompression: true,
+        properties: {
+          ...selectorSchema.properties,
+          annotations: {
+            ...selectorSchema.properties.annotations,
+            items: {
+              ...selectorSchema.properties.annotations.items,
+              properties: v0AnnotationProperties
+            }
+          }
+        }
+      };
+
+      const v0Db = await createRxDatabase({
+        name: 'clue',
+        storage: wrappedKeyCompressionStorage({
+          storage: wrappedValidateAjvStorage({
+            storage: getRxStorageLocalstorage({ localStorage: sessionStorage })
+          })
+        }),
+        closeDuplicates: true
+      });
+
+      const existingId = uuid();
+      try {
+        await v0Db.addCollections({
+          selectors: { schema: v0SelectorSchema }
+        });
+        await v0Db.selectors.insert({
+          id: existingId,
+          source: 'legacy-source',
+          type: 'ip',
+          value: '10.0.0.1',
+          classification: 'TLP:CLEAR',
+          count: 1,
+          latency: 12,
+          annotations: [
+            {
+              analytic: 'legacy-analytic',
+              analytic_icon: 'mdi:robot',
+              icon: 'mdi:fire',
+              confidence: 1,
+              type: 'context',
+              value: 'legacy context',
+              summary: 'seeded at v0',
+              quantity: 1,
+              ubiquitous: false
+            }
+          ]
+        });
+      } finally {
+        await v0Db.close();
+      }
+
+      const upgradedDb = await buildDatabase({ devMode: false, storageType: 'sessionStorage', testing: true });
+      try {
+        const migrated = await upgradedDb.selectors.findOne(existingId).exec();
+        expect(migrated).not.toBeNull();
+        expect(migrated?.annotations).toHaveLength(1);
+        expect(migrated?.annotations[0].value).toBe('legacy context');
+        expect(migrated?.annotations[0].analytic_icon).toBe('mdi:robot');
+
+        const newId = uuid();
+        const inserted = await upgradedDb.selectors.insert({
+          id: newId,
+          source: 'new-source',
+          type: 'ip',
+          value: '10.0.0.2',
+          classification: 'TLP:CLEAR',
+          count: 1,
+          latency: 5,
+          annotations: [
+            {
+              analytic: 'new-analytic',
+              analytic_icon: 'mdi:robot',
+              icon: 'mdi:ice',
+              group_by: 'analytic_icon',
+              confidence: 1,
+              type: 'context',
+              value: 'grouped context',
+              summary: 'written at v1',
+              quantity: 1,
+              ubiquitous: false
+            },
+            {
+              analytic: 'new-analytic',
+              group_by: null,
+              confidence: 1,
+              type: 'context',
+              value: 'default context',
+              summary: 'written with null group_by',
+              quantity: 1,
+              ubiquitous: false
+            }
+          ]
+        });
+
+        expect(inserted.annotations[0].group_by).toBe('analytic_icon');
+        expect(inserted.annotations[1].group_by).toBeNull();
+      } finally {
+        await upgradedDb.close();
+        sessionStorage.clear();
+      }
     });
   });
 });
