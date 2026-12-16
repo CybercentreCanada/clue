@@ -1,0 +1,23 @@
+ui/src/lib/database/index.ts
+  s_2bdc288890b792::t_be6fccf1ed08eb 158-165,169,174
+ui/src/lib/database/index.test.ts
+  s_2bdc288890b792::t_b88a16c168f403 1-4,8,381-383,385-493
+  s_2bdc288890b792::t_68a3df809672f3 384
+  s_2bdc288890b792::t_9b273a5683e092 494-495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dc963ea32a0ad653e60cd5a9f6076ca44cb19788",
+  "prompts": {},
+  "sessions": {
+    "s_2bdc288890b792": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d80cb0caeffef3E8TgTOWeDAMD",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}

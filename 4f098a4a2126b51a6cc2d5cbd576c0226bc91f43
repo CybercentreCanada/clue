@@ -1,0 +1,38 @@
+ui/src/lib/database/index.ts
+  s_2bdc288890b792::t_627038a76c0470 5,40-42
+  s_2bdc288890b792::t_cc278c3a2fab8a 166-167
+  s_620fa3637cad75::t_b43786c2a0e5e6 43,129
+ui/src/lib/database/index.test.ts
+  s_2bdc288890b792::t_23b87fd6464cd8 89-118
+ui/src/lib/database/selector.schema.json
+  s_2bdc288890b792::t_422c62f0c05224 30-38
+  s_620fa3637cad75::t_db520f85a8c6e6 159
+ui/src/lib/database/replication.integration.test.ts
+  s_2bdc288890b792::t_c5053a92046460 56-59
+  s_2bdc288890b792::t_ff76ce3fd1a1d8 2-3,6,11
+  s_620fa3637cad75::t_a30bc214deb842 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4f098a4a2126b51a6cc2d5cbd576c0226bc91f43",
+  "prompts": {},
+  "sessions": {
+    "s_2bdc288890b792": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d80cb0caeffef3E8TgTOWeDAMD",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_620fa3637cad75": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d809f49d9ffe3qyrBI3neu0G5X",
+        "model": "gemini-4-hydrogen"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+api/test/unit/validation/test_models.py
+  s_2bdc288890b792::t_1e988db59047fb 268-327
+api/clue/models/network.py
+  s_2bdc288890b792::t_e967d35f59930d 346-348
+  s_2bdc288890b792::t_a636d470390476 250-257
+ui/src/lib/icons/Context.test.tsx
+  s_2bdc288890b792::t_51c7ab34856179 135-166
+ui/src/lib/database/selector.schema.json
+  s_2bdc288890b792::t_57fd3926ac4a7c 29-32
+ui/src/lib/icons/Context.tsx
+  s_2bdc288890b792::t_2e1f7f48d8fa68 61-67
+  s_2bdc288890b792::t_95b67fb719a94f 68-100
+ui/src/lib/types/lookup.d.ts
+  s_2bdc288890b792::t_db83777ce62b83 20
+ui/src/lib/database/annotation.schema.json
+  s_2bdc288890b792::t_aa46e5e0992974 105-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9310f1b96fc13e3619a6e4d6c8196ebafd35e318",
+  "prompts": {},
+  "sessions": {
+    "s_2bdc288890b792": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d80cb0caeffef3E8TgTOWeDAMD",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
