@@ -74,6 +74,7 @@ const ContextIcon: FC<
                         <Stack
                           onClick={e => e.stopPropagation()}
                           spacing={1}
+                          sx={{ minWidth: 0 }}
                           divider={<Divider flexItem orientation="horizontal" />}
                         >
                           {_annotations.map(annotation => (

@@ -32,7 +32,7 @@ const AnnotationBody: FC<{
 
   if (annotation.type === 'assessment') {
     return (
-      <Box>
+      <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
         <Chip
           size="small"
           icon={<Icon icon={icon} />}
@@ -42,7 +42,7 @@ const AnnotationBody: FC<{
               : 'success'
           }
           label={`${annotation.type}: ${annotation.value}`}
-          sx={{ textTransform: 'capitalize' }}
+          sx={{ textTransform: 'capitalize', maxWidth: '100%' }}
         />
       </Box>
     );
@@ -50,7 +50,7 @@ const AnnotationBody: FC<{
 
   if (annotation.type === 'opinion') {
     return (
-      <Box>
+      <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
         <Chip
           size="small"
           icon={<Icon icon={icon} />}
@@ -63,28 +63,38 @@ const AnnotationBody: FC<{
             }[annotation.value]
           }
           label={`${annotation.type}: ${annotation.value}`}
-          sx={{ textTransform: 'capitalize' }}
+          sx={{ textTransform: 'capitalize', maxWidth: '100%' }}
         />
       </Box>
     );
   }
 
   return (
-    <Stack direction="row" alignItems="center" spacing={0.5}>
+    <Stack direction="row" alignItems="flex-start" spacing={0.5} sx={{ minWidth: 0 }}>
       {annotation.icon && (
-        <Icon icon={annotation.icon} style={{ filter: 'drop-shadow(0px 0px 1px rgb(0 0 0 / 0.4))' }} />
+        <Icon
+          icon={annotation.icon}
+          style={{ flexShrink: 0, marginTop: '2px', filter: 'drop-shadow(0px 0px 1px rgb(0 0 0 / 0.4))' }}
+        />
       )}
       {annotation.type !== 'context' && (
-        <Typography variant="body2" sx={{ textTransform: 'capitalize' }}>
+        <Typography variant="body2" sx={{ textTransform: 'capitalize', flexShrink: 0 }}>
           {annotation.type}:
         </Typography>
       )}
       {typeof annotation.value !== 'string' ? (
-        <Typography variant="body2">{annotation.value}</Typography>
+        <Typography variant="body2" sx={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+          {annotation.value}
+        </Typography>
       ) : (
-        <Stack spacing={0.5}>
-          {annotation.value.split('\n').map(line => (
-            <Typography variant="body2" key={line}>
+        <Stack spacing={0.5} sx={{ minWidth: 0, flex: 1 }}>
+          {annotation.value.split('\n').map((line, lineIndex) => (
+            <Typography
+              variant="body2"
+              // eslint-disable-next-line react/no-array-index-key
+              key={`${lineIndex}-${line}`}
+              sx={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+            >
               {line}
             </Typography>
           ))}

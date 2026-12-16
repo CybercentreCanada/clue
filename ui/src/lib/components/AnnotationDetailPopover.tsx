@@ -2,7 +2,7 @@ import type { PopoverActions, PopoverProps } from '@mui/material';
 import { Popover } from '@mui/material';
 import type { Selector } from 'lib/types/lookup';
 import type { FC } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AnnotationDetails from './AnnotationDetails';
 
 /**
@@ -26,6 +26,15 @@ const AnnotationDetailPopover: FC<
     }
   }, [open]);
 
+  const updatePosition = useCallback(() => {
+    actionRef.current?.updatePosition();
+  }, []);
+
+  const paperSlotProps =
+    otherProps.slotProps?.paper && typeof otherProps.slotProps.paper === 'object'
+      ? otherProps.slotProps.paper
+      : undefined;
+
   return (
     <Popover
       anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
@@ -38,15 +47,17 @@ const AnnotationDetailPopover: FC<
       slotProps={{
         ...otherProps.slotProps,
         paper: {
-          ...otherProps.slotProps?.paper,
+          ...paperSlotProps,
           sx: [
             {
-              maxHeight: 'min(600px, 95vh)',
+              maxHeight: 'min(600px, 95vh, calc(100% - 32px))',
               overflowY: 'auto',
-              maxWidth: '500px',
+              overflowX: 'hidden',
+              maxWidth: 'min(500px, calc(100% - 32px))',
               width: '100%',
               zIndex: anchorEl?.computedStyleMap?.().get('z-index')?.toString() || 2
-            }
+            },
+            ...(Array.isArray(paperSlotProps?.sx) ? paperSlotProps.sx : [paperSlotProps?.sx])
           ]
         }
       }}
@@ -62,11 +73,7 @@ const AnnotationDetailPopover: FC<
         otherProps.onClick?.(e);
       }}
     >
-      <AnnotationDetails
-        enrichRequest={enrichRequest}
-        setReady={setReady}
-        updatePosition={() => actionRef.current?.updatePosition()}
-      />
+      <AnnotationDetails enrichRequest={enrichRequest} setReady={setReady} updatePosition={updatePosition} />
     </Popover>
   );
 });

@@ -15,15 +15,24 @@ const AnnotatonEntry: FC<{
   annotation: WithExtra<Annotation>;
 }> = ({ annotation }) => {
   return (
-    <Stack direction="column" spacing={1}>
-      <Stack direction="row" spacing={1} alignItems="center">
+    <Stack direction="column" spacing={1} sx={{ minWidth: 0 }}>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0, flexWrap: 'wrap' }}>
         {annotation.analytic_icon && (
           <Icon
-            style={{ alignSelf: 'center', filter: 'drop-shadow(0px 0px 1px rgb(0 0 0 / 0.4))' }}
+            style={{ alignSelf: 'center', flexShrink: 0, filter: 'drop-shadow(0px 0px 1px rgb(0 0 0 / 0.4))' }}
             icon={annotation.analytic_icon}
           />
         )}
-        <Typography variant="body1" sx={{ textTransform: 'capitalize', maxWidth: '275px' }}>
+        <Typography
+          variant="body1"
+          sx={{
+            textTransform: 'capitalize',
+            maxWidth: '275px',
+            minWidth: 0,
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word'
+          }}
+        >
           {annotation.analytic ?? annotation.author}
         </Typography>
         {annotation.quantity > 1 && (
@@ -52,8 +61,14 @@ const AnnotatonEntry: FC<{
         {annotation.classification && <ClassificationChip size="small" classification={annotation.classification} />}
       </Stack>
       <AnnotationBody annotation={annotation} />
-      {annotation.summary?.split('\n').map(line => (
-        <Typography variant="caption" color="text.secondary" key={line}>
+      {annotation.summary?.split('\n').map((line, lineIndex) => (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          // eslint-disable-next-line react/no-array-index-key
+          key={`${lineIndex}-${line}`}
+          sx={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+        >
           {line}
         </Typography>
       ))}

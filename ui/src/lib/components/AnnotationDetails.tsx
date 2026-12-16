@@ -79,18 +79,18 @@ const AnnotationDetails: FC<{
       return;
     }
 
-    setReady(enrichRequest && !isNull(annotations));
+    setReady(Boolean(enrichRequest && !isNull(annotations)));
     updatePosition?.();
   }, [annotations, enrichRequest, setReady, updatePosition]);
 
   return (
     enrichRequest &&
     !isNull(annotations) && (
-      <Stack direction="column" sx={{ p: 1, width: '100%' }} spacing={1}>
-        <Stack spacing={1}>
-          <Stack direction="row" spacing={1}>
-            <Stack>
-              <Stack direction="row" spacing={1}>
+      <Stack direction="column" sx={{ p: 1, width: '100%', minWidth: 0, boxSizing: 'border-box' }} spacing={1}>
+        <Stack spacing={1} sx={{ minWidth: 0 }}>
+          <Stack direction="row" spacing={1} sx={{ minWidth: 0, flexWrap: 'wrap' }}>
+            <Stack sx={{ minWidth: 0 }}>
+              <Stack direction="row" spacing={1} sx={{ minWidth: 0, flexWrap: 'wrap' }}>
                 <Typography variant="body1" fontWeight="bold">
                   {'Clue'}
                 </Typography>
@@ -135,10 +135,10 @@ const AnnotationDetails: FC<{
             <EnrichPopover selector={enrichRequest} />
             <ExecutePopover selectors={[enrichRequest]} />
           </Stack>
-          <Stack direction="row" spacing={0.5}>
-            {options.map((opt, id) => (
+          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5, minWidth: 0 }}>
+            {options.map(opt => (
               <Chip
-                key={id}
+                key={opt}
                 size="small"
                 variant={opt === filter ? 'filled' : 'outlined'}
                 icon={ICON_MAP[opt] && <Icon icon={ICON_MAP[opt]} />}
@@ -184,11 +184,12 @@ const AnnotationDetails: FC<{
         <Box />
         {Object.keys(annotationsByType)
           .filter(type => !filter || filter === 'all' || type === filter)
-          .map((type, id) => (
+          .map(type => (
             <Accordion
-              key={id}
+              key={type}
               defaultExpanded
               sx={{
+                minWidth: 0,
                 marginTop: `${theme.spacing(1)} !important`,
                 marginBottom: '0 !important',
                 '&:before': { height: 0 }
@@ -211,11 +212,14 @@ const AnnotationDetails: FC<{
                   </Typography>
                 </AccordionSummary>
               )}
-              <AccordionDetails sx={{ px: 1 }}>
+              <AccordionDetails sx={{ px: 1, minWidth: 0 }}>
                 {filter === 'all' && <Divider orientation="horizontal" sx={{ mb: 1 }} />}
-                <Stack spacing={1} divider={<Divider orientation="horizontal" flexItem />}>
+                <Stack spacing={1} sx={{ minWidth: 0 }} divider={<Divider orientation="horizontal" flexItem />}>
                   {annotationsByType[type].map((annotation, ann_id) => (
-                    <AnnotationEntry key={ann_id} annotation={annotation} />
+                    <AnnotationEntry
+                      key={`${annotation.analytic ?? annotation.author ?? ''}-${ann_id}`}
+                      annotation={annotation}
+                    />
                   ))}
                 </Stack>
               </AccordionDetails>

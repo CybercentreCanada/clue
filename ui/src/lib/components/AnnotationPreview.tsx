@@ -65,8 +65,21 @@ const AnnotationPreview: FC<
       sx={[{ zIndex: getZIndex(anchorEl) }, ...(Array.isArray(otherProps.sx) ? otherProps.sx : [otherProps.sx])]}
     >
       <Fade in={!!anchorEl}>
-        <Paper sx={{ overflowY: 'auto', maxWidth: '500px', boxShadow: theme.shadows[2] }}>
-          <Stack direction="column" sx={{ p: 1 }} spacing={1} divider={<Divider orientation="horizontal" />}>
+        <Paper
+          sx={{
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            maxWidth: 'min(500px, calc(100vw - 32px))',
+            maxHeight: 'min(600px, 95vh)',
+            boxShadow: theme.shadows[2]
+          }}
+        >
+          <Stack
+            direction="column"
+            sx={{ p: 1, minWidth: 0 }}
+            spacing={1}
+            divider={<Divider orientation="horizontal" />}
+          >
             {_detailsContent ??
               filteredAnnotations.map(annotation => (
                 <Stack
@@ -80,23 +93,41 @@ const AnnotationPreview: FC<
                   }
                   direction="column"
                   spacing={1}
+                  sx={{ minWidth: 0 }}
                 >
-                  <Stack direction="row" spacing={1} alignItems="center">
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0, flexWrap: 'wrap' }}>
                     {annotation.analytic_icon && (
                       <Icon
                         icon={annotation.analytic_icon}
-                        style={{ filter: 'drop-shadow(0px 0px 1px rgb(0 0 0 / 0.4))' }}
+                        style={{ flexShrink: 0, filter: 'drop-shadow(0px 0px 1px rgb(0 0 0 / 0.4))' }}
                       />
                     )}
-                    <Typography variant="body1" sx={{ textTransform: 'capitalize' }}>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        textTransform: 'capitalize',
+                        minWidth: 0,
+                        overflowWrap: 'anywhere',
+                        wordBreak: 'break-word'
+                      }}
+                    >
                       {annotation.analytic ?? annotation.author}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       ({twitterShort(annotation.timestamp)})
                     </Typography>
                   </Stack>
-                  <Typography variant="body2">{annotation.summary}</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography
+                    variant="body2"
+                    sx={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word', whiteSpace: 'pre-line' }}
+                  >
+                    {annotation.summary}
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+                  >
                     {annotation.value}
                   </Typography>
                 </Stack>
