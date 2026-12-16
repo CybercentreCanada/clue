@@ -1,0 +1,43 @@
+ui/src/components/logins/auth/OAuthLogin.test.tsx
+  s_f1db1730f696bb::t_ee64903e822519 61-69,74
+api/clue/security/oidc.py
+  s_f1db1730f696bb::t_aa83f91173bcec 26,37
+  s_f1db1730f696bb::t_0b295581b72598 266-268
+api/clue/helper/oauth_login.py
+  s_f1db1730f696bb::t_2c991beb5ea24a 71-72
+api/clue/api/v1/auth.py
+  s_f1db1730f696bb::t_aa83f91173bcec 1-2
+  s_f1db1730f696bb::t_5a6e7a0858906a 135-164,169-170,189-190,192-193,195-214
+  s_f1db1730f696bb::t_70fc9cd761a714 47-79,83-84
+api/test/unit/services/test_auth_service_security.py
+  s_f1db1730f696bb::t_264ef4f78329ed 97-98,102
+  s_f1db1730f696bb::t_c486c7a4c5cfd7 768
+  s_f1db1730f696bb::t_399699173066f7 268
+  s_f1db1730f696bb::t_d1de60a8444806 339-340,352-355,361,566-571,575
+  s_f1db1730f696bb::t_7baa1da216c3c5 406,414
+  s_f1db1730f696bb::t_d712bea78a48e3 140-146,308
+  s_f1db1730f696bb::t_4a4bb3e3162b5b 1013
+.vscode/settings.json
+  s_f1db1730f696bb::t_aa83f91173bcec 143-150
+ui/src/utils/oauth.ts
+  s_f1db1730f696bb::t_ef6a2a97043b3a 77-84
+  s_f1db1730f696bb::t_769f2ca09d3b66 44-47
+ui/src/api/index.test.ts
+  s_f1db1730f696bb::t_714c64eba7ffe2 415,522
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5253a8088218c7b58bcf4bd021582255284913bf",
+  "prompts": {},
+  "sessions": {
+    "s_f1db1730f696bb": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7fcbf8beffeviStPLy6v2XIKA",
+        "model": "gemini-4-hydrogen"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
