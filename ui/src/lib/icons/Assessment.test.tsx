@@ -158,6 +158,7 @@ describe('AssessmentIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderAssessmentIcon([baseAnnotation('compromise')]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).toHaveBeenCalledWith('assessment', expect.anything(), selector, expect.anything());
   });
@@ -166,6 +167,7 @@ describe('AssessmentIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderAssessmentIcon([baseAnnotation('legitimate')]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).toHaveBeenCalledWith('assessment', expect.anything(), selector, expect.anything());
   });
@@ -174,6 +176,7 @@ describe('AssessmentIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderAssessmentIcon([baseAnnotation('compromise')]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     expect(mockCloseInfo).toHaveBeenCalledWith('assessment', selector);
@@ -183,6 +186,7 @@ describe('AssessmentIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderAssessmentIcon([baseAnnotation('compromise')], { disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).not.toHaveBeenCalled();
   });
@@ -191,6 +195,7 @@ describe('AssessmentIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderAssessmentIcon([baseAnnotation('compromise')], { disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     expect(mockCloseInfo).not.toHaveBeenCalled();

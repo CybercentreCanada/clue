@@ -17,17 +17,17 @@ export type SystemMessage = {
  * Feed
  **********************************************************************************/
 export type Feed = {
-  version: string;
-  title: string;
-  home_page_url?: string;
-  feed_url?: string;
-  description?: string;
-  user_comment?: string;
-  next_url?: string;
-  icon?: string;
-  favicon?: string;
+  version: string | null;
+  title: string | null;
+  home_page_url?: string | null;
+  feed_url?: string | null;
+  description?: string | null;
+  user_comment?: string | null;
+  next_url?: string | null;
+  icon?: string | null;
+  favicon?: string | null;
   authors?: Array<FeedAuthor>;
-  language?: string;
+  language?: string | null;
   expired?: boolean;
   hubs?: Array<{ type: string; url: string }>;
   items: Array<FeedItem>;
@@ -50,7 +50,7 @@ export const DEFAULT_FEED: Feed = {
   items: []
 };
 
-export function parseFeed(feed: any): Feed {
+export function parseFeed(feed: any): Feed | null {
   return feed && typeof feed === 'object'
     ? {
         ...DEFAULT_FEED,
@@ -65,21 +65,21 @@ export function parseFeed(feed: any): Feed {
  * Feed Items
  **********************************************************************************/
 export type FeedItem = {
-  id: string;
-  url?: string;
-  external_url?: string;
-  title?: string;
-  content_html?: string;
-  content_text?: string;
+  id: string | null;
+  url?: string | null;
+  external_url?: string | null;
+  title?: string | null;
+  content_html?: string | null;
+  content_text?: string | null;
   content_md?: string;
-  summary?: string;
-  image?: string;
-  banner_image?: string;
+  summary?: string | null;
+  image?: string | null;
+  banner_image?: string | null;
   date_published?: Date;
   date_modified?: Date;
   authors?: Array<FeedAuthor>;
   tags?: Array<'new' | 'current' | 'dev' | 'service' | 'blog'>;
-  language?: string;
+  language?: string | null;
   attachments?: Array<FeedAttachment>;
   _isNew: boolean;
 };
@@ -127,12 +127,12 @@ export function parseFeedItems(items: any): FeedItem[] {
  * Feed Author
  **********************************************************************************/
 export type FeedAuthor = {
-  name?: string;
-  url?: string;
-  avatar?: string;
+  name?: string | null;
+  url?: string | null;
+  avatar?: string | null;
 };
 
-export const DEFAULT_FEED_AUTHOR: any = {
+export const DEFAULT_FEED_AUTHOR: FeedAuthor = {
   name: null,
   url: null,
   avatar: null
@@ -150,9 +150,9 @@ export function parseFeedAuthors(authors: any): FeedAuthor[] {
  * Feed Attachments
  **********************************************************************************/
 export type FeedAttachment = {
-  url: string;
-  mime_type: string;
-  title?: string;
+  url: string | null;
+  mime_type: string | null;
+  title?: string | null;
   size_in_bytes?: number;
   duration_in_seconds?: number;
 };

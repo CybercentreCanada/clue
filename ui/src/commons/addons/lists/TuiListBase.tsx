@@ -44,12 +44,12 @@ export type TuiListItemsRenderer<T> = (items: TuiListItem<T>[], onSelect: TuiLis
 
 type TuiListBaseProps<T> = {
   keyboard?: boolean;
-  onSelect: TuiListItemOnSelect<T>;
+  onSelect?: TuiListItemOnSelect<T>;
   children: TuiListItemsRenderer<T>;
 };
 
 const TuiListBase = <T,>({ keyboard = false, onSelect, children }: TuiListBaseProps<T>) => {
-  const listEl = useRef<HTMLDivElement>();
+  const listEl = useRef<HTMLDivElement>(null);
   const appbar = useAppBar();
   const appbarHeight = useAppBarHeight();
   const layout = useAppLayout();
@@ -59,7 +59,7 @@ const TuiListBase = <T,>({ keyboard = false, onSelect, children }: TuiListBasePr
   const onItemSelect = useCallback(
     (selection: TuiListItem<T>, index: number) => {
       const newItem = select(selection, index);
-      if (onSelect) {
+      if (onSelect && newItem) {
         onSelect(newItem, index);
       }
     },
@@ -69,14 +69,14 @@ const TuiListBase = <T,>({ keyboard = false, onSelect, children }: TuiListBasePr
   const { register } = useTuiListKeyboard(onItemSelect);
 
   useEffect(() => {
-    if (keyboard) {
+    if (keyboard && listEl.current) {
       return register(listEl.current);
     }
   }, [keyboard, register]);
 
   useLayoutEffect(() => {
     if (keyboard) {
-      listEl.current.focus({ preventScroll: true });
+      listEl.current?.focus({ preventScroll: true });
     }
   }, [keyboard]);
 

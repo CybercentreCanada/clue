@@ -1,12 +1,12 @@
 import { Box } from '@mui/material';
-import { memo } from 'react';
+import { CSSProperties, memo } from 'react';
 import { PageProps } from './hooks/usePageProps';
 import PageContent from './PageContent';
 
 type PageCenterProps = PageProps & {
   children: React.ReactNode;
   maxWidth?: string;
-  textAlign?: string;
+  textAlign?: CSSProperties['textAlign'];
 };
 
 const PageCenter = ({

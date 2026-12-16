@@ -26,8 +26,8 @@ export default class LuceneSuggester implements TuiPhraseSuggester {
 
     if ((token.type === 'term.value' || token.type === 'term.separator') && this.hasValues && hasChildren) {
       const _filter = token.type === 'term.separator' ? '' : filter;
-      const _field = parent.children.find(c => c.type === 'term.field');
-      const _values = this.values.find(v => v.field.toLocaleLowerCase() === _field.value.toLocaleLowerCase());
+      const _field = parent.children?.find(c => c.type === 'term.field');
+      const _values = _field && this.values.find(v => v.field.toLocaleLowerCase() === _field.value.toLocaleLowerCase());
       const _sugg = _values ? _values.values.filter(v => v.toLocaleLowerCase().indexOf(_filter) > -1) : [];
       return _sugg;
     }

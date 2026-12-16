@@ -22,24 +22,31 @@ const AnnotationPreview: FC<
       | 'context'
       | 'activity'
       | 'mitigation'
-      | 'actionResults';
-    anchorEl: HTMLElement;
-    enrichRequest: Selector;
+      | 'actionResults'
+      | 'details'
+      | null;
+    anchorEl: HTMLElement | null;
+    enrichRequest: Selector | null;
     open: boolean;
-  } & Omit<PopperProps, 'open'>
+  } & Omit<PopperProps, 'open' | 'anchorEl'>
 > = ({ annotationType, anchorEl, enrichRequest, open, ...otherProps }) => {
   const theme = useTheme();
 
-  const _detailsContent = useContextSelector(CluePopupContext, state => state.__detailsContent);
+  const _detailsContent = useContextSelector(CluePopupContext, state => state?.__detailsContent);
 
-  const [annotations] = useAnnotations(enrichRequest?.type, enrichRequest?.value, enrichRequest?.classification);
+  const [annotations] = useAnnotations(
+    enrichRequest?.type ?? '',
+    enrichRequest?.value ?? '',
+    enrichRequest?.classification
+  );
   const filteredAnnotations = useMemo(
     () =>
       annotationType === 'actionResults' ? [] : annotations.filter(annotation => annotation.type === annotationType),
     [annotationType, annotations]
   );
 
-  const getZIndex = useCallback((_anchorEl: Element) => {
+  const getZIndex = useCallback((_anchorEl: Element | null): string => {
+    if (!_anchorEl) return '2';
     try {
       const zIndex = parseInt(window.getComputedStyle(_anchorEl, null).getPropertyValue('z-index'));
       if (isNaN(zIndex)) {
@@ -59,7 +66,7 @@ const AnnotationPreview: FC<
   return (
     <Popper
       {...otherProps}
-      open={open}
+      open={!!(open && anchorEl && enrichRequest && annotationType && annotationType !== 'details')}
       anchorEl={anchorEl}
       placement="bottom-start"
       sx={[{ zIndex: getZIndex(anchorEl) }, ...(Array.isArray(otherProps.sx) ? otherProps.sx : [otherProps.sx])]}
@@ -71,7 +78,7 @@ const AnnotationPreview: FC<
               filteredAnnotations.map(annotation => (
                 <Stack
                   key={
-                    annotation.analytic +
+                    `${annotation.analytic}` +
                     annotation.author +
                     annotation.value +
                     annotation.link +
@@ -92,7 +99,7 @@ const AnnotationPreview: FC<
                       {annotation.analytic ?? annotation.author}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      ({twitterShort(annotation.timestamp)})
+                      ({annotation.timestamp ? twitterShort(annotation.timestamp) : '?'})
                     </Typography>
                   </Stack>
                   <Typography variant="body2">{annotation.summary}</Typography>

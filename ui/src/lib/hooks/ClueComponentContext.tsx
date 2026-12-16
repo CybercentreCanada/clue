@@ -9,7 +9,7 @@ export type ClueComponentContextType = {
   i18next?: ReturnType<typeof useTranslation>;
 };
 
-export const ClueComponentContext = createContext<ClueComponentContextType>(null);
+export const ClueComponentContext = createContext<ClueComponentContextType | null>(null);
 
 /**
  * If no i18n is provided to {@link ClueComponentProvider}, use {@link ClueComponentI18nProvider}.
@@ -34,7 +34,7 @@ const ClueComponentI18nProvider: FC<PropsWithChildren<Omit<ClueComponentContextT
 export const ClueComponentProvider: FC<PropsWithChildren<ClueComponentContextType>> = ({
   children,
   ReactJson,
-  i18next = null
+  i18next
 }) => {
   const context = useMemo(
     () => ({

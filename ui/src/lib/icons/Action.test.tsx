@@ -115,6 +115,7 @@ describe('ActionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderActionIcon();
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).toHaveBeenCalledWith('actionResults', expect.anything(), selector, expect.anything());
   });
@@ -124,6 +125,7 @@ describe('ActionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderActionIcon();
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     expect(mockCloseInfo).toHaveBeenCalledWith('actionResults', selector);
@@ -134,6 +136,7 @@ describe('ActionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderActionIcon();
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).toHaveBeenCalledWith('actionResults', expect.anything(), selector, expect.anything());
   });
@@ -143,6 +146,7 @@ describe('ActionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderActionIcon({ disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).not.toHaveBeenCalled();
   });
@@ -152,6 +156,7 @@ describe('ActionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderActionIcon({ disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     // The component calls closeInfo('context', ...) on mount when disableTooltip=true to

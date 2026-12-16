@@ -6,7 +6,7 @@ const uri = () => {
   return joinUri(parentUri(), 'configs');
 };
 
-const get = (config?: AxiosRequestConfig): Promise<ApiType> => {
+const get = (config?: AxiosRequestConfig): Promise<ApiType | null | undefined> => {
   return hget(uri(), null, config);
 };
 

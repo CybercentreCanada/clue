@@ -362,7 +362,13 @@ const Examples: FC = () => {
         <Graph sx={{ minHeight: '750px' }} graph={process_vertical as any} />
 
         <Card sx={{ p: 2 }}>
-          <FileResult result={file_result as WithActionData<ActionResult<ActionFileResult>>} />
+          <FileResult
+            result={
+              { ...file_result, outcome: 'success', link: undefined } satisfies WithActionData<
+                ActionResult<ActionFileResult>
+              >
+            }
+          />
         </Card>
       </Stack>
     </PageCenter>

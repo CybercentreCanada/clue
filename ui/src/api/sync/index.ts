@@ -12,11 +12,11 @@ const uri = () => {
 const get = <T>(
   collection: string,
   limit: number,
-  id?: string,
+  id?: string | null,
   timestamp?: number,
   omitDeleted?: boolean,
   config?: AxiosRequestConfig
-): Promise<SyncResponse<T>> => {
+): Promise<SyncResponse<T> | null | undefined> => {
   const params = new URLSearchParams();
 
   params.set('limit', String(limit));
@@ -40,7 +40,7 @@ const post = <T>(
   collection: string,
   payload: PushPayload<T>,
   config?: AxiosRequestConfig
-): Promise<WithDeleted<WithLastUpdated<T>>[]> => {
+): Promise<WithDeleted<WithLastUpdated<T>>[] | null | undefined> => {
   return hpost(joinAllUri(uri(), collection), payload, config);
 };
 

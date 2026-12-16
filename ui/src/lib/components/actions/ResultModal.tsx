@@ -19,7 +19,9 @@ const ResultModal: FC<{
   result: WithActionData<ActionResult>;
   onClose?: () => void;
 }> = ({ result: _result, onClose, show = false }) => {
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('ResultModal requires ClueComponentProvider');
+  const { t } = translation;
 
   const result = useActionResult(_result);
 
@@ -28,7 +30,7 @@ const ResultModal: FC<{
     [result?.done, result?.outcome]
   );
 
-  if (!result) {
+  if (!result?.action || result.actionId === undefined || result.outcome === undefined) {
     return null;
   }
 
@@ -53,7 +55,9 @@ const ResultModal: FC<{
             <Divider flexItem />
             {resultFinished ? (
               <ErrorBoundary>
-                <Result result={result} />
+                <Result
+                  result={{ ...result, action: result.action, actionId: result.actionId, outcome: result.outcome }}
+                />
               </ErrorBoundary>
             ) : (
               <Stack flex={1} sx={{ pt: 2, alignItems: 'center' }} spacing={1}>

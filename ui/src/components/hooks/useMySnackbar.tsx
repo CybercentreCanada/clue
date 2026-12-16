@@ -22,7 +22,7 @@ const useMySnackbar = () => {
 
   const enqueue = useCallback(
     (variant: 'error' | 'success' | 'warning' | 'info') =>
-      (message: SnackbarMessage, timeout = 5000, options: OptionsObject = {}) =>
+      (message: SnackbarMessage, timeout: number | null = 5000, options: OptionsObject = {}) =>
         enqueueSnackbar(message, {
           variant,
           autoHideDuration: timeout,
@@ -32,10 +32,10 @@ const useMySnackbar = () => {
             ...options.SnackbarProps,
             onClick: options.SnackbarProps?.onClick
               ? e => {
-                  options.SnackbarProps?.onClick(e);
-                  snackBarOptions.SnackbarProps.onClick(e);
+                  options.SnackbarProps?.onClick?.(e);
+                  snackBarOptions.SnackbarProps?.onClick?.(e);
                 }
-              : snackBarOptions.SnackbarProps.onClick
+              : snackBarOptions.SnackbarProps?.onClick
           }
         }),
     [enqueueSnackbar, snackBarOptions]

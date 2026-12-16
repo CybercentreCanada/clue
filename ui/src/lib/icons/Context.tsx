@@ -10,6 +10,7 @@ import groupBy from 'lodash-es/groupBy';
 import type { FC, ReactNode } from 'react';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useContextSelector } from 'use-context-selector';
+import { requirePopupContext } from './popupContext';
 
 const ContextIcon: FC<
   {
@@ -29,10 +30,10 @@ const ContextIcon: FC<
   ubiquitous = false,
   ...otherProps
 }) => {
-  const showInfo = useContextSelector(CluePopupContext, state => state.showInfo);
-  const closeInfo = useContextSelector(CluePopupContext, state => state.closeInfo);
+  const showInfo = useContextSelector(CluePopupContext, state => requirePopupContext(state).showInfo);
+  const closeInfo = useContextSelector(CluePopupContext, state => requirePopupContext(state).closeInfo);
 
-  const anchorRef = useRef<HTMLElement>();
+  const anchorRef = useRef<HTMLSpanElement>(null);
 
   const contextAnnotations = useMemo(
     () => annotations.filter(annotation => annotation.type === 'context' && annotation.ubiquitous === ubiquitous),
@@ -73,20 +74,22 @@ const ContextIcon: FC<
           onMouseOver={
             disableTooltip
               ? undefined
-              : () =>
-                  showInfo('context', anchorRef.current, value, {
-                    content: (
-                      <Stack
-                        onClick={e => e.stopPropagation()}
-                        spacing={1}
-                        divider={<Divider flexItem orientation="horizontal" />}
-                      >
-                        {_annotations.map(annotation => (
-                          <AnnotationEntry key={JSON.stringify(annotation)} annotation={annotation} />
-                        ))}
-                      </Stack>
-                    )
-                  })
+              : () => {
+                  if (anchorRef.current)
+                    showInfo('context', anchorRef.current, value, {
+                      content: (
+                        <Stack
+                          onClick={e => e.stopPropagation()}
+                          spacing={1}
+                          divider={<Divider flexItem orientation="horizontal" />}
+                        >
+                          {_annotations.map(annotation => (
+                            <AnnotationEntry key={JSON.stringify(annotation)} annotation={annotation} />
+                          ))}
+                        </Stack>
+                      )
+                    });
+                }
           }
           onMouseLeave={disableTooltip ? undefined : () => closeInfo('context', value)}
         >

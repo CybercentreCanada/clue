@@ -29,7 +29,9 @@ const ExecutePopover: FC<{
   multiples?: boolean;
   selectors: Selector[];
 }> = ({ show = false, size = 'small', selectors, multiples = false }) => {
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('ExecutePopover requires ClueComponentProvider');
+  const { t } = translation;
   const theme = useTheme();
   const availableActions = useClueActionsSelector(ctx => ctx.availableActions);
   const refreshActions = useClueActionsSelector(ctx => ctx.refreshActions);
@@ -47,9 +49,10 @@ const ExecutePopover: FC<{
         Object.entries(availableActions).filter(
           ([__, action]) =>
             (!action.supported_types?.length ||
-              selectors.every(value => action.supported_types.includes(value?.type))) &&
+              selectors.every(value => action.supported_types?.includes(value?.type))) &&
             (!multiples || action.accept_multiple || selectors.length === 1) &&
-            selectors.every(value => isAccessible(action.classification, value.classification, config.c12nDef))
+            !!config.c12nDef &&
+            selectors.every(value => isAccessible(action.classification, value.classification ?? '', config.c12nDef))
         )
       ),
     [availableActions, config.c12nDef, multiples, selectors]
@@ -143,7 +146,7 @@ const ExecutePopover: FC<{
                   <Tooltip title={t('actions.execute.menu')}>
                     <IconButton
                       size="small"
-                      onClick={() => executeAction(actionId, selectors, null, { forceMenu: true })}
+                      onClick={() => executeAction(actionId, selectors, undefined, { forceMenu: true })}
                     >
                       <Iconified icon="ic:baseline-settings" />
                     </IconButton>

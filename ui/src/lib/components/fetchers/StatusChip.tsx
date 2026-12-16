@@ -9,15 +9,17 @@ import { useContextSelector } from 'use-context-selector';
 const StatusChip: FC<ChipProps & { data: FetcherStatusResult['data'] }> = ({ data, ...chipProps }) => {
   const theme = useTheme();
 
-  const { i18n, t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('StatusChip requires ClueComponentProvider');
+  const { i18n, t } = translation;
 
-  if (data?.empty) {
+  if (!data || data.empty) {
     return null;
   }
 
   return (
     <Chip
-      icon={data.icon && <Icon icon={data.icon} fontSize="1.25rem" />}
+      icon={data.icon ? <Icon icon={data.icon} fontSize="1.25rem" /> : undefined}
       deleteIcon={
         <a href={data.link} rel="noreferrer" target="_blank" style={{ display: 'flex', alignItems: 'center' }}>
           <Icon icon="mdi:open-in-new" color={theme.palette.text.primary} fontSize="1.25rem" />

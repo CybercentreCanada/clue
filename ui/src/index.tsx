@@ -11,14 +11,16 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getStored } from 'utils/localStorage';
 
-const root = createRoot(document.getElementById('root'));
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Root element not found');
+const root = createRoot(rootElement);
 
 const init = async () => {
   let config: ApiType | null = null;
   let database: ClueDatabase | null = null;
 
   try {
-    config = await api.configs.get();
+    config = (await api.configs.get()) ?? null;
     database = await buildDatabase({
       storageType: 'memory',
       replicate: config?.configuration?.ui?.replicate,

@@ -14,12 +14,12 @@ import { useClueEnrichSelector } from './selectors';
  *   - source: The source identifier where the error originated
  *   - message: The error message content
  */
-const useErrors = (value: string): { source: string; message: string }[] => {
+const useErrors = (value: string): { source: string; message: string | undefined }[] => {
   const database = useContext(ClueDatabaseContext);
   const ready = useClueEnrichSelector(ctx => ctx.ready);
 
   // Local state to store the array of error records
-  const [errors, setErrors] = useState<{ source: string; message: string }[]>([]);
+  const [errors, setErrors] = useState<{ source: string; message: string | undefined }[]>([]);
 
   useEffect(() => {
     if (!ready || !value || !database?.selectors || database.selectors.closed) {

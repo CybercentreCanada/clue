@@ -8,7 +8,7 @@ import TuiSearchModel from './TuiSearchModel';
 import TuiSearchTerms, { TuiSearchDirection, TuiSearchTerm, isMatcher, isSeparator } from './TuiSearchTerms';
 
 export type TuiSearchItemsResult<T> = {
-  limit: number;
+  limit: number | undefined;
   offset: number;
   total: number;
   items: T[];
@@ -19,7 +19,7 @@ export default class TuiSearchItems<T> {
 
   private _result: T[] = [];
 
-  private _limit: number;
+  private _limit: number | undefined;
 
   private _offset: number = 0;
 
@@ -27,10 +27,11 @@ export default class TuiSearchItems<T> {
     this.load(items);
   }
 
-  private extractValue(item: T, column: string) {
+  private extractValue(item: T, column: string | undefined) {
     if (column === '*') {
       return item;
     }
+    if (column === undefined) return '';
     const _value = get(item, column, '');
     return _value !== undefined ? _value : '';
   }
@@ -127,6 +128,7 @@ export default class TuiSearchItems<T> {
       const _v2 = v2 as number;
       result = _v1 - _v2;
     } else {
+      if (v1 === null || v1 === undefined || v2 === null || v2 === undefined) return 0;
       result = v1.toString().localeCompare(v2.toString());
     }
     return term.value === 'asc' ? result : -result;

@@ -214,6 +214,7 @@ describe('localStorage utilities', () => {
       const result = getStored<TestType>(StorageKey.AXIOS_CACHE);
 
       expect(result).toEqual(value);
+      if (result === null || typeof result === 'string') throw new Error('Expected stored object');
       expect(typeof result.id).toBe('number');
       expect(typeof result.name).toBe('string');
     });

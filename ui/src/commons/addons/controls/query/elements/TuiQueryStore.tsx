@@ -50,6 +50,7 @@ export const TuiQueryStore: FC<TuiQueryStoreProps> = ({ disableGlobal, q, state,
 
   const onSaveClick = useCallback(async () => {
     const fullQuery = includeSelections ? buildQuery(q, state, store) : state.get(q);
+    if (fullQuery === null) return;
     const result = await store.onCreate(name, fullQuery, global);
 
     setName('');
@@ -68,6 +69,7 @@ export const TuiQueryStore: FC<TuiQueryStoreProps> = ({ disableGlobal, q, state,
 
   const onDeleteClick = useCallback(
     async (item: TuiQueryItem) => {
+      if (item.id === undefined) return;
       const success = await store.onDelete(item.id);
       if (success) {
       }
@@ -86,6 +88,7 @@ export const TuiQueryStore: FC<TuiQueryStoreProps> = ({ disableGlobal, q, state,
   const onSelectionChange = useCallback(
     (_event: SyntheticEvent, values: TuiQueryItem[], _reason: AutocompleteChangeReason) => {
       const item = values[0];
+      if (!item || item.id === undefined) return;
       if (state.has('qid')) {
         state.append('sep', 'AND');
       }
@@ -119,7 +122,7 @@ export const TuiQueryStore: FC<TuiQueryStoreProps> = ({ disableGlobal, q, state,
           <li {...props} key={option.id}>
             <Stack direction="row" alignItems="center" style={{ width: '100%' }}>
               <Stack direction="column" style={{ width: '100%' }} flex={1}>
-                {OptionProps.renderer ? (
+                {OptionProps?.renderer ? (
                   OptionProps.renderer(option)
                 ) : (
                   <>

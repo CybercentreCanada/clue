@@ -45,7 +45,9 @@ const AnnotationDetails: FC<{
 }> = ({ enrichRequest, setReady, updatePosition }) => {
   const theme = useTheme();
 
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('AnnotationDetails requires ClueComponentProvider');
+  const { t } = translation;
 
   const [filter, setFilter] = useState<string>('all');
 

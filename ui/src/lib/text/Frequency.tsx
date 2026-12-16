@@ -44,7 +44,7 @@ const FrequencyText: FC<{ annotations: Annotation[]; value: string } & Typograph
 
   if (isNil(frequency)) {
     return (
-      <Typography {...otherProps} color={color}>
+      <Typography {...otherProps} color={color ?? undefined}>
         {value}
       </Typography>
     );

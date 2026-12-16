@@ -48,7 +48,9 @@ const Fetcher: FC<FetcherProps> = React.memo(
     const getFetcherStatus = useClueFetcherSelector(ctx => ctx.getFetcherStatus);
     const fetchCompleted = useClueFetcherSelector(ctx => ctx.fetchCompleted);
 
-    const { t } = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+    const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+    if (!translation) throw new Error('Fetcher requires ClueComponentProvider');
+    const { t } = translation;
 
     const [result, setResult] = useState<FetcherResult | null>(null);
     const [loading, setLoading] = useState(true);
@@ -89,7 +91,8 @@ const Fetcher: FC<FetcherProps> = React.memo(
       (async () => {
         try {
           setLoading(true);
-          setResult(await fetchSelector(fetcherId, { type, value, classification }));
+          const fetched = await fetchSelector(fetcherId, { type, value, classification });
+          setResult(fetched ?? { outcome: 'failure', done: true, error: 'Missing result' });
         } catch {
           setResult({ outcome: 'failure', done: true, error: t('error.unexpected') });
         } finally {
@@ -102,7 +105,7 @@ const Fetcher: FC<FetcherProps> = React.memo(
       if (result?.outcome === 'success' && result.format === 'image') {
         return { ...imageProps, onClick: () => setShowPreview(true) };
       }
-      return { result };
+      return {};
     }, [imageProps, result]);
 
     if (fetchCompleted) {

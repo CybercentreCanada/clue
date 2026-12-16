@@ -12,7 +12,7 @@ type TuiPhraseConsoleProps = {
 export default function TuiPhraseConsole({ analysis }: TuiPhraseConsoleProps) {
   const theme = useTheme();
   const valueRenderer = useCallback(
-    (value: string, type: string) => {
+    (value: string, type?: string) => {
       if (type === 'whitespace') {
         return (
           <span
@@ -66,13 +66,13 @@ export default function TuiPhraseConsole({ analysis }: TuiPhraseConsoleProps) {
         </Typography>
 
         <div>
-          {analysis.tokens.map((t, i) => {
+          {analysis.tokens?.map((t, i) => {
             const isCurrent = analysis.parent === t;
             const isFilter = t === analysis.suggest.token;
             let color: MuiColorType = 'default';
-            if (t.type.startsWith('matcher')) {
+            if (t.type?.startsWith('matcher')) {
               color = 'primary';
-            } else if (t.type.startsWith('sorter')) {
+            } else if (t.type?.startsWith('sorter')) {
               color = 'secondary';
             }
             return (
@@ -82,7 +82,7 @@ export default function TuiPhraseConsole({ analysis }: TuiPhraseConsoleProps) {
                 label={<div>{tokenRenderer(t)}</div>}
                 color={color}
                 sx={{ margin: 0.5 }}
-                icon={isFilter ? <FilterAlt fontSize="small" /> : null}
+                icon={isFilter ? <FilterAlt fontSize="small" /> : undefined}
               />
             );
           })}

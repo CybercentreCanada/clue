@@ -2,7 +2,7 @@ import { TuiPhraseToken } from '.';
 import TuiPhraseLexer from './TuiPhraseLexer';
 
 export default abstract class TuiPhraseConsumer<L extends TuiPhraseLexer> {
-  protected _buffer = [];
+  protected _buffer: string[] = [];
 
   public reset(): void {
     this._buffer = [];
@@ -31,5 +31,5 @@ export default abstract class TuiPhraseConsumer<L extends TuiPhraseLexer> {
 
   abstract lock(lexer: L): boolean;
 
-  abstract consume(lexer: L): TuiPhraseToken;
+  abstract consume(lexer: L): TuiPhraseToken | null;
 }

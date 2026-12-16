@@ -5,10 +5,12 @@ import { useContextSelector } from 'use-context-selector';
 import { ClueComponentContext } from './ClueComponentContext';
 import { useClueActionsSelector } from './selectors';
 
-export const useActionResult = (resultWithData: WithActionData<ActionResult>, interval = 2000) => {
-  const [result, setResult] = useState<ActionResult>(resultWithData);
+export const useActionResult = (resultWithData: WithActionData<ActionResult> | undefined, interval = 2000) => {
+  const [result, setResult] = useState<ActionResult | undefined>(resultWithData);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('useActionResult requires ClueComponentProvider');
+  const { t } = translation;
   const getActionStatus = useClueActionsSelector(ctx => ctx.getActionStatus);
 
   const taskId = useMemo(() => resultWithData?.task_id, [resultWithData?.task_id]);
@@ -16,7 +18,7 @@ export const useActionResult = (resultWithData: WithActionData<ActionResult>, in
   const actionId = useMemo(() => resultWithData?.actionId, [resultWithData?.actionId]);
 
   useEffect(() => {
-    if (resultWithData?.outcome !== 'pending' || !taskId) {
+    if (resultWithData?.outcome !== 'pending' || !taskId || actionId === undefined) {
       return;
     }
 

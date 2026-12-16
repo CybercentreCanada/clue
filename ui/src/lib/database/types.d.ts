@@ -63,9 +63,9 @@ export interface DatabaseConfig {
   /**
    * Get an access token for the clue API. Used during replication.
    *
-   * @returns An access token valid for use with the clue API.
+   * @returns An access token valid for use with the clue API, or null/undefined when unavailable.
    */
-  getToken?: () => string;
+  getToken?: () => string | null | undefined;
 
   /**
    * Handle an HTTP error from the selector replication stream. For an expired-token (401) response,

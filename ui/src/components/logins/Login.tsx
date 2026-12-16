@@ -9,6 +9,7 @@ const LoginScreen = () => {
   const banner = useAppBanner();
   const { config } = useClueConfig();
   const loading = config.configuration === null;
+  const providers = config.configuration?.auth?.oauth_providers;
 
   return (
     <PageCardCentered>
@@ -21,9 +22,7 @@ const LoginScreen = () => {
         </div>
       )}
 
-      {config.configuration?.auth?.oauth_providers?.length > 0 && (
-        <OAuthLogin providers={config.configuration?.auth?.oauth_providers} />
-      )}
+      {providers && providers.length > 0 && <OAuthLogin providers={providers} />}
     </PageCardCentered>
   );
 };

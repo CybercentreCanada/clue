@@ -47,7 +47,7 @@ export const getAllChildren = (nodeId, data: RawEntry[][]) => {
     }
     let newResults = results.add(currNodeId);
     const currNode = findNode(currNodeId, data.flat());
-    const directChildren = data.flat().filter(n => n.edges?.includes(currNode?.id));
+    const directChildren = currNode ? data.flat().filter(n => n.edges?.includes(currNode.id)) : [];
     if (directChildren) {
       directChildren.forEach(child => {
         newResults = getChildren(child.id, newResults);

@@ -165,7 +165,7 @@ export const getLevelText = (
   format: FormatProp,
   isMobile: boolean
 ): string => {
-  let text: string = null;
+  let text: string | null = null;
   if (c12nDef != null && lvl != null) {
     text = c12nDef.levels_map[lvl.toString()];
   }
@@ -187,12 +187,12 @@ export const getLevelText = (
   return text;
 };
 
-const getLevelIndex = (c12n: string, c12nDef: ClassificationDefinition): [number, string] => {
+const getLevelIndex = (c12n: string, c12nDef: ClassificationDefinition): [number, string | null | undefined] => {
   // assumes c12nDef is coming from the Assemblyline API and all values will be in UPPER case
-  let retIndex = null;
+  let retIndex: string | number;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const [level, unused, _x] = c12n?.split(/\/\/(.*)/) ?? [null, null, null];
-  const c12nLvl = level?.toUpperCase();
+  const c12nLvl = level?.toUpperCase() ?? 'undefined';
 
   if (c12nDef.levels_map[c12nLvl] !== undefined) {
     retIndex = c12nDef.levels_map[c12nLvl];
@@ -218,7 +218,7 @@ const getLevelIndex = (c12n: string, c12nDef: ClassificationDefinition): [number
 };
 
 const getRequired = (
-  c12n: string,
+  c12n: string | null | undefined,
   c12nDef: ClassificationDefinition,
   format: FormatProp,
   isMobile: boolean
@@ -662,7 +662,7 @@ export const applyClassificationRules = (
   const requireGroup = {};
   const partsToCheck = ['req', 'groups', 'subgroups'];
   const retParts = { ...parts };
-  const disabledList = {
+  const disabledList: DisabledControls = {
     levels: [],
     groups: []
   };

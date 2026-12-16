@@ -1,14 +1,14 @@
 import type { LoginResponse } from 'api/auth/login';
 import { MY_LOCAL_STORAGE_PREFIX, StorageKey } from '../lib/utils/constants';
 
-export const buildName = (name: string) => `${MY_LOCAL_STORAGE_PREFIX}.${name}`;
+export const buildName = (name?: string) => `${MY_LOCAL_STORAGE_PREFIX}.${name}`;
 
 /**
  * **IMPORTANT**: This function should only be used OUTSIDE of the React tree.
  * If you want to edit localStorage items inside a React component, use
  * src/components/hooks/useMyLocalStorage.tsx.
  */
-export const removeStored = (name: StorageKey) => {
+export const removeStored = (name?: StorageKey) => {
   localStorage.removeItem(buildName(name));
 };
 
@@ -26,18 +26,17 @@ export const setStored = (name: StorageKey, item: any) => {
  * If you want to edit localStorage items inside a React component, use
  * src/components/hooks/useMyLocalStorage.tsx.
  */
-export const getStored = <T = string>(name?: StorageKey): T => {
+export const getStored = <T = string>(name?: StorageKey): T | string | null => {
   try {
-    return JSON.parse(localStorage.getItem(buildName(name))) as T;
+    const stored = localStorage.getItem(buildName(name));
+    return stored === null ? null : JSON.parse(stored);
   } catch {
     // Migrating from the old system, some values were not JSON encoded. Decoding them will cause an exception.
-    // Obviously, this is not optimal, but it's the only way to get Typescript to play nice.
-    // When this is called, T will be type string.
-    return localStorage.getItem(buildName(name)) as unknown as T;
+    return localStorage.getItem(buildName(name));
   }
 };
 
-export const saveLoginCredential = (loginRes: LoginResponse) => {
+export const saveLoginCredential = (loginRes: LoginResponse | null | undefined) => {
   if (loginRes?.app_token) {
     setStored(StorageKey.APP_TOKEN, loginRes.app_token);
     if (loginRes.refresh_token) {

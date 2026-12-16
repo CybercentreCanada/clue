@@ -40,9 +40,9 @@ export default function TuiPhrase({
   onKeyDown,
   ...props
 }: TuiPhraseProps) {
-  const containerRef = useRef<HTMLDivElement>();
-  const inputRef = useRef<HTMLDivElement>();
-  const menuRef = useRef<HTMLUListElement>();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
   const lexerRef = useRef<PhraseLexer>(lexer || new WordLexer());
   const analysisRef = useRef<TuiPhraseAnalysis>();
   const suggesterRef = useRef<TuiPhraseSuggester>(suggester || new PhraseSuggester(suggestions));
@@ -54,7 +54,7 @@ export default function TuiPhrase({
   }, [suggester, suggestions]);
 
   const lex = (inputValue: string, offset = 0): TuiPhraseAnalysis => {
-    let cursor = inputRef.current.querySelector('input').selectionStart + offset;
+    let cursor = (inputRef.current?.querySelector('input')?.selectionStart ?? 0) + offset;
     cursor = cursor < 0 ? 0 : cursor > inputValue.length ? inputValue.length : cursor;
     analysisRef.current = lexerRef.current.parse(inputValue, cursor);
     return analysisRef.current;
@@ -74,7 +74,7 @@ export default function TuiPhrase({
     const { isEnter, isCtrl, isSpace, isEscape, isArrowDown } = parsedEvent;
     if (isArrowDown) {
       event.preventDefault(); // prevent native scroll.
-      menuRef.current.focus(); // ensure suggestion menu gets focus.
+      menuRef.current?.focus(); // ensure suggestion menu gets focus.
     } else if (isCtrl && isSpace) {
       setOptionsOpen(true);
       _suggest(value);
@@ -98,15 +98,15 @@ export default function TuiPhrase({
   const _onMenuKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const { isEscape } = parseEvent(event);
     if (isEscape) {
-      inputRef.current.focus();
+      inputRef.current?.focus();
       setOptionsOpen(false);
     }
   };
 
   const onWordClick = (word: string) => {
-    const { suggest } = analysisRef.current;
-
-    const inputEl = inputRef.current.querySelector('input');
+    const suggest = analysisRef.current?.suggest;
+    const inputEl = inputRef.current?.querySelector('input');
+    if (!suggest || !inputEl) return;
 
     // NOTE: this is the only thing that works well with UNDO/REDO
     // NOTE: the 'deprecated' insertText has no proper replacement to support this yet.

@@ -12,8 +12,8 @@ export const TuiLink: FC<TuiLinkProps> = memo(({ href, route, noDecoration, chil
         href={href}
         style={{
           ...linkProps.style,
-          textDecoration: noDecoration && 'none',
-          color: noDecoration && 'inherit'
+          textDecoration: noDecoration ? 'none' : undefined,
+          color: noDecoration ? 'inherit' : undefined
         }}
       >
         {children}
@@ -26,8 +26,8 @@ export const TuiLink: FC<TuiLinkProps> = memo(({ href, route, noDecoration, chil
         to={route}
         style={{
           ...linkProps.style,
-          textDecoration: noDecoration && 'none',
-          color: noDecoration && 'inherit'
+          textDecoration: noDecoration ? 'none' : undefined,
+          color: noDecoration ? 'inherit' : undefined
         }}
       >
         {children}

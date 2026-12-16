@@ -19,12 +19,12 @@ export type TuiForm = {
 export type TuiFormState = {
   form: TuiForm;
   setForm: (form: TuiForm) => void;
-  getField: (fieldId: string) => TuiFormField;
+  getField: (fieldId: string) => TuiFormField | null | undefined;
   value: (fieldId: string) => any;
-  values: () => { [key: string]: any };
-  invalid: (fieldId?: string) => boolean;
-  disabled: (fieldId: string) => boolean;
-  changed: (fieldId?: string) => boolean;
+  values: () => { [key: string]: any } | null;
+  invalid: (fieldId?: string) => boolean | undefined;
+  disabled: (fieldId: string) => boolean | undefined;
+  changed: (fieldId?: string) => boolean | undefined;
   reset: () => void;
   rebase: () => void;
   clear: () => void;
@@ -150,7 +150,7 @@ export default function TuiFormProvider({ init, effects, onChange, children }: T
       f.value = null;
       f.changed = f.value !== f.original;
     });
-    effects.forEach(effect => (_form = effect(_form)));
+    effects?.forEach(effect => (_form = effect(_form)));
     setForm({ ..._form });
   }, [effects, form]);
 

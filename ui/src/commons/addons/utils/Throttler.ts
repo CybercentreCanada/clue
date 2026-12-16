@@ -1,9 +1,9 @@
 export default class Throttler {
-  private throttleId: NodeJS.Timeout = null;
+  private throttleId: NodeJS.Timeout | null = null;
 
-  private delayId: NodeJS.Timeout = null;
+  private delayId: NodeJS.Timeout | null = null;
 
-  private msec: number = null;
+  private msec: number;
 
   constructor(msec: number) {
     this.msec = msec;

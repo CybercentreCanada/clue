@@ -40,9 +40,9 @@ export interface ClueEnrichProps {
   /**
    * Get an access token for the clue API.
    *
-   * @returns An access token valid for use with the clue API.
+   * @returns An access token valid for use with the clue API, or null if unavailable.
    */
-  getToken?: () => string;
+  getToken?: () => string | null;
 
   /**
    * Should we use custom deployment or public deployment of Iconify

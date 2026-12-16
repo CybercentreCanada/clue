@@ -37,7 +37,7 @@ export default function TuiSearchInput({
       if (isEnter(event.key)) {
         const term = terms.get();
         const placeholder = options.find(o => o.column === term.column);
-        onChange(terms.withPlaceholder(placeholder.column).rebuild(), 'change');
+        if (placeholder) onChange(terms.withPlaceholder(placeholder.column).rebuild(), 'change');
       }
       if (onKeyDown) {
         onKeyDown(parseEvent(event));

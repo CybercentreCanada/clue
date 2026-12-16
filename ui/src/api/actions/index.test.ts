@@ -240,7 +240,7 @@ describe('Actions API', () => {
       const result = await post('failing.action', mockSelector, mockParams, {});
 
       expect(result).toEqual(mockResult);
-      expect(result.outcome).toBe('failure');
+      expect(result?.outcome).toBe('failure');
     });
   });
 

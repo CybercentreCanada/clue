@@ -9,10 +9,10 @@ export const get = (
   fetcherId: string,
   taskId: string,
   options: {
-    timeout?: number;
+    timeout?: number | null;
   } = { timeout: null },
   config?: AxiosRequestConfig
-): Promise<FetcherResult> => {
+): Promise<FetcherResult | null | undefined> => {
   const searchParams: string[] = [];
 
   if (!isNil(options.timeout)) {

@@ -3,7 +3,7 @@ import PageCenter from 'commons/components/pages/PageCenter';
 import type { ClueUser } from 'models/entities/ClueUser';
 import type { FC, PropsWithChildren } from 'react';
 
-const UserPageWrapper: FC<PropsWithChildren<{ user: ClueUser }>> = ({ children }) => (
+const UserPageWrapper: FC<PropsWithChildren<{ user: ClueUser | null }>> = ({ children }) => (
   <PageCenter textAlign="left" mt={6}>
     <Grid container spacing={2} justifyContent="center">
       <Grid item sm={12} md={9}>

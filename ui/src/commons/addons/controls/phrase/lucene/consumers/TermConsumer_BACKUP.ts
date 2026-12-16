@@ -22,8 +22,8 @@ export default class TermConsumer extends PhraseConsumer<LuceneLexer> {
     return false;
   }
 
-  public consume(lexer: LuceneLexer): TuiPhraseToken {
-    let regex = null;
+  public consume(lexer: LuceneLexer): TuiPhraseToken | null {
+    let regex: RegExp | null = null;
     if (lexer.testBehind(PHRASE_TERM)) {
       regex = PHRASE_TERM;
     } else if (lexer.testBehind(SINGLE_TERM) && (lexer.aheadStartsWithAny(false, ' ') || lexer.aheadIsEmpty(true))) {
@@ -32,6 +32,7 @@ export default class TermConsumer extends PhraseConsumer<LuceneLexer> {
 
     if (regex) {
       const result = regex.exec(lexer.bufferValue());
+      if (!result) return null;
 
       let startIndex = lexer.start();
       let endIndex = lexer.end();
@@ -54,12 +55,10 @@ export default class TermConsumer extends PhraseConsumer<LuceneLexer> {
           }
           return token;
         })
-        .filter(t => t);
+        .filter(t => t !== null);
 
-      return {
-        ...tokens.at(0),
-        children: tokens.slice(1)
-      };
+      const first = tokens.at(0);
+      return first ? { ...first, children: tokens.slice(1) } : null;
     }
 
     return null;

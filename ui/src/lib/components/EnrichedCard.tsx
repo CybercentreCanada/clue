@@ -50,7 +50,9 @@ const EnrichedCard: FC<EnrichedCardProps & CardProps> = ({
   ...otherProps
 }) => {
   const theme = useTheme();
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('EnrichedCard requires ClueComponentProvider');
+  const { t } = translation;
 
   const defaultClassification = useClueEnrichSelector(ctx => ctx.defaultClassification);
   const enrich = useClueEnrichSelector(state => state.enrich);

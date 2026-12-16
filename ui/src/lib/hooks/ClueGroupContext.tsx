@@ -10,12 +10,12 @@ export type ClueGroupContextProps = {
 
 export type ClueGroupContextType = {
   type: string;
-  classification: string;
+  classification: string | undefined;
   values: any[];
   setValues: Dispatch<SetStateAction<any[]>>;
 };
 
-export const ClueGroupContext = createContext<ClueGroupContextType>(null);
+export const ClueGroupContext = createContext<ClueGroupContextType | null>(null);
 
 export const ClueGroupProvider: FC<PropsWithChildren<ClueGroupContextProps>> = ({ children, type, classification }) => {
   const defaultClassification = useClueEnrichSelector(ctx => ctx.defaultClassification);

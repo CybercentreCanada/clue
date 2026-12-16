@@ -193,6 +193,7 @@ describe('OpinionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderOpinionIcon([baseAnnotation('malicious')]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).toHaveBeenCalledWith('opinion', expect.anything(), selector, expect.anything());
   });
@@ -201,6 +202,7 @@ describe('OpinionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderOpinionIcon([baseAnnotation('malicious')]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     expect(mockCloseInfo).toHaveBeenCalledWith('opinion', selector);
@@ -210,6 +212,7 @@ describe('OpinionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderOpinionIcon([baseAnnotation('malicious')], { disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).not.toHaveBeenCalled();
   });
@@ -218,6 +221,7 @@ describe('OpinionIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderOpinionIcon([baseAnnotation('malicious')], { disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
 

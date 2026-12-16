@@ -15,25 +15,20 @@ import type { ChangeEvent, KeyboardEventHandler } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type EditRowTypes<T extends string | number | boolean> = {
+type EditRowTypes = {
   titleKey: string;
   descriptionKey?: string;
-  value: T;
-  onEdit?: (value: string) => Promise<void>;
-  validate?: (value: T) => boolean;
+  value: string | number | boolean | undefined;
+  validate?: (value: string) => boolean;
   failOnValidate?: boolean;
-  type?: 'password' | 'number' | 'text' | 'checkbox';
-};
+} & (
+  | { type: 'checkbox'; onEdit?: (value: boolean) => Promise<void> }
+  | { type?: 'password' | 'number' | 'text'; onEdit?: (value: string) => Promise<void> }
+);
 
-const EditRow = <T extends string | number | boolean>({
-  titleKey,
-  descriptionKey,
-  value,
-  onEdit,
-  validate,
-  failOnValidate = false,
-  type = 'text'
-}: EditRowTypes<T>) => {
+const EditRow = (props: EditRowTypes) => {
+  const { titleKey, descriptionKey, value, validate, failOnValidate = false } = props;
+  const type = props.type ?? 'text';
   const { t } = useTranslation();
   const { showErrorMessage } = useMySnackbar();
 
@@ -51,7 +46,7 @@ const EditRow = <T extends string | number | boolean>({
 
   const onChange = useCallback(
     (ev: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
-      if (validate && !validate(ev.target.value as T)) {
+      if (validate && !validate(ev.target.value)) {
         if (failOnValidate) {
           return;
         } else {
@@ -61,17 +56,17 @@ const EditRow = <T extends string | number | boolean>({
         setError(false);
       }
 
-      if (type !== 'checkbox') {
+      if (props.type !== 'checkbox') {
         setEditValue(ev.target.value);
-      } else {
-        onEdit((ev.target as any).checked);
+      } else if ('checked' in ev.target) {
+        props.onEdit?.(ev.target.checked);
       }
     },
-    [failOnValidate, onEdit, type, validate]
+    [failOnValidate, props, validate]
   );
 
   const onSubmit = useCallback(async () => {
-    if (editValue === value) {
+    if (editValue === value || props.type === 'checkbox' || !props.onEdit || editValue === undefined) {
       setEditing(false);
       return;
     }
@@ -84,12 +79,12 @@ const EditRow = <T extends string | number | boolean>({
 
     setLoading(true);
     try {
-      await onEdit(editValue.toString());
+      await props.onEdit(editValue.toString());
       setEditing(false);
     } finally {
       setLoading(false);
     }
-  }, [confirmPassword, editValue, onEdit, showErrorMessage, t, type, value]);
+  }, [confirmPassword, editValue, props, showErrorMessage, t, type, value]);
 
   const checkForActions: KeyboardEventHandler<HTMLDivElement> = useCallback(
     e => {
@@ -183,10 +178,10 @@ const EditRow = <T extends string | number | boolean>({
           </TableCell>
         ) : (
           <TableCell sx={cellSx} width="100%">
-            {type === 'checkbox' ? <Checkbox onChange={onChange} checked={value.toString() === 'true'} /> : value}
+            {type === 'checkbox' ? <Checkbox onChange={onChange} checked={value?.toString() === 'true'} /> : value}
           </TableCell>
         )}
-        {onEdit && !editing && type !== 'checkbox' && (
+        {props.onEdit && !editing && type !== 'checkbox' && (
           <TableCell sx={cellSx} align="right">
             <IconButton onClick={() => setEditing(true)}>
               <Edit fontSize="small" />

@@ -98,6 +98,7 @@ describe('Functionality', () => {
     const { container } = render(<EnrichedTypography value={value} type={type} />);
 
     const typography = container.querySelector('.enriched-typography');
+    if (!typography) throw new Error('Enriched typography not found');
     await user.click(typography);
 
     await waitFor(() => {

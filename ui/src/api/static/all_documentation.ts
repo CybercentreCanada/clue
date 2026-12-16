@@ -8,6 +8,9 @@ export const uri = (filter?: string) => {
   return joinUri(parentUri(), filter ? '/docs?filter=' + filter : '/docs');
 };
 
-export const get = (filter?: string, config?: AxiosRequestConfig): Promise<DocumentationResponse> => {
+export const get = (
+  filter?: string,
+  config?: AxiosRequestConfig
+): Promise<DocumentationResponse | null | undefined> => {
   return hget(uri(filter), null, config);
 };

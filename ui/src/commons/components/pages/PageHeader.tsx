@@ -48,9 +48,9 @@ const PageHeader: React.FC<PageHeaderProps> = ({
       id="header1"
       position={isSticky ? 'sticky' : 'relative'}
       style={{
-        top: top !== null ? top : isSticky ? (barWillHide ? 0 : appBarHeight) : null,
+        top: top !== null ? top : isSticky ? (barWillHide ? 0 : appBarHeight) : undefined,
         backgroundColor: backgroundColor || theme.palette.background.default,
-        zIndex: !isSticky ? theme.zIndex.appBar - 100 : null
+        zIndex: !isSticky ? theme.zIndex.appBar - 100 : undefined
       }}
       className={className}
       elevation={elevation}
@@ -63,7 +63,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
           <div>
             {actions &&
               actions.map((a, i) => {
-                let act = null;
+                let act: React.ReactElement;
                 if (a.title) {
                   act = (
                     <Button

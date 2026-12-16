@@ -4,7 +4,6 @@ import AnnotationPreview from 'lib/components/AnnotationPreview';
 import { HIDE_EVENT_ID, SHOW_EVENT_ID } from 'lib/data/event';
 import type { Annotation, Selector } from 'lib/types/lookup';
 import { safeAddEventListener, safeDispatchEvent } from 'lib/utils/window';
-import isNull from 'lodash-es/isNull';
 import type { FC, PropsWithChildren } from 'react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createContext } from 'use-context-selector';
@@ -32,7 +31,7 @@ export interface PopupEventType {
   options?: ShowInfoOptions;
 }
 
-export const CluePopupContext = createContext<CluePopupContextType>(null);
+export const CluePopupContext = createContext<CluePopupContextType | null>(null);
 
 export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
   const [popupType, setPopupType] = useState<PopupType | null>(null);
@@ -41,7 +40,7 @@ export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
   const [detailsContent, setDetailsContent] = useState<React.ReactNode>(null);
   const [popoverProps, setPopoverProps] = useState<Omit<PopoverProps, 'open'>>({});
 
-  const externalOnClose = useRef<() => void>(null);
+  const externalOnClose = useRef<(() => void) | null>(null);
 
   const showInfo: CluePopupContextType['showInfo'] = useCallback((type, anchorEl, value, options) => {
     safeDispatchEvent(
@@ -119,8 +118,8 @@ export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
     const cleanupHide = safeAddEventListener(HIDE_EVENT_ID, handleHidePopup);
 
     return () => {
-      cleanupShow();
-      cleanupHide();
+      cleanupShow?.();
+      cleanupHide?.();
     };
   }, [handleShowPopup, handleHidePopup]);
 
@@ -144,7 +143,7 @@ export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
         onClose={() => {
           if (externalOnClose.current) {
             externalOnClose.current();
-          } else {
+          } else if (detailsData) {
             closeInfo('details', detailsData);
           }
         }}
@@ -152,8 +151,8 @@ export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
       <AnnotationPreview
         {...popoverProps}
         anchorEl={detailsAnchorEl}
-        open={!!detailsAnchorEl && !isNull(popupType) && popupType !== 'details'}
-        annotationType={popupType as Exclude<typeof popupType, 'details'>}
+        open={!!detailsAnchorEl && popupType !== null && popupType !== 'details'}
+        annotationType={popupType}
         enrichRequest={detailsData}
       />
     </CluePopupContext.Provider>

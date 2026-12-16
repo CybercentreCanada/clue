@@ -41,7 +41,7 @@ const UserProfile = () => {
   const { t } = useTranslation();
   const configs = useAppConfigs();
   const { user } = useUser();
-  const anchorRef = useRef();
+  const anchorRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<boolean>(false);
   const onProfileClick = useCallback(() => setOpen(_open => !_open), []);
   const onClickAway = useCallback(() => setOpen(false), []);
@@ -64,7 +64,7 @@ const UserProfile = () => {
   );
 
   const renderMenu = useCallback(
-    (type: AppBarUserMenuType, menuItems: AppBarUserMenuElement[], title: string, i18nKey: string) => {
+    (type: AppBarUserMenuType, menuItems?: AppBarUserMenuElement[], title?: string, i18nKey?: string) => {
       if (menuItems !== undefined && menuItems !== null && menuItems.length !== 0) {
         return (
           <div>
@@ -74,7 +74,7 @@ const UserProfile = () => {
                 a.element ? (
                   <ListItem key={`${type}-${i}`}>{a.element}</ListItem>
                 ) : (
-                  <ListItemButton component={Link} to={a.route} key={`${type}-${i}`}>
+                  <ListItemButton {...(a.route ? { component: Link, to: a.route } : {})} key={`${type}-${i}`}>
                     {a.icon && <ListItemIcon>{a.icon}</ListItemIcon>}
                     <ListItemText>{a.i18nKey ? t(a.i18nKey) : a.title}</ListItemText>
                   </ListItemButton>
@@ -88,6 +88,8 @@ const UserProfile = () => {
     },
     [t]
   );
+
+  if (!user) return null;
 
   return (
     <ClickAwayListener onClickAway={onClickAway}>
@@ -104,8 +106,8 @@ const UserProfile = () => {
       >
         <AppUserAvatar alt={user.name} url={user.avatar} email={user.email}>
           {user.name
-            .split(' ', 2)
-            .map(n => n[0].toUpperCase())
+            ?.split(' ', 2)
+            .map(n => n.charAt(0).toUpperCase())
             .join('')}
         </AppUserAvatar>
         <Popper
@@ -137,8 +139,8 @@ const UserProfile = () => {
                         email={user.email}
                       >
                         {user.name
-                          .split(' ', 2)
-                          .map(n => n[0].toUpperCase())
+                          ?.split(' ', 2)
+                          .map(n => n.charAt(0).toUpperCase())
                           .join('')}
                       </AppAvatar>
                       <Box sx={{ paddingLeft: 2 }}>

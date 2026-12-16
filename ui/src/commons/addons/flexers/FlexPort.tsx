@@ -25,7 +25,16 @@ const FlexPort = ({ children, disableOverflow = false, ...props }: FlexPortProps
         marginTop: pageProps.style.marginTop
       }}
     >
-      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: !disableOverflow && 'auto' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          overflow: !disableOverflow ? 'auto' : undefined
+        }}
+      >
         {children}
       </div>
     </div>

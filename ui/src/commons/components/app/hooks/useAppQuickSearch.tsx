@@ -3,5 +3,7 @@ import { AppQuickSearchContext } from '../providers/AppQuickSearchProvider';
 
 //
 export default function useAppQuickSearch() {
-  return useContext(AppQuickSearchContext);
+  const context = useContext(AppQuickSearchContext);
+  if (!context) throw new Error('useAppQuickSearch must be used within AppQuickSearchProvider');
+  return context;
 }

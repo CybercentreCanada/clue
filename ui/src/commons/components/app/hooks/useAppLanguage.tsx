@@ -1,6 +1,6 @@
-import { AppContext } from 'commons/components/app/AppProvider';
 import i18n from 'i18n';
-import { useContext, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import useApp from './useApp';
 
 export type AppLanguageType = {
   isFR: () => boolean;
@@ -9,7 +9,7 @@ export type AppLanguageType = {
 };
 
 export default function useAppLanguage(onChange?: (language: 'en' | 'fr') => void): AppLanguageType {
-  const { toggleLanguage } = useContext(AppContext);
+  const { toggleLanguage } = useApp();
 
   useEffect(() => {
     if (onChange) {

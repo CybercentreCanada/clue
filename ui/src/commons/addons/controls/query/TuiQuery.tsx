@@ -111,6 +111,7 @@ export const TuiQuery: FC<TuiQueryProps> = ({
   // [icon-button-select] Handler when adding/applying a new saved query/view.
   const onAddView = useCallback(
     (option: TuiQueryItem) => {
+      if (option.id === undefined) return;
       if (state.has('qid')) {
         state.append('sep', 'AND');
       }
@@ -127,7 +128,7 @@ export const TuiQuery: FC<TuiQueryProps> = ({
         <TuiIconButton onClick={onSearchBtnClick}>
           <Search />
         </TuiIconButton>
-        {PhraseProps.startAdornment && (
+        {PhraseProps?.startAdornment && (
           <>
             {PhraseProps.startAdornment}
             <Box m={0.5} />
@@ -136,13 +137,13 @@ export const TuiQuery: FC<TuiQueryProps> = ({
         )}
       </>
     );
-  }, [PhraseProps.startAdornment, onSearchBtnClick]);
+  }, [PhraseProps?.startAdornment, onSearchBtnClick]);
 
   // Render end adornments of query input/textfield
   const endRenderer = useCallback(() => {
     return (
       <Stack direction="row" alignItems="center" spacing={1}>
-        <TuiIconButton onClick={onClearBtnClick} sx={{ display: !query && 'none' }}>
+        <TuiIconButton onClick={onClearBtnClick} sx={{ display: !query ? 'none' : undefined }}>
           <Clear />
         </TuiIconButton>
         <Divider orientation="vertical" flexItem />
@@ -159,7 +160,7 @@ export const TuiQuery: FC<TuiQueryProps> = ({
         >
           <Add />
         </TuiIconButtonMenu>
-        {PhraseProps.endAdornment && (
+        {PhraseProps?.endAdornment && (
           <>
             <Divider orientation="vertical" flexItem />
             {PhraseProps.endAdornment}
@@ -167,7 +168,7 @@ export const TuiQuery: FC<TuiQueryProps> = ({
         )}
       </Stack>
     );
-  }, [t, query, store.items, PhraseProps.endAdornment, showFavourites, onAddView, onClearBtnClick]);
+  }, [t, query, store.items, PhraseProps?.endAdornment, showFavourites, onAddView, onClearBtnClick]);
 
   return (
     state && (
@@ -192,7 +193,7 @@ export const TuiQuery: FC<TuiQueryProps> = ({
           {...PhraseProps}
           fullWidth
           autoComplete="off"
-          value={query}
+          value={query ?? ''}
           onChange={onPhraseChange}
           onKeyDown={onKeyDown}
           startAdornment={startRenderer()}

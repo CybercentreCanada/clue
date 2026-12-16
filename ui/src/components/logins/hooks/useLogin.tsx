@@ -5,9 +5,9 @@ import LoginErrorModal from 'components/elements/display/modals/LoginErrorModal'
 import useMyApi from 'components/hooks/useMyApi';
 import useMyModal from 'components/hooks/useMyModal';
 import useMySnackbar from 'components/hooks/useMySnackbar';
+import type { AuthenticatedUser } from 'components/hooks/useMyUser';
 import useMyLocalStorage from 'lib/hooks/useMyLocalStorage';
 import { StorageKey } from 'lib/utils/constants';
-import type { ClueUser } from 'models/entities/ClueUser';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -18,7 +18,7 @@ const useLogin = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { dispatchApi } = useMyApi();
-  const { setUser } = useAppUser<ClueUser>();
+  const { setUser } = useAppUser<AuthenticatedUser>();
   const { showErrorMessage } = useMySnackbar();
   const { t } = useTranslation();
   const { showModal } = useMyModal();
@@ -27,23 +27,34 @@ const useLogin = () => {
   // Get user information
   const getUser = useCallback(
     (userCredential?: LoginResponse) => {
-      let user = userCredential?.user;
+      let user: unknown = userCredential?.user;
       if (!user) {
         const token = get<string>(StorageKey.APP_TOKEN);
         // Can we parse the JWT stored locally?
-        if (token.includes('.')) {
-          const rawJWT: { [index: string]: any } = JSON.parse(atob(token.split('.')[1]));
-          user = rawJWT as ClueUser;
+        if (token?.includes('.')) {
+          user = JSON.parse(atob(token.split('.')[1]));
         }
       }
 
       try {
-        user = Object.fromEntries(
-          Object.entries(user).filter(([key, __]) => ['groups', 'name', 'preferred_username'].includes(key))
-        ) as ClueUser;
+        if (!user || typeof user !== 'object') throw new TypeError('Invalid user');
+
+        const selectedUser: AuthenticatedUser = {};
+        const entries: [string, unknown][] = Object.entries(user);
+        for (const [key, value] of entries) {
+          if (key === 'name' || key === 'preferred_username') {
+            if (value !== undefined && typeof value !== 'string') throw new TypeError(`Invalid user ${key}`);
+            selectedUser[key] = value;
+          } else if (key === 'groups') {
+            if (value !== undefined && (!Array.isArray(value) || !value.every(item => typeof item === 'string'))) {
+              throw new TypeError('Invalid user groups');
+            }
+            selectedUser.groups = value;
+          }
+        }
 
         if (user) {
-          setUser(user);
+          setUser(selectedUser);
 
           // Either navigate to the original URL, or just the home page
           if (get(StorageKey.NEXT_LOCATION)) {
@@ -89,7 +100,7 @@ const useLogin = () => {
   const doOAuth = useCallback(async () => {
     const userCredential = await dispatchApi(api.auth.login.get(searchParams));
     if (saveLoginCredential(userCredential)) {
-      getUser(userCredential);
+      getUser(userCredential ?? undefined);
     }
   }, [dispatchApi, searchParams, getUser]);
 

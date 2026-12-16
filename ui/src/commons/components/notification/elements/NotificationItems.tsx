@@ -7,8 +7,8 @@ import { NotificationError } from './NotificationError';
 import { NotificationSkeleton } from './NotificationSkeleton';
 
 type NotificationListsProps = {
-  notifications: FeedItem[];
-  ItemComponent: FC<ItemComponentProps>;
+  notifications: FeedItem[] | null;
+  ItemComponent: FC<ItemComponentProps> | null;
   pageSize?: number;
   handleLoading: () => void;
   status: string;
@@ -35,11 +35,12 @@ export const NotificationItems: FC<NotificationListsProps> = memo(
             margin={theme.spacing(1.25)}
             divider={<Divider orientation="horizontal" flexItem style={{ width: '100%', alignSelf: 'center' }} />}
           >
-            {notifications.slice(0, pageSize).map(n => (
-              <ItemComponent key={n?.title} item={n} />
-            ))}
+            {ItemComponent && notifications?.slice(0, pageSize).map(n => <ItemComponent key={n?.title} item={n} />)}
           </Stack>
-          <NotificationEndOfPage endOfPage={pageSize >= notifications.length} onLoading={() => handleLoading()} />
+          <NotificationEndOfPage
+            endOfPage={pageSize >= (notifications?.length ?? 0)}
+            onLoading={() => handleLoading()}
+          />
         </>
       )
     );

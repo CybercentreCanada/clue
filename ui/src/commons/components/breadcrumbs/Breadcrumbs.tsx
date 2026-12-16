@@ -16,10 +16,10 @@ const Breadcrumbs = ({ disableStyle = false }) => {
   const isExpanded = isMedium;
 
   const items = useMemo(() => {
-    let _items: BreadcrumbItem[] = null;
+    let _items: BreadcrumbItem[];
     if (sitemap.is404(current)) {
       _items = [current];
-    } else if (isStatic) {
+    } else if (current.route.breadcrumbs) {
       const staticBreadcrumbs = current.route.breadcrumbs.map(path => sitemap.getRoute(path));
       _items = [...staticBreadcrumbs, current];
     } else {

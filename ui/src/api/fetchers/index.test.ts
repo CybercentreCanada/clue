@@ -139,7 +139,7 @@ describe('Fetchers API', () => {
       const result = await post('failing.fetcher', mockSelector);
 
       expect(result).toEqual(mockResult);
-      expect(result.outcome).toBe('failure');
+      expect(result?.outcome).toBe('failure');
     });
   });
 });

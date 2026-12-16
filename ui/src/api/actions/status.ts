@@ -10,10 +10,10 @@ export const get = (
   actionId: string,
   taskId: string,
   options: {
-    timeout?: number;
+    timeout?: number | null;
   } = { timeout: null },
   config?: AxiosRequestConfig
-): Promise<WithActionData<ActionResult>> => {
+): Promise<WithActionData<ActionResult> | null | undefined> => {
   const searchParams: string[] = [];
 
   if (!isNil(options.timeout)) {

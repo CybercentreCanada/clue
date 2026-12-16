@@ -163,9 +163,9 @@ describe('sessionStorage utilities', () => {
     });
 
     it('should batch multiple writes through throttling', () => {
-      let debouncedFunction: (() => void) | null = null;
+      const debouncedFunction: { current?: () => void } = {};
       mockDebounce.mockImplementation((fn: () => void) => {
-        debouncedFunction = fn;
+        debouncedFunction.current = fn;
       });
 
       const testData1 = { key1: 'value1' };
@@ -178,9 +178,7 @@ describe('sessionStorage utilities', () => {
       expect(mockSessionStorage.setItem).not.toHaveBeenCalled();
 
       // Execute the debounced function
-      if (debouncedFunction) {
-        debouncedFunction();
-      }
+      debouncedFunction.current?.();
 
       expect(mockSessionStorage.setItem).toHaveBeenCalledWith('test.ui.cache.provider', JSON.stringify(testData1));
       expect(mockSessionStorage.setItem).toHaveBeenCalledWith('test.ui.cache.app_token', JSON.stringify(testData2));
@@ -220,10 +218,10 @@ describe('sessionStorage utilities', () => {
       mockSessionStorage.setItem('test.ui.cache.provider', JSON.stringify(storedData));
 
       // First set some pending changes (without triggering the debounced write)
-      let pendingFunction: () => void;
+      const pendingFunction: { current?: () => void } = {};
       mockDebounce.mockImplementationOnce((_fn: () => void) => {
         // Store but don't execute the function
-        pendingFunction = _fn;
+        pendingFunction.current = _fn;
       });
 
       setStored(StorageKey.PROVIDER, pendingData);
@@ -233,7 +231,7 @@ describe('sessionStorage utilities', () => {
 
       expect(result).toEqual(pendingData);
 
-      pendingFunction?.();
+      pendingFunction.current?.();
     });
 
     it('should return typed data', () => {
@@ -248,6 +246,7 @@ describe('sessionStorage utilities', () => {
       const result = getStored<TestType>(StorageKey.PROVIDER);
 
       expect(result).toEqual(testData);
+      if (!result) throw new Error('Expected stored data');
       expect(typeof result.name).toBe('string');
       expect(typeof result.count).toBe('number');
     });
@@ -262,9 +261,9 @@ describe('sessionStorage utilities', () => {
 
     it('should clear pending changes', () => {
       // Set some pending changes first
-      let debouncedFunction: (() => void) | null = null;
+      const debouncedFunction: { current?: () => void } = {};
       mockDebounce.mockImplementation((fn: () => void) => {
-        debouncedFunction = fn;
+        debouncedFunction.current = fn;
       });
 
       setStored(StorageKey.PROVIDER, { test: 'data' });
@@ -273,9 +272,7 @@ describe('sessionStorage utilities', () => {
       removeStored(StorageKey.PROVIDER);
 
       // Now trigger the debounced write - should not write the removed key
-      if (debouncedFunction) {
-        debouncedFunction();
-      }
+      debouncedFunction.current?.();
 
       expect(mockSessionStorage.removeItem).toHaveBeenCalledWith('test.ui.cache.provider');
       // The pending changes should have been cleared, so setItem should not be called
@@ -351,9 +348,9 @@ describe('sessionStorage utilities', () => {
     });
 
     it('should handle multiple concurrent operations', () => {
-      let debouncedFunction: (() => void) | null = null;
+      const debouncedFunction: { current?: () => void } = {};
       mockDebounce.mockImplementation((fn: () => void) => {
-        debouncedFunction = fn;
+        debouncedFunction.current = fn;
       });
 
       // Set multiple keys
@@ -364,9 +361,7 @@ describe('sessionStorage utilities', () => {
       removeStored(StorageKey.PROVIDER);
 
       // Trigger the debounced write
-      if (debouncedFunction) {
-        debouncedFunction();
-      }
+      debouncedFunction.current?.();
 
       // Should only write the token, not the provider (since it was removed)
       expect(mockSessionStorage.setItem).toHaveBeenCalledWith(

@@ -29,6 +29,8 @@ const SecuritySection: FC<{
   const { get } = useMyLocalStorage();
   const { config } = useClueConfig();
   const isOAuth = useMemo(() => get<string>(StorageKey.APP_TOKEN)?.includes('.'), [get]);
+  const auth = config.configuration?.auth;
+  const allowApiKeys = !!(auth && 'allow_apikeys' in auth && auth.allow_apikeys);
 
   return (
     <SettingsSection title={t('page.settings.security.title')} colSpan={3}>
@@ -40,7 +42,7 @@ const SecuritySection: FC<{
           type="password"
         />
       )}
-      {(config?.configuration.auth as any).allow_apikeys && (
+      {allowApiKeys && (
         <TableRow sx={{ cursor: 'pointer' }}>
           <TableCell style={{ whiteSpace: 'nowrap' }}>{t('page.settings.security.table.apikeys')}</TableCell>
           <TableCell width="100%">
@@ -57,11 +59,11 @@ const SecuritySection: FC<{
                     style={{
                       backgroundColor: dayjs.utc(apiKey[2]).isBefore(dayjs().utc()) ? 'orange' : 'default'
                     }}
-                    onDelete={removeApiKey ? () => removeApiKey(apiKey) : null}
+                    onDelete={removeApiKey ? () => removeApiKey(apiKey) : undefined}
                   />
                 </Grid>
               ))}
-              {user?.apikeys?.length < 1 && (
+              {user?.apikeys && user.apikeys.length < 1 && (
                 <Grid item>
                   <Trans i18nKey="none" />
                 </Grid>
@@ -81,7 +83,7 @@ const SecuritySection: FC<{
         titleKey="page.settings.security.table.apiquota"
         descriptionKey="page.settings.security.table.apiquota.description"
         value={user?.api_quota}
-        validate={value => value && /^[0-9]*$/m.test(value.toString())}
+        validate={value => !!value && /^[0-9]*$/m.test(value.toString())}
         type="number"
         onEdit={editQuota}
       />

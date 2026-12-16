@@ -8,7 +8,7 @@ import { NotificationItemImage } from './NotificationItemImage';
 import { NotificationItemTag } from './NotificationItemTag';
 import { NotificationItemTitle } from './NotificationItemTitle';
 
-export const NotificationItem: FC<{ item?: FeedItem }> = memo(({ item = null }) => {
+export const NotificationItem: FC<{ item: FeedItem }> = memo(({ item }) => {
   const theme = useTheme();
 
   return !item ? null : (

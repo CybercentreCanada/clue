@@ -9,7 +9,8 @@ const useTitle = () => {
   const sitemap = useMySitemap();
 
   const setTitle = useCallback((title: string) => {
-    document.querySelector('title').innerHTML = title;
+    const titleElement = document.querySelector('title');
+    if (titleElement) titleElement.innerHTML = title;
   }, []);
 
   const runChecks = useCallback(async () => {

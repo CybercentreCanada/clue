@@ -1,17 +1,24 @@
 import type { AppUserService, AppUserValidatedProp } from 'commons/components/app/AppUserService';
 import difference from 'lodash-es/difference';
-import type { ClueUser } from 'models/entities/ClueUser';
 import { useCallback, useMemo, useState } from 'react';
 
+// Login retains only these fields from the response or JWT.
+export type AuthenticatedUser = {
+  name?: string;
+  groups?: string[];
+  preferred_username?: string;
+};
+
 // Application specific hook that will provide configuration to commons [useUser] hook.
-const useMyUser = (): AppUserService<ClueUser> => {
-  const [user, setUser] = useState<ClueUser>(null);
+const useMyUser = (): AppUserService<AuthenticatedUser> => {
+  const [user, setUser] = useState<AuthenticatedUser | null>(null);
 
   const isReady = useCallback(() => !!user, [user]);
 
   const validateProps = useCallback(
     (props: AppUserValidatedProp[]) => {
       if (props === undefined) return true;
+      if (!user) return false;
 
       return props.every((propDef: AppUserValidatedProp) => {
         if (Array.isArray(user[propDef.prop])) {

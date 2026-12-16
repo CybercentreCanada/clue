@@ -19,11 +19,21 @@ import useLocalStorage from './useLocalStorage';
  */
 export default function useLocalStorageItem<T>(
   key: string,
+  initialValue: T,
+  prefix?: string
+): [T, (value: T, save?: boolean) => void, () => void];
+export default function useLocalStorageItem<T>(
+  key: string,
   initialValue?: T,
   prefix?: string
-): [T, (value: T, save?: boolean) => void, () => void] {
+): [T | undefined, (value: T | undefined, save?: boolean) => void, () => void];
+export default function useLocalStorageItem<T>(
+  key: string,
+  initialValue?: T,
+  prefix?: string
+): [T | undefined, (value: T | undefined, save?: boolean) => void, () => void] {
   const { get, set, has, remove } = useLocalStorage(prefix ?? MY_LOCAL_STORAGE_PREFIX);
-  const [value, setValue] = useState<T>(get(key) ?? initialValue);
+  const [value, setValue] = useState<T | undefined>(get<T>(key) ?? initialValue);
 
   useEffect(() => {
     if (initialValue !== null && initialValue !== undefined && !has(key)) {

@@ -68,7 +68,9 @@ const saveFileFromServer = (output: ActionFileResult): void => {
  * Render a file action result with metadata, hash statistics, and download support.
  */
 const FileResult: FC<{ result: WithActionData<ActionResult<ActionFileResult>> }> = ({ result }) => {
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  if (!translation) throw new Error('FileResult requires ClueComponentProvider');
+  const { t } = translation;
 
   const [sha256Hash, setSha256Hash] = useState<string>('');
 

@@ -20,7 +20,7 @@ export type AppSwitcherContextType = {
 };
 
 export type AppQuickSearchContextType = {
-  show: boolean; // is the quick search shown in the app bar?
+  show: boolean | undefined; // is the quick search shown in the app bar?
   setShow: (show: boolean) => void; // specify whether to show the quick search in the app bar.
   toggle: () => void; // hide/show the quick search in the app bar.
 };
@@ -38,7 +38,7 @@ export type AppNotificationServiceContextType = {
 };
 
 export type AppLeftNavContextType = {
-  open: boolean; // left nav is open/expanded?
+  open: boolean | undefined; // left nav is open/expanded?
   elements: AppLeftNavElement[]; // the elements to render in the left nav.
   toggle: () => void; // minimize/expand left nav.
   setOpen: (show: boolean) => void; // specify whether the left nav should be expanded[true] or minimized[false]
@@ -47,7 +47,7 @@ export type AppLeftNavContextType = {
 
 export type AppLayoutContextType = {
   ready: boolean; // is the layout ready?
-  current: AppLayoutMode; // the current mode of the layout ['side' | 'top].
+  current: AppLayoutMode | undefined; // the current mode of the layout ['side' | 'top].
   hideMenus: () => void; // hide the left nav menu and the app bar.
   setReady: (ready: boolean) => void; // specifiy whether the applayout is ready to render.
   toggle: () => void; // toggle between 'top' and 'side' layout mode.
@@ -55,14 +55,14 @@ export type AppLayoutContextType = {
 
 export type AppBarContextType = {
   show: boolean; // is the appbar shown?
-  autoHide: boolean; // is the appbar auto hiding on scroll or being sticky?
+  autoHide: boolean | undefined; // is the appbar auto hiding on scroll or being sticky?
   setShow: (show: boolean) => void; // specify whether to show the app bar or not.
   setAutoHide: (autoHide: boolean) => void; // specify whether to auto hide the app bar.
   toggleAutoHide: () => void; // toggle the auto hide property.
 };
 
 export type AppBreadcrumbsContextType = {
-  show: boolean; // are the breadcrumbs shown?
+  show: boolean | undefined; // are the breadcrumbs shown?
   items: BreadcrumbItem[]; // the items to render in the breadcrumbs.
   toggle: () => void; // show/hide the breadcrumbs.
   last: () => BreadcrumbItem; // the first item in the breacrumbs.
@@ -73,7 +73,7 @@ export type AppSearchServiceState<T = any> = {
   searching: boolean; // indicates if the app search should show the progress indicator.
   menu: boolean; // is the app search result menu opened?
   mode: AppSearchMode; // inline vs fullscreen.
-  items: AppSearchItem<T>[]; // the app search result items to render.
+  items: AppSearchItem<T>[] | null; // the app search result items to render.
   set: (state: AppSearchServiceState<T>) => void; // update app search state.
 };
 
@@ -84,6 +84,6 @@ export type AppNotificationServiceState = {
 };
 
 export type AppNotificationService = {
-  feedUrls?: string[]; // Static urls can be provided at initialization or see state object (AppNotificationServiceState)
-  notificationRenderer?: (item: ItemComponentProps) => ReactElement; // Cusotm component for notification rendering
+  feedUrls?: string[] | null; // Static urls can be provided at initialization or see state object (AppNotificationServiceState)
+  notificationRenderer?: ((item: ItemComponentProps) => ReactElement) | null; // Cusotm component for notification rendering
 };

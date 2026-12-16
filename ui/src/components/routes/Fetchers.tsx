@@ -21,7 +21,7 @@ const Fetchers: FC = () => {
   const fetchCompleted = useClueFetcherSelector(ctx => ctx.fetchCompleted);
 
   const [fetcher, setFetcher] = useState('');
-  const [classification, setClassification] = useState(config.c12nDef.RESTRICTED.replace(/\/\/.+/, ''));
+  const [classification, setClassification] = useState((config.c12nDef?.RESTRICTED ?? '').replace(/\/\/.+/, ''));
   const [type, setType] = useState('');
   const [value, setValue] = useState('');
   const [selectors, setSelectors] = useState<FetcherAndSelector[]>([]);
@@ -41,7 +41,7 @@ const Fetchers: FC = () => {
             options={Object.keys(fetchers).filter(
               fetcherId => !type || fetchers[fetcherId].supported_types.includes(type)
             )}
-            onChange={(__, fetcherValue) => setFetcher(fetcherValue)}
+            onChange={(__, fetcherValue) => setFetcher(fetcherValue ?? '')}
             renderInput={params => (
               <TextField {...params} sx={{ minWidth: '250px' }} label={t('route.fetchers.fetcher')} />
             )}
@@ -62,8 +62,8 @@ const Fetchers: FC = () => {
             disabled={!fetchCompleted}
             fullWidth
             value={classification}
-            options={Object.keys(config.c12nDef.levels_map_lts)}
-            onChange={(__, classificationValue) => setClassification(classificationValue)}
+            options={Object.keys(config.c12nDef?.levels_map_lts ?? {})}
+            onChange={(__, classificationValue) => setClassification(classificationValue ?? '')}
             renderInput={params => (
               <TextField {...params} sx={{ minWidth: '250px' }} label={t('page.home.classification')} />
             )}
@@ -72,7 +72,7 @@ const Fetchers: FC = () => {
                 {...(props as any)}
                 sx={{ flexDirection: 'column', alignItems: 'start !important' }}
                 primary={option}
-                secondary={config.c12nDef.description[option]}
+                secondary={config.c12nDef?.description[option]}
               />
             )}
             sx={{ flex: 1 }}
@@ -82,7 +82,7 @@ const Fetchers: FC = () => {
             size="small"
             sx={{ flex: 1 }}
             value={type}
-            onChange={(_, typeValue) => setType(typeValue)}
+            onChange={(_, typeValue) => setType(typeValue ?? '')}
             options={uniq(
               Object.entries(fetchers)
                 .filter(([_fetcherId]) => !fetcher || _fetcherId === fetcher)

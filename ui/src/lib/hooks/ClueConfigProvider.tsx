@@ -5,14 +5,14 @@ import { createContext, useMemo, useState } from 'react';
 export type ClueConfigContextProps = { config?: ApiType };
 
 export type ClueConfigContextType = {
-  config: ApiType;
+  config: ApiType | { configuration: null; c12nDef: null };
   setConfig: (config: ApiType) => void;
 };
 
-export const ClueConfigContext = createContext<ClueConfigContextType>(null);
+export const ClueConfigContext = createContext<ClueConfigContextType | null>(null);
 
 export const ClueConfigProvider: FC<PropsWithChildren<ClueConfigContextProps>> = ({ children, config: _config }) => {
-  const [config, setConfig] = useState<ApiType>(
+  const [config, setConfig] = useState<ClueConfigContextType['config']>(
     _config ?? {
       configuration: null,
       c12nDef: null

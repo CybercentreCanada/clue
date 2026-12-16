@@ -34,7 +34,7 @@ export class TuiPhraseBuffer {
     this.type = type;
   }
 
-  private type: string;
+  private type: string | undefined;
 
   private startIndex: number = 0;
 
@@ -73,7 +73,7 @@ export class TuiPhraseBuffer {
     return this.endIndex;
   }
 
-  public token(): TuiPhraseToken {
+  public token(): TuiPhraseToken | null {
     return this.endIndex > 0
       ? {
           type: this.type,

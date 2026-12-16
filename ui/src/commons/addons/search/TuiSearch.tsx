@@ -55,7 +55,7 @@ export default function TuiSearch({
   onChange
 }: TuiSearchProps) {
   const theme = useTheme();
-  const containerEl = useRef<HTMLDivElement>();
+  const containerEl = useRef<HTMLDivElement>(null);
   const options = useRef<TuiSearchColumn[]>([GLOBAL_COLUMN, ...columns]);
   const { t } = useTranslation();
   const { write } = useTuiSearchParams();
@@ -71,7 +71,7 @@ export default function TuiSearch({
   // Push search changes upstream.
   const pushChange = useCallback(
     (newModel: TuiSearchModel, action: TuiSearchChangeAction) => {
-      onChange(newModel, action);
+      onChange?.(newModel, action);
     },
     [onChange]
   );
@@ -97,7 +97,7 @@ export default function TuiSearch({
     (option: ChipSelectOption) => {
       model.filters().get().column = option.value;
       const column = options.current.find(c => c.column === option.value);
-      if (column.operators && !column.operators.includes(model.filters().matcher())) {
+      if (column?.operators && !column.operators.includes(model.filters().matcher())) {
         model.filters().withMatcher('like');
       }
       pushChange(model.rebuild(), 'change');
@@ -142,7 +142,7 @@ export default function TuiSearch({
               color="primary"
               variant="outlined"
               sx={{ border: 'none' }}
-              value={filterColumn.column}
+              value={filterColumn?.column}
               options={filterOptions}
               onChange={onFilterColumnChange}
             />
