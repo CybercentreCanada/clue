@@ -1,0 +1,29 @@
+api/clue/api/v1/auth.py
+  s_276cf5dcfcef15::t_d52d537e018a84 142,145,149-151,153-154,157-160,162-171,173-219
+  s_276cf5dcfcef15::t_8bebb35f2b5c31 139-141
+  s_276cf5dcfcef15::t_f10c3b969fd052 220-222
+api/clue/helper/oauth_login.py
+  s_276cf5dcfcef15::t_d52d537e018a84 102
+  s_276cf5dcfcef15::t_b93e5e2c0d26c3 12
+  s_276cf5dcfcef15::t_6f9ac4078534a3 116
+  s_276cf5dcfcef15::t_ddf31e1229ecd3 9-11
+  s_276cf5dcfcef15::t_47763c5309e837 13-15,99-101
+  s_276cf5dcfcef15::t_6067b762f9f481 103-105,113-115
+  s_276cf5dcfcef15::t_56e30d158e9700 117-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2c96fb145f27acf656fd9b93eafdcadcb6cac5d1",
+  "prompts": {},
+  "sessions": {
+    "s_276cf5dcfcef15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_df2834668ffeiT4hXd6DsYjLvy",
+        "model": "us.anthropic.claude-sonnet-5-5"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
