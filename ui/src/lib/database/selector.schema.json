@@ -27,8 +27,15 @@
             "type": "string"
           },
           "group_by": {
-            "enum": ["icon", "analytic_icon"],
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": ["icon", "analytic_icon"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "icon": {
             "type": "string"
@@ -149,5 +156,5 @@
   },
   "required": ["latency", "id", "type", "value", "classification", "count", "annotations", "_deleted"],
   "type": "object",
-  "version": 0
+  "version": 1
 }

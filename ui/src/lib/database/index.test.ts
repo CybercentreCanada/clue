@@ -86,6 +86,36 @@ describe('Database', () => {
       expect(result.value).toBe(mockSelectorData.value);
     });
 
+    it('should accept annotations with group_by set to analytic_icon or null', async () => {
+      const mockSelectorData = {
+        ...buildMock(),
+        annotations: [
+          {
+            confidence: 1,
+            type: 'context' as const,
+            value: 'grouped',
+            summary: 'grouped annotation',
+            quantity: 1,
+            ubiquitous: false,
+            group_by: 'analytic_icon' as const
+          },
+          {
+            confidence: 1,
+            type: 'context' as const,
+            value: 'default',
+            summary: 'default annotation',
+            quantity: 1,
+            ubiquitous: false,
+            group_by: null
+          }
+        ]
+      };
+
+      const result = await database.selectors.insert(mockSelectorData);
+      expect(result.annotations[0].group_by).toBe('analytic_icon');
+      expect(result.annotations[1].group_by).toBeNull();
+    });
+
     it('should retrieve a selector document by id', async () => {
       const mockSelectorData = buildMock();
 
