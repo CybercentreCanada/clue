@@ -155,19 +155,23 @@ const buildDatabase = async (_config: DatabaseConfig = {}) => {
     allowSlowCount: config.devMode
   });
 
-  if (config.storageType === 'memory') {
-    selectorSchema.keyCompression = false;
-    statusSchema.keyCompression = false;
-  }
+  const resolvedSelectorSchema: RxJsonSchema<SelectorDocType> = {
+    ...(selectorSchema as RxJsonSchema<SelectorDocType>),
+    keyCompression: config.storageType !== 'memory'
+  };
+  const resolvedStatusSchema: RxJsonSchema<StatusDocType> = {
+    ...(statusSchema as RxJsonSchema<StatusDocType>),
+    keyCompression: config.storageType !== 'memory'
+  };
 
   await database.addCollections({
     selectors: {
-      schema: selectorSchema as RxJsonSchema<SelectorDocType>,
+      schema: resolvedSelectorSchema,
       methods: selectorMethods,
       migrationStrategies: selectorMigrationStrategies
     },
     status: {
-      schema: statusSchema as RxJsonSchema<StatusDocType>,
+      schema: resolvedStatusSchema,
       methods: statusMethods,
       statics: statusStatics
     }
