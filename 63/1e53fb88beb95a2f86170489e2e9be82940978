@@ -1,0 +1,601 @@
+ui/src/commons/addons/lists/TuiListMenu.tsx
+  s_d176672363fed1::t_5779ea07c93214 7-12,26-27,29,32
+ui/src/lib/hooks/useMyLocalStorage.test.tsx
+  s_44233e655ea50e::t_fb79eedc17f94a 230-232
+ui/src/commons/components/pages/PageCenter.tsx
+  s_4f40e92c1d8ddf::t_04eba3d670aac1 2,9
+ui/src/lib/icons/popupContext.ts
+  s_4c8de6363b92d2::t_338e609a97c3ba 1-6
+ui/src/commons/addons/search/models/TuiSearchItems.ts
+  s_d176672363fed1::t_a4b68a190926e0 11,22,30,34,131
+ui/src/commons/components/app/hooks/useAppUser.tsx
+  s_4f40e92c1d8ddf::t_8dd80593fad449 6-8
+ui/src/commons/components/leftnav/LeftNavDrawer.tsx
+  s_4f40e92c1d8ddf::t_723eb03561d562 144-146
+  s_4f40e92c1d8ddf::t_8dd80593fad449 31,132,140
+  s_4f40e92c1d8ddf::t_45cf58c26db084 127
+ui/src/api/lookup/types_detection.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 10
+ui/src/commons/components/leftnav/LeftNavItem.tsx
+  s_4f40e92c1d8ddf::t_723eb03561d562 22
+  s_4f40e92c1d8ddf::t_8dd80593fad449 12,28,31
+ui/src/commons/addons/controls/phrase/TuiPhraseLexer.ts
+  s_d176672363fed1::t_eb277be9fdc097 5,7,9,11,13,22,31,67,104
+ui/src/commons/addons/display/chips/TuiChipMenu.tsx
+  s_d176672363fed1::t_b51390db02bb13 33,43,45
+  s_d176672363fed1::t_9206729b4e6ce7 44
+ui/src/commons/components/breadcrumbs/Breadcrumbs.tsx
+  s_4f40e92c1d8ddf::t_52b8196c30142e 19,22
+ui/src/lib/database/types.d.ts
+  s_bdfe18b54116a3::t_eff00820784c37 66,68
+ui/src/lib/data/event.tsx
+  s_44233e655ea50e::t_db32d8ea3f592a 11
+ui/src/commons/components/notification/FeedModels.ts
+  s_4f40e92c1d8ddf::t_7be09c2a27878f 130-132,135
+  s_4f40e92c1d8ddf::t_ab19fcd04ffbcc 20-28,30,53,68-73,75-77,82,153-155
+ui/src/lib/hooks/CluePopupContext.test.tsx
+  s_7a25a14c49fabc::t_66cc8d3c635474 1-78
+ui/src/lib/hooks/useActionResult.tsx
+  s_44233e655ea50e::t_87f4e49c11121a 21
+  s_44233e655ea50e::t_a78d165bdb41c9 8-9,11-13
+ui/src/commons/components/notification/Notification.tsx
+  s_4f40e92c1d8ddf::t_759874e0fd96f4 63,65,68,71,80,94-95
+  s_4f40e92c1d8ddf::t_723eb03561d562 46-48
+  s_4f40e92c1d8ddf::t_ab19fcd04ffbcc 2,16,31-32,109-111
+ui/src/components/app/providers/ModalProvider.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 22
+ui/src/commons/components/notification/elements/item/NotificationItem.tsx
+  s_4f40e92c1d8ddf::t_8dd80593fad449 11
+ui/src/lib/hooks/ClueEnrichProps.d.ts
+  s_44233e655ea50e::t_24fd8f05a2d19c 43,45
+ui/src/components/logins/auth/OAuthLogin.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 22
+ui/src/lib/utils/utils.test.ts
+  s_4c8de6363b92d2::t_8d2e1221718477 166,168,181,221,224,234,264,266,275,351,353,364
+  s_4c8de6363b92d2::t_338e609a97c3ba 249
+ui/src/lib/components/actions/form/schemaAdapter.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 34,45
+  s_7a25a14c49fabc::t_c7b8d774f0eb4f 35-37
+ui/src/commons/components/topnav/ThemeSelectionIcon.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 8
+ui/src/lib/components/ClassificationChip.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 41
+ui/src/lib/database/replication.ts
+  s_bdfe18b54116a3::t_708dbeaea23df2 21
+  s_4c8de6363b92d2::t_07a37e12c93c3d 43,245,263-264,282
+  s_4c8de6363b92d2::t_338e609a97c3ba 254-258,277
+  s_bdfe18b54116a3::t_590b5e73e6427d 285-290
+ui/src/components/routes/home/QueryInput.tsx
+  s_d176672363fed1::t_adc27b5fc45447 35-36,72,110,122,223-224
+ui/src/components/app/providers/AppDrawerProvider.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 15
+ui/src/lib/components/stats/QueryStatus.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 8-10
+ui/src/commons/components/app/providers/AppUserProvider.tsx
+  s_4f40e92c1d8ddf::t_8dd80593fad449 5,16
+ui/src/lib/components/display/graph/visualizations/tree/types.ts
+  s_7a25a14c49fabc::t_21ad231b8cc312 5
+ui/src/commons/components/app/AppUserService.ts
+  s_4f40e92c1d8ddf::t_8dd80593fad449 17-18
+ui/src/api/v2/lookup/types_detection.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 8
+ui/src/lib/components/display/markdown/index.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 41
+ui/src/lib/components/AnnotationDetails.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 48-50
+ui/src/commons/addons/controls/phrase/lucene/LuceneSuggester.ts
+  s_d176672363fed1::t_eb277be9fdc097 29-30
+ui/src/api/actions/index.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 12,22,25
+ui/src/components/routes/Documentation.tsx
+  s_1a135c429d18f1::t_60f764d08687e2 26-28
+  s_d176672363fed1::t_adc27b5fc45447 34-36
+ui/src/lib/components/display/json/index.tsx
+  s_7a25a14c49fabc::t_c7b8d774f0eb4f 15
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 29-31
+  s_7a25a14c49fabc::t_0889b0ae70bb59 33
+ui/src/components/app/providers/LocalStorageProvider.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 14
+ui/src/commons/addons/lists/TuiListBase.tsx
+  s_d176672363fed1::t_5779ea07c93214 47,52,72,79
+  s_d176672363fed1::t_2582513138dad3 62
+ui/src/lib/components/enrichment/EnrichPopover.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 27-29
+ui/src/commons/components/app/AppSkeleton.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 125,270
+ui/src/lib/hooks/fetchers.test.tsx
+  s_44233e655ea50e::t_df3f9b02e80ae9 7,45,59-60,74
+  s_1a135c429d18f1::t_5c41ae85e90692 75
+ui/src/commons/components/app/hooks/useAppQuickSearch.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 6-8
+ui/tsconfig.json
+  s_bdfe18b54116a3::t_ff747edb10857d 18
+ui/src/api/actions/status.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 13,16
+ui/src/commons/addons/search/models/TuiSearchTerms.ts
+  s_d176672363fed1::t_ebcee9b96dea9b 30,38,46,61,221,225,264,268,272
+ui/src/lib/hooks/ClueFetcherContext.tsx
+  s_44233e655ea50e::t_fb79eedc17f94a 61-63,147-149
+  s_44233e655ea50e::t_2c5722bfff4296 45,86-88
+  s_44233e655ea50e::t_24fd8f05a2d19c 27,29
+  s_44233e655ea50e::t_0e4d64d3417137 39-40
+ui/src/commons/components/search/AppSearch.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 36-37,42,48,86,90,160
+ui/src/lib/components/actions/ResultModal.tsx
+  s_7a25a14c49fabc::t_91d5bce42da0ef 33
+  s_7a25a14c49fabc::t_0562478671e3fe 58-60
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 22-24
+ui/src/components/hooks/useMyApi.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 9,24
+ui/src/commons/addons/search/phrase/consumers/MatcherConsumer.ts
+  s_d176672363fed1::t_ebcee9b96dea9b 36,40,64
+ui/src/components/logins/Login.tsx
+  s_7a25a14c49fabc::t_95c6111e6ecf99 12,25
+ui/src/commons/addons/display/links/TuiLink.tsx
+  s_d176672363fed1::t_b51390db02bb13 15-16,29-30
+ui/src/commons/addons/utils/Throttler.ts
+  s_d176672363fed1::t_b51390db02bb13 2,4,6
+ui/src/components/logins/hooks/useLogin.tsx
+  s_efdb76572df5a7::t_3327f5b3031956 43-44
+  s_7a25a14c49fabc::t_95c6111e6ecf99 8,21,30,34-35,40-42,45-54,57,103
+ui/src/commons/components/notification/elements/NotificationContainer.tsx
+  s_4f40e92c1d8ddf::t_ab19fcd04ffbcc 12-13
+ui/vite.lib.config.ts
+  s_bdfe18b54116a3::t_f34d0f9c9d0fef 190
+ui/src/components/routes/settings/ProfileSection.tsx
+  s_d176672363fed1::t_adc27b5fc45447 17,52,115,122-123
+ui/src/commons/addons/display/buttons/TuiIconButton.tsx
+  s_d176672363fed1::t_b51390db02bb13 88
+ui/src/components/routes/Fetchers.tsx
+  s_d176672363fed1::t_adc27b5fc45447 44,66,85
+  s_1a135c429d18f1::t_60f764d08687e2 24,65,75
+ui/src/api/lookup/enrich.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 16,21
+ui/src/components/hooks/useMySnackbar.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 35-36,38
+  s_bdfe18b54116a3::t_5ec9a8322f231a 25
+ui/src/commons/components/app/providers/AppBreadcrumbsProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 16
+ui/src/lib/components/SourcePicker.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 10-12
+ui/src/lib/components/AnnotationDetailPopover.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 19
+  s_7a25a14c49fabc::t_e0289c64f2e201 13-14,17,24,27,34,65-71
+ui/src/lib/hooks/useClueTypeConfig.ts
+  s_44233e655ea50e::t_24fd8f05a2d19c 22
+  s_44233e655ea50e::t_2c5722bfff4296 20
+ui/src/lib/hooks/useComparator.ts
+  s_44233e655ea50e::t_2c5722bfff4296 101
+ui/src/commons/addons/search/TuiSearchInput.tsx
+  s_d176672363fed1::t_ebcee9b96dea9b 40
+ui/src/components/elements/display/Modal.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 2,4,7,22-23
+ui/src/lib/hooks/enrich.test.tsx
+  s_44233e655ea50e::t_0d6f99c05d6ba8 5,22-26,777,801,823,845,851,869
+  s_44233e655ea50e::t_df3f9b02e80ae9 96,498-499,719
+  s_44233e655ea50e::t_fb79eedc17f94a 270-273,436-439
+ui/src/commons/components/leftnav/LeftNavGroup.tsx
+  s_4f40e92c1d8ddf::t_8dd80593fad449 13
+  s_4f40e92c1d8ddf::t_723eb03561d562 41
+  s_4f40e92c1d8ddf::t_45cf58c26db084 83
+ui/src/commons/addons/display/buttons/TuiIconButtonMenu.tsx
+  s_d176672363fed1::t_b51390db02bb13 26
+ui/src/lib/components/AnnotationPreview.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 48-49,81,102
+  s_7a25a14c49fabc::t_e0289c64f2e201 25-29,31,37-41,69
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 35
+ui/src/commons/components/app/AppContexts.ts
+  s_4f40e92c1d8ddf::t_df6789dcb2f72a 23,41,58,65
+  s_4f40e92c1d8ddf::t_aad72c6958eeed 50
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 76,87-88
+ui/src/utils/xsrf.tsx
+  s_efdb76572df5a7::t_0b163dd6cefc12 4-5
+ui/src/commons/components/pages/PageFullScreen.tsx
+  s_4f40e92c1d8ddf::t_04eba3d670aac1 12,25-26,39
+ui/src/commons/components/notification/elements/NotificationItems.tsx
+  s_4f40e92c1d8ddf::t_ab19fcd04ffbcc 10-11
+  s_4f40e92c1d8ddf::t_723eb03561d562 38,40-43
+ui/src/rest/AxiosClient.test.ts
+  s_efdb76572df5a7::t_0ca8460028e915 25,39,52,64,82,92,102,112,130,142,152,160,168,183,193,240,245,262,274,284,303,325,345
+ui/src/commons/components/search/AppSearchInput.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 40,48
+ui/src/components/app/hooks/useTitle.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 12-13
+ui/src/lib/utils/utils.ts
+  s_4c8de6363b92d2::t_338e609a97c3ba 69-75
+  s_4c8de6363b92d2::t_07a37e12c93c3d 66-67
+ui/src/commons/components/notification/elements/NotificationEndOfPage.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 33
+ui/src/commons/addons/controls/phrase/TuiPhraseConsole.tsx
+  s_d176672363fed1::t_eb277be9fdc097 15,69,73,75,85
+ui/src/lib/components/EnrichedCard.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 53-55
+ui/src/commons/components/app/providers/AppSwitcherProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 10
+ui/src/api/sync/index.ts
+  s_bdfe18b54116a3::t_3ea6180db65846 15
+  s_efdb76572df5a7::t_b0ea6ea916dca5 19,43
+ui/src/commons/addons/controls/query/elements/TuiQueryStore.tsx
+  s_d176672363fed1::t_b51390db02bb13 53,72,91,125
+ui/src/commons/addons/flexers/FlexPort.tsx
+  s_d176672363fed1::t_9206729b4e6ce7 28-37
+ui/src/lib/icons/Context.test.tsx
+  s_4c8de6363b92d2::t_8d2e1221718477 222,231,241,250
+ui/src/commons/addons/search/TuiSearch.tsx
+  s_d176672363fed1::t_ebcee9b96dea9b 58,74,100,145
+ui/src/lib/hooks/ClueComponentContext.tsx
+  s_44233e655ea50e::t_2c5722bfff4296 12,37
+ui/src/commons/components/topnav/AppName.tsx
+  s_4f40e92c1d8ddf::t_52b8196c30142e 44
+ui/src/components/elements/display/UserPageWrapper.tsx
+  s_bdfe18b54116a3::t_3ea6180db65846 6
+ui/src/lib/text/Frequency.tsx
+  s_4c8de6363b92d2::t_07a37e12c93c3d 47
+ui/src/utils/localStorage.ts
+  s_efdb76572df5a7::t_5b4631d628457a 4,11,29,31-32,35,39
+ui/src/lib/utils/sessionStorage.ts
+  s_4c8de6363b92d2::t_338e609a97c3ba 15-16
+ui/src/api/auth/login.ts
+  s_7a25a14c49fabc::t_95c6111e6ecf99 9-10
+  s_efdb76572df5a7::t_b0ea6ea916dca5 24,28
+ui/src/commons/addons/lists/TuiListElement.tsx
+  s_d176672363fed1::t_5779ea07c93214 13
+ui/src/commons/addons/search/TuiSearchFavourites.tsx
+  s_d176672363fed1::t_c0a198d8ffd4af 36
+  s_d176672363fed1::t_ebcee9b96dea9b 46
+  s_d176672363fed1::t_600947001c1e0f 35
+ui/src/api/lookup/types.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 10
+ui/src/commons/addons/vsbox/VSBox.tsx
+  s_d176672363fed1::t_b51390db02bb13 6,22,25
+  s_d176672363fed1::t_600947001c1e0f 11-12,29-30,37
+ui/src/api/configs/index.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 9
+ui/src/commons/addons/controls/phrase/TuiPhrase.tsx
+  s_d176672363fed1::t_eb277be9fdc097 43-45,57,77,101,107-109
+ui/src/lib/hooks/useErrors.tsx
+  s_44233e655ea50e::t_e61c96dbddba12 17,22
+ui/tsconfig.node.json
+  s_bdfe18b54116a3::t_f34d0f9c9d0fef 4
+  s_bdfe18b54116a3::t_ff747edb10857d 6
+ui/src/lib/components/display/graph/visualizations/panels/NodePanel.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 8,14
+ui/src/components/hooks/useMySnackbar.test.tsx
+  s_bdfe18b54116a3::t_e18d9a6f300da5 1-20
+ui/src/lib/hooks/selectors.tsx
+  s_44233e655ea50e::t_a78d165bdb41c9 12-15,19-22,26-29,35-38
+ui/src/lib/components/RetryFailedEnrichments.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 8-10
+ui/src/components/app/App.tsx
+  s_7a25a14c49fabc::t_95c6111e6ecf99 17,65,95,154
+  s_efdb76572df5a7::t_5b4631d628457a 190
+ui/src/lib/database/replication.integration.test.ts
+  s_4c8de6363b92d2::t_07a37e12c93c3d 2,9,53,89
+ui/src/api/index.ts
+  s_7a25a14c49fabc::t_8059352deabd08 148,225-229,242-246,259-263,275-279
+  s_efdb76572df5a7::t_b0ea6ea916dca5 72,88,129,131,134-137,141-142,145-146,156,168-169,210,212
+ui/src/lib/hooks/ClueEnrichContextType.d.ts
+  s_44233e655ea50e::t_fb79eedc17f94a 80-84
+  s_44233e655ea50e::t_2c5722bfff4296 101
+  s_44233e655ea50e::t_0e4d64d3417137 53-54,120,127
+ui/src/commons/components/app/hooks/useAppBreadcrumbs.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 6-8
+ui/src/commons/addons/controls/query/TuiQuery.tsx
+  s_d176672363fed1::t_b51390db02bb13 114,131,140,146,163,171,196
+ui/src/components/routes/settings/LocalSection.tsx
+  s_1a135c429d18f1::t_89c7a4bca4f697 25,32
+ui/src/commons/addons/search/hooks/useTuiSearchParams.tsx
+  s_d176672363fed1::t_126d59500fa1b1 58,62
+  s_d176672363fed1::t_ebcee9b96dea9b 25,91-93,96-98
+ui/src/lib/components/fetchers/Fetcher.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 108
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 51-53
+  s_7a25a14c49fabc::t_ec782a5bdc07a2 94-95
+ui/src/commons/components/app/hooks/useAppLanguage.tsx
+  s_4f40e92c1d8ddf::t_52b8196c30142e 2-3,12
+ui/src/api/nullability.test.ts
+  s_bdfe18b54116a3::t_ea7ec51b185cd9 1-13
+ui/src/lib/icons/Assessment.tsx
+  s_4c8de6363b92d2::t_338e609a97c3ba 15,39-40
+  s_4c8de6363b92d2::t_07a37e12c93c3d 42,117,166-168
+  s_bdfe18b54116a3::t_590b5e73e6427d 184-188
+  s_4c8de6363b92d2::t_c6a2c02c5f428c 125-132
+ui/src/lib/icons/Opinion.test.tsx
+  s_4c8de6363b92d2::t_8d2e1221718477 196,205,215,224
+ui/src/commons/components/app/hooks/useAppSitemap.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 9,63-64
+ui/src/commons/components/app/hooks/useAppSwitcher.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 5-7
+ui/src/lib/components/EnrichedTypography.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 49,87-89,100,102,126
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 44-46,66-68
+ui/src/commons/components/breadcrumbs/BreadcrumbList.tsx
+  s_4f40e92c1d8ddf::t_52b8196c30142e 20-21,23-24,34
+  s_4f40e92c1d8ddf::t_723eb03561d562 26-29
+ui/src/lib/components/actions/ActionForm.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 35-37
+  s_7a25a14c49fabc::t_0889b0ae70bb59 40,202
+  s_7a25a14c49fabc::t_0562478671e3fe 61-64
+ui/src/lib/components/EnrichedTypography.test.tsx
+  s_7a25a14c49fabc::t_ec782a5bdc07a2 101
+ui/src/lib/icons/Assessment.test.tsx
+  s_4c8de6363b92d2::t_8d2e1221718477 161,170,179,189,198
+ui/src/commons/addons/controls/phrase/word/consumers/WordConsumer.ts
+  s_d176672363fed1::t_eb277be9fdc097 10
+ui/src/api/fetchers/index.ts
+  s_7a25a14c49fabc::t_8059352deabd08 14-18
+  s_efdb76572df5a7::t_b0ea6ea916dca5 10
+ui/src/lib/hooks/ClueGroupContext.tsx
+  s_44233e655ea50e::t_0e4d64d3417137 13
+  s_44233e655ea50e::t_2c5722bfff4296 18
+ui/src/commons/components/topnav/UserProfile.tsx
+  s_4f40e92c1d8ddf::t_9644c5837372c6 77,109,142
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 44,67,110,143
+  s_4f40e92c1d8ddf::t_8dd80593fad449 92-93
+ui/src/commons/components/pages/hooks/usePageProps.tsx
+  s_4f40e92c1d8ddf::t_04eba3d670aac1 8,33-36
+ui/src/commons/components/notification/elements/item/NotificationItemAuthor.tsx
+  s_4f40e92c1d8ddf::t_723eb03561d562 39-47
+  s_4f40e92c1d8ddf::t_04eba3d670aac1 9-10
+ui/src/commons/components/app/providers/AppBarProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 21
+ui/src/lib/hooks/ClueEnrichContext.tsx
+  s_44233e655ea50e::t_0e4d64d3417137 172,181,237-238,272-273,275,278,288-289,318,343,370-371,549,556-558,567-568
+  s_44233e655ea50e::t_2c5722bfff4296 28,438,458
+ui/src/lib/components/actions/formats/FileResult.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 71-73
+ui/src/commons/components/app/hooks/useApp.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 5-7
+ui/src/lib/hooks/ClueDatabaseContext.tsx
+  s_44233e655ea50e::t_db32d8ea3f592a 42
+  s_44233e655ea50e::t_2c5722bfff4296 54
+  s_44233e655ea50e::t_24fd8f05a2d19c 41,44
+ui/src/commons/components/app/AppConfigs.ts
+  s_4f40e92c1d8ddf::t_45cf58c26db084 138
+  s_4f40e92c1d8ddf::t_52b8196c30142e 16,18-21
+ui/src/api/fetchers/status.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 12,15
+ui/src/commons/addons/display/chips/TuiChipSelect.tsx
+  s_d176672363fed1::t_b51390db02bb13 32
+ui/src/components/routes/settings/SecuritySection.tsx
+  s_1a135c429d18f1::t_60f764d08687e2 32-33,45
+  s_d176672363fed1::t_adc27b5fc45447 62,66,86
+ui/src/commons/components/app/providers/AppLayoutProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 57
+ui/src/commons/components/display/AppToc.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 88
+  s_4f40e92c1d8ddf::t_8dd80593fad449 86
+ui/src/lib/utils/graph.ts
+  s_4c8de6363b92d2::t_07a37e12c93c3d 50
+ui/src/lib/hooks/CluePopupContext.tsx
+  s_44233e655ea50e::t_2c5722bfff4296 34,43,121-122
+  s_7a25a14c49fabc::t_e0289c64f2e201 146,154-155
+ui/src/lib/components/display/graph/visualizations/cloud/index.tsx
+  s_7a25a14c49fabc::t_c7b8d774f0eb4f 9,25,31,131-134,155
+ui/src/components/routes/home/index.tsx
+  s_1a135c429d18f1::t_60f764d08687e2 188,279,289
+  s_d176672363fed1::t_adc27b5fc45447 35,192-193,216,280
+ui/src/commons/addons/controls/phrase/index.ts
+  s_d176672363fed1::t_eb277be9fdc097 37,76
+ui/src/api/static/all_documentation.ts
+  s_7a25a14c49fabc::t_8059352deabd08 11-14
+ui/src/lib/icons/Context.tsx
+  s_4c8de6363b92d2::t_07a37e12c93c3d 36,77,92
+  s_4c8de6363b92d2::t_338e609a97c3ba 13,33-34
+  s_bdfe18b54116a3::t_590b5e73e6427d 78-91
+ui/src/lib/components/display/graph/visualizations/tree/index.tsx
+  s_7a25a14c49fabc::t_c7b8d774f0eb4f 13,66,71,142,171-174,287,414
+  s_7a25a14c49fabc::t_4094e14ebd11ac 104-107
+ui/src/components/routes/Actions.tsx
+  s_d176672363fed1::t_adc27b5fc45447 59,79-80,99,118,122
+ui/src/lib/utils/classificationParser.ts
+  s_4c8de6363b92d2::t_07a37e12c93c3d 168,192,665
+  s_4c8de6363b92d2::t_c6a2c02c5f428c 190,195,221
+ui/src/components/routes/settings/EditRow.tsx
+  s_1a135c429d18f1::t_89c7a4bca4f697 18,21-22,24-27,29-31,49,59,61-62,69,82,184
+  s_1a135c429d18f1::t_60f764d08687e2 65,87
+  s_d176672363fed1::t_adc27b5fc45447 181
+ui/src/commons/addons/controls/phrase/lucene/consumers/TermConsumer_BACKUP.ts
+  s_d176672363fed1::t_5779ea07c93214 58
+  s_d176672363fed1::t_eb277be9fdc097 25-26,35,60-61
+ui/src/lib/components/AnnotationBody.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 38,56
+ui/src/lib/hooks/useClue.tsx
+  s_44233e655ea50e::t_0e4d64d3417137 6-8
+ui/src/lib/hooks/useClueActions.tsx
+  s_44233e655ea50e::t_0e4d64d3417137 6-8
+ui/src/lib/components/actions/ExecutePopover.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 52,55,149
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 32-34
+  s_7a25a14c49fabc::t_ec782a5bdc07a2 54
+ui/src/components/routes/UIPlugins.tsx
+  s_d176672363fed1::t_adc27b5fc45447 44,201
+ui/src/rest/AxiosClient.ts
+  s_efdb76572df5a7::t_5b4631d628457a 43
+  s_efdb76572df5a7::t_6c74bca0b38136 55
+  s_efdb76572df5a7::t_c3a54847326ed3 57
+ui/src/lib/icons/Action.tsx
+  s_4c8de6363b92d2::t_07a37e12c93c3d 39-40,96-100,121-125
+  s_4c8de6363b92d2::t_338e609a97c3ba 14,36-37
+ui/src/commons/components/display/AppAvatar.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 34
+ui/src/commons/addons/form/controls/TuiFormFieldSelector.tsx
+  s_d176672363fed1::t_5779ea07c93214 32
+ui/src/lib/components/AnnotationEntry.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 62
+ui/src/commons/addons/search/TuiSearchExpression.tsx
+  s_d176672363fed1::t_ebcee9b96dea9b 58,60,68,70,78,81,89,91,98-101
+ui/src/commons/components/utils/hooks/useFullscreenStatus.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 23
+ui/src/commons/addons/search/TuiSearchTerm.tsx
+  s_d176672363fed1::t_ebcee9b96dea9b 31,35,40,81-82
+ui/src/commons/components/app/hooks/useAppBar.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 5-7
+ui/src/commons/components/app/hooks/useAppLayout.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 5-7
+ui/src/commons/components/app/hooks/useAppConfigs.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 1-2,12
+ui/src/commons/addons/controls/phrase/lucene/consumers/TermConsumer.ts
+  s_d176672363fed1::t_eb277be9fdc097 75
+ui/src/api/fetchers/index.test.ts
+  s_7a25a14c49fabc::t_95c6111e6ecf99 142
+ui/src/lib/components/group/GroupControl.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 87
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 16-18
+  s_7a25a14c49fabc::t_ec782a5bdc07a2 32,37,101
+ui/src/lib/hooks/useClueConfig.tsx
+  s_44233e655ea50e::t_2c5722bfff4296 5-7
+ui/src/lib/components/ErrorBoundary.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 5,30,35
+ui/src/lib/icons/Action.test.tsx
+  s_4c8de6363b92d2::t_8d2e1221718477 118,128,139,149,159
+ui/src/components/hooks/useMyModal.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 5-7
+ui/src/commons/addons/controls/query/index.ts
+  s_d176672363fed1::t_b51390db02bb13 39,47
+  s_d176672363fed1::t_5779ea07c93214 8
+ui/src/lib/utils/typeDetection.ts
+  s_4c8de6363b92d2::t_07a37e12c93c3d 17
+ui/src/lib/components/EnrichedChip.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 39,77-79,90,92,175
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 36-38,56-58
+ui/src/lib/hooks/ClueConfigProvider.tsx
+  s_44233e655ea50e::t_2c5722bfff4296 8,12,15
+ui/src/commons/components/topnav/AppBar.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 117
+ui/src/commons/components/topnav/AppSwitcher.tsx
+  s_4f40e92c1d8ddf::t_2bbd45e9898212 20,61,75,78
+ui/src/commons/addons/form/TuiFormProvider.tsx
+  s_d176672363fed1::t_5779ea07c93214 22,24-27,153
+ui/src/api/static/documentation.ts
+  s_efdb76572df5a7::t_b0ea6ea916dca5 11
+ui/src/commons/components/app/providers/AppQuickSearchProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 16
+ui/src/commons/addons/controls/phrase/TuiPhraseConsumer.ts
+  s_d176672363fed1::t_eb277be9fdc097 5,34
+ui/src/commons/components/utils/hooks/useLocalStorageItem.tsx
+  s_4f40e92c1d8ddf::t_3483563b967410 20-29,34
+  s_4f40e92c1d8ddf::t_943ff3ae31a350 36
+ui/src/components/routes/examples/index.tsx
+  s_d176672363fed1::t_adc27b5fc45447 365,371
+  s_1a135c429d18f1::t_07d85a2289de02 366-370
+ui/src/commons/components/app/providers/AppLeftNavProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 14
+ui/src/commons/components/app/hooks/useAppLeftNav.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 5-7
+ui/src/api/actions/index.test.ts
+  s_7a25a14c49fabc::t_95c6111e6ecf99 243
+ui/src/commons/addons/lists/TuiListProvider.tsx
+  s_d176672363fed1::t_2582513138dad3 7
+ui/src/commons/components/app/AppProvider.tsx
+  s_4f40e92c1d8ddf::t_5864464152fda4 31
+ui/src/lib/components/display/graph/index.tsx
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 38-40
+  s_7a25a14c49fabc::t_7887fce330ad0e 45,56,92-94,102,104-105,135-136,139-141,143,147-148,152-155,164-165,168,170,173,179-184,232,364
+  s_7a25a14c49fabc::t_0562478671e3fe 149-151
+ui/src/components/routes/Contributing.tsx
+  s_d176672363fed1::t_adc27b5fc45447 15
+ui/src/components/hooks/useMyUser.tsx
+  s_7a25a14c49fabc::t_95c6111e6ecf99 5-11,13-14,21
+ui/src/utils/localStorage.test.ts
+  s_7a25a14c49fabc::t_95c6111e6ecf99 217
+ui/src/commons/components/notification/elements/item/NotificationItemImage.tsx
+  s_4f40e92c1d8ddf::t_ab19fcd04ffbcc 3
+ui/src/commons/components/utils/hooks/useLocalStorage.ts
+  s_4f40e92c1d8ddf::t_723eb03561d562 10-16,42-49
+ui/src/lib/hooks/ClueActionContext.tsx
+  s_44233e655ea50e::t_0e4d64d3417137 37,130,342-343
+  s_44233e655ea50e::t_2c5722bfff4296 138,178-180,183,186,301,306,323-327
+  s_44233e655ea50e::t_fb79eedc17f94a 399-405,481-487
+  s_44233e655ea50e::t_24fd8f05a2d19c 159,161
+ui/src/index.tsx
+  s_efdb76572df5a7::t_5b4631d628457a 14-16,23
+ui/src/commons/addons/controls/phrase/word/consumers/WhitespaceConsumer.ts
+  s_d176672363fed1::t_eb277be9fdc097 7,10
+ui/src/lib/icons/Opinion.tsx
+  s_4c8de6363b92d2::t_c6a2c02c5f428c 107-114
+  s_4c8de6363b92d2::t_07a37e12c93c3d 32,99
+  s_4c8de6363b92d2::t_338e609a97c3ba 13,29-30
+  s_bdfe18b54116a3::t_590b5e73e6427d 149-153
+ui/src/commons/components/pages/PageHeader.tsx
+  s_4f40e92c1d8ddf::t_04eba3d670aac1 51,53,66
+ui/src/lib/hooks/ClueUIPluginContext.tsx
+  s_44233e655ea50e::t_2c5722bfff4296 34
+ui/src/lib/components/fetchers/StatusChip.tsx
+  s_7a25a14c49fabc::t_0889b0ae70bb59 16,22
+  s_7a25a14c49fabc::t_8d2f8f9eee6a5d 12-14
+ui/src/commons/components/search/AppSearchResult.tsx
+  s_1a135c429d18f1::t_9dea117ce7dd3b 28,35,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "631e53fb88beb95a2f86170489e2e9be82940978",
+  "prompts": {},
+  "sessions": {
+    "s_1a135c429d18f1": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ff9d93affeZjowqyb4NtDhNr",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_44233e655ea50e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffa09dfffetlHLaX8hCe1DoK",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_4c8de6363b92d2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ff9f0b9ffe0Hd9Pscw6E59hQ",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_4f40e92c1d8ddf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffa3c40ffeA0fLNfLb7iml2b",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_7a25a14c49fabc": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffa230cffebxHGt1YBx8S1kd",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_bdfe18b54116a3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffcbf7bffei02lRLnapa2mF8",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_d176672363fed1": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffa5578ffe8qn0qEMZKhw7Nj",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_efdb76572df5a7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ff9c224ffebnFohs2pnSGARp",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
