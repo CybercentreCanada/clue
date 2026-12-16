@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/CybercentreCanada/clue/compare/ui-v1.5.3...ui-v1.6.0) (2026-12-16)
+
+
+### Features
+
+* allow context annotations to configure icon grouping ([#167](https://github.com/CybercentreCanada/clue/issues/167)) ([65738e9](https://github.com/CybercentreCanada/clue/commit/65738e99c428386e1bde95c28143907599407aec))
+
 ## [1.5.3](https://github.com/CybercentreCanada/clue/compare/ui-v1.5.2...ui-v1.5.3) (2026-12-03)
 
 
