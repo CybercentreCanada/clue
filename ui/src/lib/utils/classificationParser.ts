@@ -878,7 +878,7 @@ export const getMaxClassification = (
  * Given a user classification, check if a user is allow to see a certain classification
  *
  * @param user_c12n - Maximum classification for the user
- * @param c12n - Classification the user wishes to see
+ * @param c12n - Classification the user wishes to see; absence is accessible unless invalid mode is enabled
  * @param c12nDef - ClassificationDefinition returned by the API server
  * @param enforce - `true`/`false` if access controls are enabled
  * @param ignoreInvalid - `true`/`false` if invalid classifications should raise errors or just deny access
@@ -888,7 +888,7 @@ export const getMaxClassification = (
  */
 export const isAccessible = (
   user_c12n: string,
-  c12n: string,
+  c12n: string | null | undefined,
   c12nDef: ClassificationDefinition,
   enforce: boolean = false,
   ignoreInvalid: boolean = true

@@ -8,7 +8,7 @@ export type AppUserValidatedProp = {
 export type AppUser = {
   username?: string;
   email?: string;
-  name?: string;
+  name?: unknown; // Identity-provider claims must be checked before display.
   avatar?: string;
   is_admin?: boolean;
 };

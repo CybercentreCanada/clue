@@ -52,7 +52,7 @@ const ExecutePopover: FC<{
               selectors.every(value => action.supported_types?.includes(value?.type))) &&
             (!multiples || action.accept_multiple || selectors.length === 1) &&
             !!config.c12nDef &&
-            selectors.every(value => isAccessible(action.classification, value.classification ?? '', config.c12nDef))
+            selectors.every(value => isAccessible(action.classification, value.classification, config.c12nDef))
         )
       ),
     [availableActions, config.c12nDef, multiples, selectors]

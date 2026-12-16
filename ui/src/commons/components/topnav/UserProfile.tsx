@@ -90,6 +90,7 @@ const UserProfile = () => {
   );
 
   if (!user) return null;
+  const name = typeof user.name === 'string' ? user.name : undefined;
 
   return (
     <ClickAwayListener onClickAway={onClickAway}>
@@ -104,8 +105,8 @@ const UserProfile = () => {
         onClick={onProfileClick}
         size="large"
       >
-        <AppUserAvatar alt={user.name} url={user.avatar} email={user.email}>
-          {user.name
+        <AppUserAvatar alt={name} url={user.avatar} email={user.email}>
+          {name
             ?.split(' ', 2)
             .map(n => n.charAt(0).toUpperCase())
             .join('')}
@@ -134,18 +135,18 @@ const UserProfile = () => {
                     >
                       <AppAvatar
                         sx={{ width: theme.spacing(8), height: theme.spacing(8) }}
-                        alt={user.name}
+                        alt={name}
                         url={user.avatar}
                         email={user.email}
                       >
-                        {user.name
+                        {name
                           ?.split(' ', 2)
                           .map(n => n.charAt(0).toUpperCase())
                           .join('')}
                       </AppAvatar>
                       <Box sx={{ paddingLeft: 2 }}>
                         <Typography variant="body1" noWrap>
-                          <b>{user.name}</b>
+                          <b>{name}</b>
                         </Typography>
                         <Typography variant="caption" noWrap>
                           {user.email}

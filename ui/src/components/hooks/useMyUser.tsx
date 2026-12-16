@@ -4,9 +4,10 @@ import { useCallback, useMemo, useState } from 'react';
 
 // Login retains only these fields from the response or JWT.
 export type AuthenticatedUser = {
-  name?: string;
-  groups?: string[];
-  preferred_username?: string;
+  [key: string]: unknown;
+  name?: unknown;
+  groups?: unknown;
+  preferred_username?: unknown;
 };
 
 // Application specific hook that will provide configuration to commons [useUser] hook.
@@ -21,10 +22,11 @@ const useMyUser = (): AppUserService<AuthenticatedUser> => {
       if (!user) return false;
 
       return props.every((propDef: AppUserValidatedProp) => {
-        if (Array.isArray(user[propDef.prop])) {
-          return difference(propDef.value, user[propDef.prop]).length <= 0;
+        const value = user[propDef.prop];
+        if (Array.isArray(value)) {
+          return difference(propDef.value, value).length <= 0;
         } else {
-          return user[propDef.prop] === propDef.value;
+          return value === propDef.value;
         }
       });
     },

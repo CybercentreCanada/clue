@@ -43,12 +43,8 @@ const useLogin = () => {
         const entries: [string, unknown][] = Object.entries(user);
         for (const [key, value] of entries) {
           if (key === 'name' || key === 'preferred_username') {
-            if (value !== undefined && typeof value !== 'string') throw new TypeError(`Invalid user ${key}`);
             selectedUser[key] = value;
           } else if (key === 'groups') {
-            if (value !== undefined && (!Array.isArray(value) || !value.every(item => typeof item === 'string'))) {
-              throw new TypeError('Invalid user groups');
-            }
             selectedUser.groups = value;
           }
         }
