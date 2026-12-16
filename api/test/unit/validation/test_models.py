@@ -265,3 +265,63 @@ def test_annotation_timestamp_rejects_invalid_string():
                 "timestamp": "not-a-date",
             }
         )
+
+
+def test_annotation_group_by_defaults_to_none():
+    annotation = Annotation.model_validate(
+        {
+            "analytic": "test",
+            "type": "context",
+            "value": "some context",
+            "confidence": 0.5,
+            "summary": "test",
+        }
+    )
+
+    assert annotation.group_by is None
+
+
+@pytest.mark.parametrize("group_by", ["icon", "analytic_icon"])
+def test_annotation_group_by_accepts_valid_values_for_context(group_by):
+    annotation = Annotation.model_validate(
+        {
+            "analytic": "test",
+            "type": "context",
+            "value": "some context",
+            "confidence": 0.5,
+            "summary": "test",
+            "group_by": group_by,
+        }
+    )
+
+    assert annotation.group_by == group_by
+
+
+def test_annotation_group_by_rejects_invalid_value():
+    with pytest.raises(ValidationError):
+        Annotation.model_validate(
+            {
+                "analytic": "test",
+                "type": "context",
+                "value": "some context",
+                "confidence": 0.5,
+                "summary": "test",
+                "group_by": "invalid",
+            }
+        )
+
+
+def test_annotation_group_by_rejected_for_non_context():
+    with pytest.raises(ValidationError) as err:
+        Annotation.model_validate(
+            {
+                "analytic": "test",
+                "type": "opinion",
+                "value": "malicious",
+                "confidence": 0.5,
+                "summary": "test",
+                "group_by": "analytic_icon",
+            }
+        )
+
+    assert "group_by is currently only supported for 'context' annotations" in err.value.errors()[0]["msg"]

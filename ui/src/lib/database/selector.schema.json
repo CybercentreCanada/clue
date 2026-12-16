@@ -26,6 +26,10 @@
           "details": {
             "type": "string"
           },
+          "group_by": {
+            "enum": ["icon", "analytic_icon"],
+            "type": "string"
+          },
           "icon": {
             "type": "string"
           },
