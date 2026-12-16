@@ -1,0 +1,51 @@
+ui/tsconfig.node.json
+  s_bdfe18b54116a3::t_d715a535926e64 4
+ui/src/components/routes/settings/Settings.tsx
+  s_bdfe18b54116a3::t_f2f3f5c2bf0e90 3,10
+ui/src/lib/utils/classificationParser.ts
+  s_bdfe18b54116a3::t_ddedfece66cb8d 881
+  s_bdfe18b54116a3::t_3d349009b8c5be 891
+ui/src/commons/components/app/AppUserService.ts
+  s_bdfe18b54116a3::t_b601f0c7289160 11
+ui/src/commons/components/topnav/UserProfile.tsx
+  s_efdb76572df5a7::t_e43addb64f8417 93,108-109,138,142,149
+ui/src/components/hooks/useMyUser.tsx
+  s_efdb76572df5a7::t_e43addb64f8417 8-10
+  s_efdb76572df5a7::t_0caa80692b2ce3 26-27,29
+  s_bdfe18b54116a3::t_5042d6f486e4b5 7,25
+ui/src/lib/components/actions/ExecutePopover.tsx
+  s_bdfe18b54116a3::t_3d349009b8c5be 55
+ui/src/components/logins/hooks/useLogin.test.tsx
+  s_efdb76572df5a7::t_8e0cda684f4f5a 1-44,62
+  s_efdb76572df5a7::t_343bcbee71d700 45-61
+ui/src/components/elements/display/UserPageWrapper.tsx
+  s_bdfe18b54116a3::t_f2f3f5c2bf0e90 3,6
+ui/src/lib/utils/classificationParser.test.ts
+  s_efdb76572df5a7::t_39067393eb9a24 721
+  s_bdfe18b54116a3::t_d892d9fefc2b0c 726-728
+  s_bdfe18b54116a3::t_acfd182536cd06 722-725
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "acfb2515a27502dc23422a1bf295a80ffa87be9f",
+  "prompts": {},
+  "sessions": {
+    "s_bdfe18b54116a3": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffcbf7bffei02lRLnapa2mF8",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": null
+    },
+    "s_efdb76572df5a7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ff9c224ffebnFohs2pnSGARp",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
