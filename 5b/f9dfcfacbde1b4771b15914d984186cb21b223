@@ -1,0 +1,199 @@
+ui/src/lib/components/fetchers/StatusChip.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 4,11
+ui/src/lib/components/display/graph/index.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 21,37
+ui/src/lib/icons/Action.test.tsx
+  s_18e3d75d7cbb1e::t_54108c0c9bf351 44-50
+ui/src/lib/components/AnnotationPreview.tsx
+  s_66db5cb2828320::t_618abff8ed7f66 44
+  s_049bad0797f229::t_1eb3035fd800d7 66
+  s_66db5cb2828320::t_2cb1ecf75b09b4 6,9,12,20,26-28,30,35,41-43,45,61,71
+  s_049bad0797f229::t_f1782cfba6ca05 13-19,24-25,29,115-123
+  s_257c3867eb3e16::t_c62da3b8bc42d4 124-126
+ui/src/components/routes/Fetchers.tsx
+  s_049bad0797f229::t_cb0044986a1312 20-21,26,67,77
+ui/src/lib/database/types.d.ts
+  s_049bad0797f229::t_3738a71f85164f 108
+  s_049bad0797f229::t_231783c3bc9d5c 66-69,71
+ui/src/lib/hooks/ClueActionContext.tsx
+  s_18e3d75d7cbb1e::t_83cddf3e282fb6 22-23,130,178
+ui/src/lib/hooks/ClueDatabaseContext.tsx
+  s_049bad0797f229::t_231783c3bc9d5c 85-93
+ui/src/api/index.ts
+  s_049bad0797f229::t_41e1d25767fd40 116
+  s_049bad0797f229::t_6454e4505ed82c 117,119,125,145,150,171,182,194-210
+  s_049bad0797f229::t_83f0155b921f31 115,118
+  s_4afc32f8a0d5e6::t_fdd19392d6f875 211-212
+ui/src/lib/types/action.d.ts
+  s_18e3d75d7cbb1e::t_ff9ee4e1d63001 23,32-35
+  s_66db5cb2828320::t_ea996b46f7fe08 36
+ui/src/lib/components/display/json/index.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 6,27-28
+ui/src/lib/hooks/useErrors.test.tsx
+  s_049bad0797f229::t_1206b0f1c31b89 80-98
+ui/src/lib/hooks/useActionResult.tsx
+  s_18e3d75d7cbb1e::t_ff9ee4e1d63001 4,25,30,36,44-45,68-69,71,87
+  s_049bad0797f229::t_4e627b82c46080 10-12,24,26-29,31,88,93
+  s_18e3d75d7cbb1e::t_96e624a6959ac7 6-9,13-19,67
+  s_049bad0797f229::t_b847ebb797da5b 20-23
+  s_049bad0797f229::t_6322be85c09955 32-34,66,90-92
+ui/src/lib/hooks/ClueEnrichContextType.d.ts
+  s_049bad0797f229::t_41e1d25767fd40 80
+ui/src/lib/hooks/CluePopupContext.test.tsx
+  s_049bad0797f229::t_8afeffa966dd65 79-91
+  s_66db5cb2828320::t_e8753e552633c8 62
+ui/src/api/index.test.ts
+  s_049bad0797f229::t_41e1d25767fd40 7-19
+  s_049bad0797f229::t_61d370388cb31f 317-329
+ui/src/lib/hooks/ClueProvider.tsx
+  s_00d44dabf27e8d::t_bf7fcbe2ac33dd 6,21
+ui/src/lib/hooks/useErrors.tsx
+  s_049bad0797f229::t_3738a71f85164f 17,22,37-39
+ui/src/index.tsx
+  s_049bad0797f229::t_231783c3bc9d5c 27-31
+ui/src/lib/hooks/enrich.test.tsx
+  s_049bad0797f229::t_5310512c995df7 484,487
+ui/src/lib/hooks/ClueComponentContext.tsx
+  s_00d44dabf27e8d::t_2824f48c113e89 12,30
+  s_00d44dabf27e8d::t_bf7fcbe2ac33dd 9-11,21
+  s_00d44dabf27e8d::t_cac6d4cd5e7230 38,46,51-58,63-67
+ui/src/lib/hooks/ClueEnrichContext.tsx
+  s_049bad0797f229::t_46051dfff00c5f 101-108
+  s_049bad0797f229::t_3738a71f85164f 556-557,567-568,574
+ui/src/components/logins/hooks/useLogin.test.tsx
+  s_049bad0797f229::t_11f9f9112eaa32 77-78
+  s_4afc32f8a0d5e6::t_3bccdd2fa3f69a 31-45,63-75,79,83-94
+  s_4afc32f8a0d5e6::t_764e8c83e07fe8 58-62
+  s_4afc32f8a0d5e6::t_172b354bc02bd2 76
+  s_049bad0797f229::t_453d8f077693dc 6,108,110
+  s_257c3867eb3e16::t_abfb9f83b276c5 95
+ui/src/lib/hooks/ClueConfigProvider.test.tsx
+  s_049bad0797f229::t_88aebefff8d6ab 1,12,41-43
+  s_049bad0797f229::t_3e3893a4915f39 2-3,5-11,13-40,44-48
+  s_049bad0797f229::t_62a0770b72a569 4
+ui/src/api/nullability.test.ts
+  s_049bad0797f229::t_61d370388cb31f 2,14-19
+  s_18e3d75d7cbb1e::t_067ee3a7c9e3f8 20
+ui/src/lib/components/actions/formats/FileResult.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 3,70
+ui/src/lib/components/fetchers/Fetcher.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 7,49
+ui/src/lib/hooks/ClueComponentContext.test.tsx
+  s_00d44dabf27e8d::t_5f92ede52ea67a 3,56-58
+  s_00d44dabf27e8d::t_cac6d4cd5e7230 1-2,4-55,59-60
+ui/src/lib/components/EnrichedCard.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 17,51
+ui/src/lib/components/EnrichedChip.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 7,35
+ui/src/lib/components/AnnotationDetails.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 20,46
+ui/src/lib/components/RetryFailedEnrichments.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 2,6
+ui/src/api/actions/index.test.ts
+  s_18e3d75d7cbb1e::t_daed54b3e35b45 100,125,156,177,195,208,221,267,291,309,327,355,379,406,431,459,489,517
+ui/src/lib/hooks/ClueConfigProvider.tsx
+  s_049bad0797f229::t_cb0044986a1312 7-8,11,16,18-23
+ui/src/api/configs/index.ts
+  s_049bad0797f229::t_6454e4505ed82c 1,13-15
+ui/src/lib/hooks/CluePopupContext.tsx
+  s_66db5cb2828320::t_2cb1ecf75b09b4 23,48-49,83-94,101-104,109-111,114,117,119-120,135,137,140-150,155-159,163-164,168-177
+  s_66db5cb2828320::t_e8753e552633c8 13-21
+  s_66db5cb2828320::t_3e133f19c0b985 22,118
+ui/src/lib/components/actions/ActionForm.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 8,34
+ui/src/lib/components/actions/ExecutePopover.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 16,30
+ui/src/components/logins/hooks/useLogin.tsx
+  s_4afc32f8a0d5e6::t_86a6b603049d0f 19-20
+  s_049bad0797f229::t_11f9f9112eaa32 8,47
+  s_049bad0797f229::t_453d8f077693dc 40-42
+  s_4afc32f8a0d5e6::t_a5154c5b48459a 16-18,21-22,38-39,43,48,50-53,55-57
+  s_4afc32f8a0d5e6::t_440a45013a9f89 54,58,69
+ui/src/components/hooks/useMyUser.tsx
+  s_4afc32f8a0d5e6::t_9b8530e2e6b1f2 5-7,15,17-18,20-27,32-34,37-38,42-43,61,63-66
+  s_049bad0797f229::t_453d8f077693dc 16,19,39-41,45-46,50,60,62,67-72,81
+  s_049bad0797f229::t_11f9f9112eaa32 31,35-36
+  s_4afc32f8a0d5e6::t_b409ba32c81427 28-30,44
+ui/src/lib/components/AnnotationPreview.test.tsx
+  s_049bad0797f229::t_8afeffa966dd65 1-10
+ui/src/lib/database/replication.test.ts
+  s_049bad0797f229::t_a9df16ee1f6ea2 2,89-92
+ui/src/lib/components/actions/ResultModal.tsx
+  s_18e3d75d7cbb1e::t_ff9ee4e1d63001 3,21,51
+  s_049bad0797f229::t_4e627b82c46080 26-27
+ui/src/lib/components/EnrichedTypography.tsx
+  s_00d44dabf27e8d::t_5496155f38bcd7 7,43
+ui/src/api/actions/status.ts
+  s_18e3d75d7cbb1e::t_83cddf3e282fb6 15,22
+ui/src/api/fetchers/index.test.ts
+  s_18e3d75d7cbb1e::t_a505db1fe9a31c 3-4,90,93,110,119,135,137
+  s_18e3d75d7cbb1e::t_54108c0c9bf351 92
+ui/src/lib/hooks/useActionResult.test.tsx
+  s_18e3d75d7cbb1e::t_1476233a5740f0 125-126,132-139,159
+  s_18e3d75d7cbb1e::t_66d64a86d895c1 122-124,131,140-148,150-152,156-158
+  s_049bad0797f229::t_b48716e0124ca6 306-308
+  s_18e3d75d7cbb1e::t_54e74fc159bee4 30-38,153-155
+  s_18e3d75d7cbb1e::t_40840d2dba66ef 8-9,11-12
+  s_049bad0797f229::t_c879afa805bad0 4,65,127-130,149
+  s_18e3d75d7cbb1e::t_cb6ce84b4ab017 196-208
+  s_049bad0797f229::t_cd196f068eb22f 160,287-305,309-311
+  s_049bad0797f229::t_1f33ba54379c99 161
+ui/src/components/routes/home/index.tsx
+  s_049bad0797f229::t_cb0044986a1312 180-181,190,281,291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5bf9dfcfacbde1b4771b15914d984186cb21b223",
+  "prompts": {},
+  "sessions": {
+    "s_00d44dabf27e8d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7a86fd27ffeDRmHQNILY4i75P",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_049bad0797f229": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7a90d47affeaO3XgT1LZdG7Ue",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_18e3d75d7cbb1e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7a86fd2affehBboKN7o090ZNk",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_257c3867eb3e16": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7a80369dffeV8wbwlAJN1dSs4",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_4afc32f8a0d5e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7a86fd29ffe08surPtw3RJ7LT",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_66db5cb2828320": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7a86fd29ffdOxTU3hxcCdGpDS",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
