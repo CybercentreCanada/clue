@@ -1,0 +1,66 @@
+ui/src/lib/components/AnnotationDetails.tsx
+  s_827e25e81777bb::t_febddbf5cad586 82,89-90,92-93,138-139,141,187,189,192,215,217,219-222
+  s_827e25e81777bb::t_37f31b61a49a3b 91
+ui/src/lib/components/AnnotationBody.test.tsx
+  s_827e25e81777bb::t_0921efd4c3e091 14-15
+  s_827e25e81777bb::t_6efb9d05270e97 31,34
+  s_827e25e81777bb::t_d4c14cb2495406 22-24
+  s_827e25e81777bb::t_6fe08ebfcb8add 1-13,16-21,25-30,32-33,35-53
+ui/src/lib/components/AnnotationBody.tsx
+  s_827e25e81777bb::t_f06876e7dead33 35,45,53,66,73,75-78,81,86-88,90-97
+ui/src/lib/components/AnnotationDetailPopover.tsx
+  s_827e25e81777bb::t_7a4fdd3fe45010 5,29-37,50,53,55-56,59-60,76
+ui/src/lib/components/AnnotationPreview.test.tsx
+  s_827e25e81777bb::t_f4718ced03a529 1-6,8-14,19-99
+  s_827e25e81777bb::t_dcfbe0cfdbeac0 7,15-18
+ui/src/lib/components/AnnotationDetailPopover.test.tsx
+  s_827e25e81777bb::t_0515a7b00ec79f 39,69
+  s_827e25e81777bb::t_c5fdb720800da0 1,9,138-227,236-247
+  s_827e25e81777bb::t_151c76f10d89e9 8
+  s_827e25e81777bb::t_e9bf66af2a5cbb 10,26-29
+  s_827e25e81777bb::t_8c663b0f0ea07a 88,92,119,134-137
+  s_827e25e81777bb::t_a486468f858f8c 2-5,7,11-25,30-38,40-68,70-87,89-91,93-94,96-118,120-121,123-125,127-131,248-251
+  s_827e25e81777bb::t_c5733909a3461d 95,126
+  s_827e25e81777bb::t_fa329efe34b305 122,132-133
+  s_827e25e81777bb::t_4a8e1736729bf2 228-235
+  s_827e25e81777bb::t_fcf7c2e77e49cc 6
+ui/src/lib/components/AnnotationEntry.tsx
+  s_827e25e81777bb::t_4ce2512aa01dca 18-19,22,26-35,64-71
+ui/src/lib/components/AnnotationPreview.tsx
+  s_827e25e81777bb::t_3d8c3d74653836 68-82,96,98,102,105-113,120-130
+ui/src/lib/icons/Context.tsx
+  s_827e25e81777bb::t_ad6c720b627466 77
+ui/src/lib/components/AnnotationEntry.test.tsx
+  s_827e25e81777bb::t_eb1306879005d3 1-16,19-62
+  s_827e25e81777bb::t_c30a9a79a40702 17-18
+ui/src/lib/components/AnnotationDetails.test.tsx
+  s_827e25e81777bb::t_067009e94838a2 1-10,12-26,31-32,34-135,137-168,171-180,204-215,217,219-226
+  s_827e25e81777bb::t_e2b6fae9a26701 181-203,218
+  s_827e25e81777bb::t_3df514c2621dc5 11,27-30
+  s_827e25e81777bb::t_4ed5cfe3110aa3 33,216
+  s_3142e77236e473::t_00552b19fecd11 136,169-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d9950c5668f558ee2f49b43a218096d94b38f8f7",
+  "prompts": {},
+  "sessions": {
+    "s_3142e77236e473": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7fe977dbffeqO0cAHvd3XRW3G",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    },
+    "s_827e25e81777bb": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7ffb8badffeZRmTpaALEP12As",
+        "model": "gemini-4-hydrogen"
+      },
+      "human_author": "Matthew Rafuse <Matthew.Rafuse@cyber.gc.ca>"
+    }
+  }
+}
