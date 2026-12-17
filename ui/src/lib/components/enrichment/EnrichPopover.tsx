@@ -25,7 +25,6 @@ const EnrichPopover: FC<{
   selector: Selector;
 }> = ({ show = false, size = 'small', selector }) => {
   const translation = useClueComponentSelector(ctx => ctx.i18next);
-  if (!translation) throw new Error('EnrichPopover requires ClueComponentProvider');
   const { t } = translation;
   const theme = useTheme();
   const availableSources = useClueEnrichSelector(ctx => ctx.availableSources);

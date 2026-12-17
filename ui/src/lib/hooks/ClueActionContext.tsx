@@ -19,8 +19,8 @@ import { safeDispatchEvent } from 'lib/utils/window';
 import { isNil } from 'lodash-es';
 import type { FC, PropsWithChildren } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createContext, useContextSelector } from 'use-context-selector';
-import { ClueComponentContext } from './ClueComponentContext';
+import { createContext } from 'use-context-selector';
+import { useClueComponentSelector } from './selectors';
 import useClue from './useClue';
 
 const AJV = new Ajv({ removeAdditional: true, coerceTypes: true, strict: false });
@@ -127,7 +127,7 @@ export interface ClueActionContextType {
    * @param actionId The ID of the action to get the status of
    * @param taskId The task id to get the status of
    */
-  getActionStatus: (actionId: string, taskId: string) => Promise<WithActionData<ActionResult> | null | undefined>;
+  getActionStatus: (actionId: string, taskId: string) => Promise<ActionResult | null | undefined>;
 
   /**
    * Is there currently an action executing?
@@ -175,9 +175,7 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
   getToken,
   onNetworkCall
 }) => {
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('ClueActionProvider requires ClueComponentProvider');
-  const { t, i18n } = translation;
+  const { t, i18n } = useClueComponentSelector(ctx => ctx.i18next);
   const { ready } = useClue();
 
   const [runningActionData, setRunningActionData] = useState<RunningActionData | null>(null);

@@ -77,11 +77,7 @@ export interface ClueEnrichContextType {
    * @param classification An optional indicator-specific classification
    * @returns a list of enrichment results for the given type and value
    */
-  queueEnrich: (
-    type: string | null,
-    value: string | null,
-    classification?: string
-  ) => Promise<StatusDocument | null | undefined>;
+  queueEnrich: (type: string, value: string, classification?: string) => Promise<StatusDocument | undefined>;
 
   /**
    * Compiled detection regexes with per-type case sensitivity. Use guessType for priority-aware matching.

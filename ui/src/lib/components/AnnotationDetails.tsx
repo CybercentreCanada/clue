@@ -17,8 +17,7 @@ import {
 import Iconified from 'lib/components/display/icons/Iconified';
 import type { SnackbarEvents } from 'lib/data/event';
 import { SNACKBAR_EVENT_ID } from 'lib/data/event';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
-import { useClueEnrichSelector } from 'lib/hooks/selectors';
+import { useClueComponentSelector, useClueEnrichSelector } from 'lib/hooks/selectors';
 import useAnnotations from 'lib/hooks/useAnnotations';
 import useErrors from 'lib/hooks/useErrors';
 import { ICON_MAP } from 'lib/icons/iconMap';
@@ -29,7 +28,6 @@ import isNull from 'lodash-es/isNull';
 import uniq from 'lodash-es/uniq';
 import type { FC } from 'react';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import ExecutePopover from './actions/ExecutePopover';
 import AnnotationEntry from './AnnotationEntry';
 import ClassificationChip from './ClassificationChip';
@@ -45,8 +43,7 @@ const AnnotationDetails: FC<{
 }> = ({ enrichRequest, setReady, updatePosition }) => {
   const theme = useTheme();
 
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('AnnotationDetails requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
 
   const [filter, setFilter] = useState<string>('all');

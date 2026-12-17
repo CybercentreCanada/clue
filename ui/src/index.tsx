@@ -24,7 +24,11 @@ const init = async () => {
     database = await buildDatabase({
       storageType: 'memory',
       replicate: config?.configuration?.ui?.replicate,
-      getToken: () => getStored(StorageKey.APP_TOKEN)
+      getToken: () => {
+        const token = getStored(StorageKey.APP_TOKEN);
+        if (!token) throw new Error('getToken must return a token when configured');
+        return token;
+      }
     });
   } catch (e) {
     // If pre-initialization fails, mount React anyway so it can handle auth/errors normally

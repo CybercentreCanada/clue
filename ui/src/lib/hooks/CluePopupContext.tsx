@@ -10,6 +10,17 @@ import { createContext } from 'use-context-selector';
 
 type PopupType = 'details' | 'actionResults' | Annotation['type'];
 
+type PopupData = {
+  id: number;
+  type: PopupType;
+  anchorEl: HTMLElement;
+  selector: Selector;
+  content: React.ReactNode | null;
+  popoverProps: Omit<PopoverProps, 'open'>;
+};
+
+type PopupState = { status: 'closed' } | ({ status: 'open' } & PopupData) | ({ status: 'closing' } & PopupData);
+
 export interface ShowInfoOptions {
   content?: React.ReactNode;
   onClose?: () => void;
@@ -34,11 +45,8 @@ export interface PopupEventType {
 export const CluePopupContext = createContext<CluePopupContextType | null>(null);
 
 export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
-  const [popupType, setPopupType] = useState<PopupType | null>(null);
-  const [detailsAnchorEl, setDetailsAnchorEl] = useState<HTMLElement | null>(null);
-  const [detailsData, setDetailsData] = useState<Selector | null>(null);
-  const [detailsContent, setDetailsContent] = useState<React.ReactNode>(null);
-  const [popoverProps, setPopoverProps] = useState<Omit<PopoverProps, 'open'>>({});
+  const [popupState, setPopupState] = useState<PopupState>({ status: 'closed' });
+  const nextPopupId = useRef(0);
 
   const externalOnClose = useRef<(() => void) | null>(null);
 
@@ -72,46 +80,43 @@ export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const handleShowPopup = useCallback((event: CustomEvent<PopupEventType>) => {
     const { detail } = event;
-    setPopupType(detail.type);
-    setDetailsData(detail.value);
-    if (detail.options) {
-      if (detail.options.content) {
-        setDetailsContent(detail.options.content);
-      }
-
-      if (detail.options.onClose) {
-        externalOnClose.current = detail.options.onClose;
-      }
-
-      if (detail.options.popoverProps) {
-        setPopoverProps(detail.options.popoverProps);
-      }
-    }
-    setDetailsAnchorEl(detail.anchorEl);
+    const options = detail.options;
+    nextPopupId.current += 1;
+    setPopupState({
+      status: 'open',
+      id: nextPopupId.current,
+      type: detail.type,
+      anchorEl: detail.anchorEl,
+      selector: detail.value,
+      content: options?.content ?? null,
+      popoverProps: options?.popoverProps ?? {}
+    });
+    externalOnClose.current = options?.onClose ?? null;
   }, []);
 
   const handleHidePopup = useCallback(
     (event: CustomEvent<PopupEventType>) => {
       const { detail } = event;
-      // check to see if the state of the popover has changed
       if (
-        detailsData &&
-        (detail.type !== popupType ||
-          detailsData.type !== detail.value.type ||
-          detailsData.value !== detail.value.value)
+        popupState.status === 'closed' ||
+        detail.type !== popupState.type ||
+        popupState.selector.type !== detail.value.type ||
+        popupState.selector.value !== detail.value.value
       ) {
         return;
       }
 
-      setPopupType(null);
-      setDetailsAnchorEl(null);
-      setDetailsData(null);
-      setDetailsContent(null);
-      setPopoverProps({});
+      if (popupState.status === 'closing') return;
+
+      setPopupState({ ...popupState, status: 'closing' });
       externalOnClose.current = null;
     },
-    [detailsData, popupType]
+    [popupState]
   );
+
+  const finishPopupExit = useCallback((popupId: number) => {
+    setPopupState(current => (current.status === 'closing' && current.id === popupId ? { status: 'closed' } : current));
+  }, []);
 
   useEffect(() => {
     const cleanupShow = safeAddEventListener(SHOW_EVENT_ID, handleShowPopup);
@@ -127,34 +132,49 @@ export const CluePopupProvider: FC<PropsWithChildren> = ({ children }) => {
     () => ({
       showInfo,
       closeInfo,
-      __detailsContent: detailsContent
+      __detailsContent: popupState.status === 'closed' ? null : popupState.content
     }),
-    [closeInfo, detailsContent, showInfo]
+    [closeInfo, popupState, showInfo]
   );
+
+  const activePopup = popupState.status === 'closed' ? null : popupState;
+  const detailsTransitionProps = activePopup
+    ? {
+        ...activePopup.popoverProps.TransitionProps,
+        onExited: (node: HTMLElement) => {
+          activePopup.popoverProps.TransitionProps?.onExited?.(node);
+          finishPopupExit(activePopup.id);
+        }
+      }
+    : undefined;
 
   return (
     <CluePopupContext.Provider value={context}>
       {children}
       <AnnotationDetailPopover
-        {...popoverProps}
-        anchorEl={detailsAnchorEl}
-        open={!!detailsAnchorEl && popupType === 'details'}
-        enrichRequest={detailsData}
+        {...(activePopup?.popoverProps ?? {})}
+        TransitionProps={detailsTransitionProps}
+        anchorEl={activePopup?.anchorEl ?? null}
+        open={activePopup?.status === 'open' && activePopup.type === 'details'}
+        enrichRequest={activePopup?.selector ?? null}
         onClose={() => {
           if (externalOnClose.current) {
             externalOnClose.current();
-          } else if (detailsData) {
-            closeInfo('details', detailsData);
+          } else if (activePopup?.type === 'details') {
+            closeInfo('details', activePopup.selector);
           }
         }}
       />
-      <AnnotationPreview
-        {...popoverProps}
-        anchorEl={detailsAnchorEl}
-        open={!!detailsAnchorEl && popupType !== null && popupType !== 'details'}
-        annotationType={popupType}
-        enrichRequest={detailsData}
-      />
+      {activePopup && activePopup.type !== 'details' && (
+        <AnnotationPreview
+          {...activePopup.popoverProps}
+          anchorEl={activePopup.anchorEl}
+          open={activePopup.status === 'open'}
+          annotationType={activePopup.type}
+          enrichRequest={activePopup.selector}
+          onExited={() => finishPopupExit(activePopup.id)}
+        />
+      )}
     </CluePopupContext.Provider>
   );
 };

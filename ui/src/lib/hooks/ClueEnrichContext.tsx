@@ -98,7 +98,14 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
       requestConfig = onNetworkCall(requestConfig);
     }
 
-    api.configs.get(requestConfig).then(clueConfig.setConfig);
+    void api.configs
+      .getResult(requestConfig)
+      .then(result => {
+        if (result.kind === 'success' && result.value != null) {
+          clueConfig.setConfig(result.value);
+        }
+      })
+      .catch(error => console.warn('Failed to load Clue configuration:', error));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseURL, onNetworkCall, skipConfigCall, enabled, isReady]);
 
@@ -546,7 +553,8 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
         throw new Error('Value cannot be null');
       }
 
-      if (!database?.status || database.status.closed) {
+      const status = database?.status;
+      if (!status || status.closed) {
         console.warn('status collection is closed');
         return;
       }
@@ -556,14 +564,14 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
       if (query.classification === undefined) throw new Error('Classification is not configured');
       const classifiedQuery = { ...query, classification: query.classification };
 
-      let statusRecord = await database.status
-        ?.findOne({
+      let statusRecord = await status
+        .findOne({
           selector: query
         })
         .exec();
 
       if (!statusRecord) {
-        statusRecord = await database.status?.queueInsert({
+        statusRecord = await status.queueInsert({
           id: await computeStatusId(classifiedQuery.type, classifiedQuery.value, classifiedQuery.classification),
           ...classifiedQuery,
           status: 'pending'

@@ -1,11 +1,10 @@
 import { Button, Divider, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import type { ActionResult } from 'lib/types/action';
 import type { WithActionData } from 'lib/types/WithActionData';
 import type { FC } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 
 export interface ActionFileResult {
   data: string;
@@ -68,8 +67,7 @@ const saveFileFromServer = (output: ActionFileResult): void => {
  * Render a file action result with metadata, hash statistics, and download support.
  */
 const FileResult: FC<{ result: WithActionData<ActionResult<ActionFileResult>> }> = ({ result }) => {
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('FileResult requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
 
   const [sha256Hash, setSha256Hash] = useState<string>('');

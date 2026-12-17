@@ -481,8 +481,10 @@ describe('enrich functionality', () => {
      * Should throw appropriate errors for null type or value
      */
     it('should raise errors on invalid input', async () => {
+      // @ts-expect-error Runtime callers may still pass an invalid null type.
       await expect(() => hook.result.current(null, null)).rejects.toThrow(new Error('Type cannot be null'));
 
+      // @ts-expect-error Runtime callers may still pass an invalid null value.
       await expect(() => hook.result.current('ip', null)).rejects.toThrow(new Error('Value cannot be null'));
     });
 

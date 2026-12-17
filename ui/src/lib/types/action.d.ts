@@ -20,8 +20,7 @@ export interface ActionDefinition {
   supported_types?: string[];
 }
 
-export interface ActionResult<T = any> {
-  outcome: 'success' | 'failure' | 'pending';
+interface ActionResultFields<T> {
   summary?: string;
   output?: T;
   format?: string;
@@ -29,5 +28,10 @@ export interface ActionResult<T = any> {
   done?: boolean;
   task_id?: string;
 }
+
+export type ActionResult<T = any> =
+  | (ActionResultFields<T> & { outcome: 'success'; format: string })
+  | (ActionResultFields<T> & { outcome: 'failure' })
+  | (ActionResultFields<T> & { outcome: 'pending'; task_id: string });
 
 export type ActionDefinitionsResponse = { [type: string]: ActionDefinition };

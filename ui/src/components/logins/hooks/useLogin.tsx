@@ -5,13 +5,20 @@ import LoginErrorModal from 'components/elements/display/modals/LoginErrorModal'
 import useMyApi from 'components/hooks/useMyApi';
 import useMyModal from 'components/hooks/useMyModal';
 import useMySnackbar from 'components/hooks/useMySnackbar';
-import type { AuthenticatedUser } from 'components/hooks/useMyUser';
+import { selectLoginClaims, type AuthenticatedUser } from 'components/hooks/useMyUser';
 import useMyLocalStorage from 'lib/hooks/useMyLocalStorage';
 import { StorageKey } from 'lib/utils/constants';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { saveLoginCredential } from 'utils/localStorage';
+
+const parseJwtClaims = (token: string): unknown => {
+  const payload = token.split('.')[1];
+  if (payload === undefined) throw new TypeError('Invalid token');
+  const claims: unknown = JSON.parse(atob(payload));
+  return claims;
+};
 
 const useLogin = () => {
   const navigate = useNavigate();
@@ -27,43 +34,28 @@ const useLogin = () => {
   // Get user information
   const getUser = useCallback(
     (userCredential?: LoginResponse) => {
-      let user: unknown = userCredential?.user;
-      if (!user) {
-        const token = get<string>(StorageKey.APP_TOKEN);
-        // Can we parse the JWT stored locally?
-        if (token?.includes('.')) {
-          user = JSON.parse(atob(token.split('.')[1]));
-        }
-      }
-
       try {
-        if (!user || typeof user !== 'object') throw new TypeError('Invalid user');
-
-        const selectedUser: AuthenticatedUser = {};
-        const entries: [string, unknown][] = Object.entries(user);
-        for (const [key, value] of entries) {
-          if (key === 'name' || key === 'preferred_username') {
-            selectedUser[key] = value;
-          } else if (key === 'groups') {
-            selectedUser.groups = value;
+        let rawClaims: unknown = userCredential?.user;
+        if (!rawClaims) {
+          const token = get<string>(StorageKey.APP_TOKEN);
+          // Can we parse the JWT stored locally?
+          if (token?.includes('.')) {
+            rawClaims = parseJwtClaims(token);
           }
         }
 
-        if (user) {
-          setUser(selectedUser);
+        const selectedUser = selectLoginClaims(rawClaims);
+        if (!selectedUser) throw new TypeError('Invalid user');
 
-          // Either navigate to the original URL, or just the home page
-          if (get(StorageKey.NEXT_LOCATION)) {
-            navigate(get<string>(StorageKey.NEXT_LOCATION) + (get<string>(StorageKey.NEXT_SEARCH) ?? ''));
-            remove(StorageKey.NEXT_LOCATION);
-            remove(StorageKey.NEXT_SEARCH);
-          } else if (location.pathname === '/login') {
-            navigate('/');
-          }
-          // If the user is null but there's no exception?
-        } else {
-          setUser(null);
-          showErrorMessage(t('user.error.failed'));
+        setUser(selectedUser);
+
+        // Either navigate to the original URL, or just the home page
+        if (get(StorageKey.NEXT_LOCATION)) {
+          void navigate(get<string>(StorageKey.NEXT_LOCATION) + (get<string>(StorageKey.NEXT_SEARCH) ?? ''));
+          remove(StorageKey.NEXT_LOCATION);
+          remove(StorageKey.NEXT_SEARCH);
+        } else if (location.pathname === '/login') {
+          void navigate('/');
         }
       } catch (e) {
         // There's some sort of error with the getting of the user - log them out or throw an error
@@ -74,7 +66,7 @@ const useLogin = () => {
         }
       }
     },
-    [setUser, get, location.pathname, navigate, remove, showErrorMessage, t, showModal]
+    [setUser, get, location.pathname, navigate, remove, showModal]
   );
 
   // Generic login flow.

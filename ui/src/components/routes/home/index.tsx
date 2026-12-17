@@ -177,6 +177,8 @@ const Home: FC = () => {
   const { t } = useTranslation('clue');
   const { bulkEnrich, guessType, supportedTypes } = useClue();
   const { config } = useClueConfig();
+  const classificationDefinition = config.c12nDef;
+  if (!classificationDefinition) throw new Error('Home requires a loaded classification configuration');
 
   const [queryResults, setQueryResults] = useState<BulkEnrichResponses>({});
   const [loading, setLoading] = useState(true);
@@ -185,7 +187,7 @@ const Home: FC = () => {
   const [noCache, setNoCache] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [timeout, setTimeout] = useState(5);
-  const [classification, setClassification] = useState((config.c12nDef?.RESTRICTED ?? '').replace(/\/\/.+/, ''));
+  const [classification, setClassification] = useState(classificationDefinition.RESTRICTED.replace(/\/\/.+/, ''));
   const [enrichQuery, setSearchQuery] = useState('');
 
   const onSubmit = useCallback(async () => {
@@ -276,7 +278,7 @@ const Home: FC = () => {
             size="small"
             fullWidth
             value={classification}
-            options={Object.keys(config.c12nDef?.levels_map_lts ?? {})}
+            options={Object.keys(classificationDefinition.levels_map_lts)}
             onChange={(__, value) => setClassification(value ?? '')}
             renderInput={params => (
               <TextField {...params} sx={{ minWidth: '250px' }} label={t('page.home.classification')} />
@@ -286,7 +288,7 @@ const Home: FC = () => {
                 {...(props as any)}
                 sx={{ flexDirection: 'column', alignItems: 'start !important' }}
                 primary={option}
-                secondary={config.c12nDef?.description[option]}
+                secondary={classificationDefinition.description[option]}
               />
             )}
             sx={{ maxWidth: '300px' }}

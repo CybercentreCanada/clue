@@ -14,8 +14,7 @@ import {
   Typography,
   useTheme
 } from '@mui/material';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
-import { useClueEnrichSelector } from 'lib/hooks/selectors';
+import { useClueComponentSelector, useClueEnrichSelector } from 'lib/hooks/selectors';
 import useAnnotations from 'lib/hooks/useAnnotations';
 import useErrors from 'lib/hooks/useErrors';
 import AssessmentIcon from 'lib/icons/Assessment';
@@ -26,7 +25,6 @@ import FrequencyText from 'lib/text/Frequency';
 import uniq from 'lodash-es/uniq';
 import type { FC } from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import AnnotationEntry from './AnnotationEntry';
 import ExecutePopover from './actions/ExecutePopover';
 import EnrichPopover from './enrichment/EnrichPopover';
@@ -50,8 +48,7 @@ const EnrichedCard: FC<EnrichedCardProps & CardProps> = ({
   ...otherProps
 }) => {
   const theme = useTheme();
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('EnrichedCard requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
 
   const defaultClassification = useClueEnrichSelector(ctx => ctx.defaultClassification);

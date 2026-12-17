@@ -6,7 +6,6 @@ import { useContext, useEffect, useState } from 'react';
 
 const QueryStatus: FC = () => {
   const translation = useClueComponentSelector(ctx => ctx.i18next);
-  if (!translation) throw new Error('QueryStatus requires ClueComponentProvider');
   const { t } = translation;
   const database = useContext(ClueDatabaseContext);
   const ready = useClueEnrichSelector(ctx => ctx.ready);

@@ -17,11 +17,13 @@ interface FetcherAndSelector extends Selector {
 const Fetchers: FC = () => {
   const { t } = useTranslation();
   const { config } = useClueConfig();
+  const classificationDefinition = config.c12nDef;
+  if (!classificationDefinition) throw new Error('Fetchers requires a loaded classification configuration');
   const fetchers = useClueFetcherSelector(ctx => ctx.fetchers);
   const fetchCompleted = useClueFetcherSelector(ctx => ctx.fetchCompleted);
 
   const [fetcher, setFetcher] = useState('');
-  const [classification, setClassification] = useState((config.c12nDef?.RESTRICTED ?? '').replace(/\/\/.+/, ''));
+  const [classification, setClassification] = useState(classificationDefinition.RESTRICTED.replace(/\/\/.+/, ''));
   const [type, setType] = useState('');
   const [value, setValue] = useState('');
   const [selectors, setSelectors] = useState<FetcherAndSelector[]>([]);
@@ -62,7 +64,7 @@ const Fetchers: FC = () => {
             disabled={!fetchCompleted}
             fullWidth
             value={classification}
-            options={Object.keys(config.c12nDef?.levels_map_lts ?? {})}
+            options={Object.keys(classificationDefinition.levels_map_lts)}
             onChange={(__, classificationValue) => setClassification(classificationValue ?? '')}
             renderInput={params => (
               <TextField {...params} sx={{ minWidth: '250px' }} label={t('page.home.classification')} />
@@ -72,7 +74,7 @@ const Fetchers: FC = () => {
                 {...(props as any)}
                 sx={{ flexDirection: 'column', alignItems: 'start !important' }}
                 primary={option}
-                secondary={config.c12nDef?.description[option]}
+                secondary={classificationDefinition.description[option]}
               />
             )}
             sx={{ flex: 1 }}

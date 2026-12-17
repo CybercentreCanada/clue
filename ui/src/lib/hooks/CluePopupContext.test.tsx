@@ -59,6 +59,7 @@ describe('popup lifecycle', () => {
     expect(screen.getByText('Preview content')).toBeVisible();
 
     fireEvent.click(screen.getByText('Hide preview'));
+    expect(screen.getByText('Preview content')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Preview content')).not.toBeInTheDocument());
 
     fireEvent.click(screen.getByText('Show preview'));
@@ -74,5 +75,18 @@ describe('popup lifecycle', () => {
     fireEvent.keyDown(popover, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
     expect(popover).toBeVisible();
+  });
+
+  it('keeps a new preview open when the previous details popup finishes closing', async () => {
+    renderPopup();
+    fireEvent.click(screen.getByText('Show details'));
+    const popover = await screen.findByRole('presentation');
+
+    fireEvent.keyDown(popover, { key: 'Escape' });
+    fireEvent.click(screen.getByText('Show preview'));
+    expect(await screen.findByText('Preview content')).toBeVisible();
+
+    await waitFor(() => expect(popover).not.toBeInTheDocument());
+    expect(screen.getByText('Preview content')).toBeVisible();
   });
 });

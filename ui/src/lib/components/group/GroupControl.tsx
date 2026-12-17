@@ -14,7 +14,6 @@ import ExecutePopover from '../actions/ExecutePopover';
 
 const GroupControl: FC = () => {
   const translation = useClueComponentSelector(ctx => ctx.i18next);
-  if (!translation) throw new Error('GroupControl requires ClueComponentProvider');
   const { t } = translation;
 
   const { type, values, classification } = useContextSelector(ClueGroupContext, ctx => ({

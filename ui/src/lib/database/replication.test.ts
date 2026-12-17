@@ -1,5 +1,5 @@
 import type { AxiosRequestConfig } from 'axios';
-import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, type Mock, vi } from 'vitest';
 import { ClueReplicationError } from './errors';
 import type { Checkpoint } from './sync';
 import type { DatabaseConfig, SelectorCollection, SelectorDocType } from './types';
@@ -86,6 +86,10 @@ const DUMMY_ID = 'dummy id';
 // ── Suite ────────────────────────────────────────────────────────────────────
 
 describe('replicateSelectorCollection', () => {
+  it('requires configured token callbacks to return a string', () => {
+    expectTypeOf<NonNullable<DatabaseConfig['getToken']>>().toEqualTypeOf<() => string>();
+  });
+
   let api: Awaited<ReturnType<typeof getApi>>;
   let replicateRxCollectionMock: Mock;
   let replicateSelectorCollection: Awaited<ReturnType<typeof getReplicateSelectorCollection>>;

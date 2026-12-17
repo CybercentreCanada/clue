@@ -1,11 +1,10 @@
 import type { PopoverProps, PopperProps, StackProps, TypographyProps } from '@mui/material';
 import { CircularProgress, IconButton, Stack, Tooltip, useTheme } from '@mui/material';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
 import { ClueGroupContext } from 'lib/hooks/ClueGroupContext';
 import type { ShowInfoOptions } from 'lib/hooks/CluePopupContext';
 import { CluePopupContext } from 'lib/hooks/CluePopupContext';
-import { useClueEnrichSelector } from 'lib/hooks/selectors';
+import { useClueComponentSelector, useClueEnrichSelector } from 'lib/hooks/selectors';
 import useAnnotations from 'lib/hooks/useAnnotations';
 import ActionIcon from 'lib/icons/Action';
 import AssessmentIcon from 'lib/icons/Assessment';
@@ -41,8 +40,7 @@ const EnrichedTypography: FC<EnrichedTypographyProps & TypographyProps> = ({
   children,
   ...otherProps
 }) => {
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('EnrichedTypography requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
   const theme = useTheme();
 

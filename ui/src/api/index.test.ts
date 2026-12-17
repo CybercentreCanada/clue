@@ -4,7 +4,19 @@ import { URLSearchParams } from 'url';
 import * as localStorage from 'utils/localStorage';
 import * as xsrf from 'utils/xsrf';
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
-import api, { hdelete, hget, hpatch, hpost, hput, joinAllUri, joinParams, joinUri, setHeaders, uri } from './index';
+import api, {
+  hdelete,
+  hfetchResult,
+  hget,
+  hpatch,
+  hpost,
+  hput,
+  joinAllUri,
+  joinParams,
+  joinUri,
+  setHeaders,
+  uri
+} from './index';
 
 interface MockAxiosClientType {
   fetch: Mock;
@@ -302,6 +314,19 @@ describe('API Index', () => {
   });
 
   describe('Error handling', () => {
+    it('distinguishes successful, missing and unauthenticated responses', async () => {
+      vi.mocked(localStorage.getStored).mockReturnValue(null);
+      client.fetch
+        .mockResolvedValueOnce([{ api_response: 'data' }, 200])
+        .mockResolvedValueOnce([null, 200])
+        .mockResolvedValueOnce([{ api_error_message: 'Unauthorized' }, 401]);
+
+      await expect(hfetchResult<string>('/test')).resolves.toEqual({ kind: 'success', value: 'data' });
+      await expect(hfetchResult<string>('/test')).resolves.toEqual({ kind: 'missing-response' });
+      await expect(hfetchResult<string>('/test')).resolves.toEqual({ kind: 'unauthenticated' });
+      expect(localStorage.saveLoginCredential).toHaveBeenCalledWith({});
+    });
+
     it('should return null when no JSON response', async () => {
       client.fetch.mockResolvedValue([null, 200]);
 

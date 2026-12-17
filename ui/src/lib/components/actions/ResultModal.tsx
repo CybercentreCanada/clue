@@ -1,12 +1,11 @@
 import { Icon } from '@iconify/react';
 import { Button, Divider, LinearProgress, Modal, Paper, Stack, Typography } from '@mui/material';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import { useActionResult } from 'lib/hooks/useActionResult';
 import type { ActionResult } from 'lib/types/action';
 import type { WithActionData } from 'lib/types/WithActionData';
 import type { FC } from 'react';
 import { memo, useMemo } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import ClassificationChip from '../ClassificationChip';
 import ErrorBoundary from '../ErrorBoundary';
 import Result from './formats';
@@ -19,20 +18,14 @@ const ResultModal: FC<{
   result: WithActionData<ActionResult>;
   onClose?: () => void;
 }> = ({ result: _result, onClose, show = false }) => {
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('ResultModal requires ClueComponentProvider');
-  const { t } = translation;
+  const { t } = useClueComponentSelector(ctx => ctx.i18next);
 
   const result = useActionResult(_result);
 
   const resultFinished = useMemo(
-    () => result?.outcome === 'success' || result?.outcome === 'failure' || result?.done,
-    [result?.done, result?.outcome]
+    () => result.outcome === 'success' || result.outcome === 'failure' || result.done,
+    [result.done, result.outcome]
   );
-
-  if (!result?.action || result.actionId === undefined || result.outcome === undefined) {
-    return null;
-  }
 
   return (
     <Modal open={show} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClose={onClose}>
@@ -55,9 +48,7 @@ const ResultModal: FC<{
             <Divider flexItem />
             {resultFinished ? (
               <ErrorBoundary>
-                <Result
-                  result={{ ...result, action: result.action, actionId: result.actionId, outcome: result.outcome }}
-                />
+                <Result result={result} />
               </ErrorBoundary>
             ) : (
               <Stack flex={1} sx={{ pt: 2, alignItems: 'center' }} spacing={1}>

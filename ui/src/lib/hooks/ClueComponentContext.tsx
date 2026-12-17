@@ -6,6 +6,10 @@ import { createContext } from 'use-context-selector';
 
 export type ClueComponentContextType = {
   ReactJson?: ComponentType<ReactJsonViewProps>;
+  i18next: ReturnType<typeof useTranslation>;
+};
+
+export type ClueComponentProviderProps = Omit<ClueComponentContextType, 'i18next'> & {
   i18next?: ReturnType<typeof useTranslation>;
 };
 
@@ -14,7 +18,7 @@ export const ClueComponentContext = createContext<ClueComponentContextType | nul
 /**
  * If no i18n is provided to {@link ClueComponentProvider}, use {@link ClueComponentI18nProvider}.
  */
-const ClueComponentI18nProvider: FC<PropsWithChildren<Omit<ClueComponentContextType, 'i18next'>>> = ({
+const ClueComponentI18nProvider: FC<PropsWithChildren<Pick<ClueComponentProviderProps, 'ReactJson'>>> = ({
   children,
   ReactJson
 }) => {
@@ -23,7 +27,7 @@ const ClueComponentI18nProvider: FC<PropsWithChildren<Omit<ClueComponentContextT
   const context = useMemo(
     () => ({
       ReactJson,
-      i18next: i18next
+      i18next
     }),
     [ReactJson, i18next]
   );
@@ -31,7 +35,7 @@ const ClueComponentI18nProvider: FC<PropsWithChildren<Omit<ClueComponentContextT
   return <ClueComponentContext.Provider value={context}>{children}</ClueComponentContext.Provider>;
 };
 
-export const ClueComponentProvider: FC<PropsWithChildren<ClueComponentContextType>> = ({
+const ClueComponentValueProvider: FC<PropsWithChildren<ClueComponentContextType>> = ({
   children,
   ReactJson,
   i18next
@@ -39,14 +43,26 @@ export const ClueComponentProvider: FC<PropsWithChildren<ClueComponentContextTyp
   const context = useMemo(
     () => ({
       ReactJson,
-      i18next: i18next
+      i18next
     }),
     [ReactJson, i18next]
   );
 
+  return <ClueComponentContext.Provider value={context}>{children}</ClueComponentContext.Provider>;
+};
+
+export const ClueComponentProvider: FC<PropsWithChildren<ClueComponentProviderProps>> = ({
+  children,
+  ReactJson,
+  i18next
+}) => {
   if (!i18next) {
     return <ClueComponentI18nProvider ReactJson={ReactJson}>{children}</ClueComponentI18nProvider>;
   }
 
-  return <ClueComponentContext.Provider value={context}>{children}</ClueComponentContext.Provider>;
+  return (
+    <ClueComponentValueProvider ReactJson={ReactJson} i18next={i18next}>
+      {children}
+    </ClueComponentValueProvider>
+  );
 };

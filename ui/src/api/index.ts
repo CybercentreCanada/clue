@@ -112,23 +112,17 @@ export const setHeaders = (ifMatch?: string): HeadersInit => {
   return headers;
 };
 
-/**
- * Generic fetch implementation for Clue API.
- *
- * This function will format the specified `url` with {@link format} before issuing the fetch.
- *
- * @param _uri - the uri to fetch.
- * @param method - the http method to use.
- * @param body - the body of the request.
- * @returns the `api_response` object of the returned {@link ClueResponse}.
- */
-export const hfetch = async <R>(
+/** A successful response or a reason that no response is available. */
+export type HttpResult<R> = { kind: 'success'; value: R } | { kind: 'missing-response' } | { kind: 'unauthenticated' };
+
+/** Perform a request while retaining the reason an API response is unavailable. Other HTTP errors are thrown. */
+export const hfetchResult = async <R>(
   _uri: string,
   method: 'get' | 'post' | 'put' | 'delete' | 'patch' = 'get',
   body?: any,
   searchParams?: URLSearchParams | null,
   axiosConfig?: AxiosRequestConfig
-): Promise<R | null | undefined> => {
+): Promise<HttpResult<R>> => {
   const authToken = getLocalStored(StorageKey.APP_TOKEN);
 
   const headers: RawAxiosRequestHeaders = {
@@ -148,12 +142,12 @@ export const hfetch = async <R>(
   const [json, statusCode] = await client.fetch<R>(format(_uri, config.baseURL), method, body, searchParams, config);
 
   if (!json) {
-    return null;
+    return { kind: 'missing-response' };
   }
 
   // Did it work?
   if (statusCode < 300 || statusCode === 304) {
-    return json.api_response;
+    return { kind: 'success', value: json.api_response };
   }
 
   if (statusCode === 401) {
@@ -174,7 +168,7 @@ export const hfetch = async <R>(
 
       if (refreshResponse) {
         saveLoginCredential(refreshResponse);
-        const result = await hfetch<R>(_uri, method, body, searchParams);
+        const result = await hfetchResult<R>(_uri, method, body, searchParams);
 
         removeLocalStored(StorageKey.NEXT_LOCATION);
         removeLocalStored(StorageKey.NEXT_SEARCH);
@@ -185,7 +179,7 @@ export const hfetch = async <R>(
 
     saveLoginCredential({});
 
-    return;
+    return { kind: 'unauthenticated' };
   }
 
   // Throw it back.
@@ -195,6 +189,25 @@ export const hfetch = async <R>(
       cause: json
     }
   );
+};
+
+/** Compatibility adapter for callers that use null/undefined for unavailable responses. */
+export const hfetch = async <R>(
+  _uri: string,
+  method: 'get' | 'post' | 'put' | 'delete' | 'patch' = 'get',
+  body?: any,
+  searchParams?: URLSearchParams | null,
+  axiosConfig?: AxiosRequestConfig
+): Promise<R | null | undefined> => {
+  const result = await hfetchResult<R>(_uri, method, body, searchParams, axiosConfig);
+  switch (result.kind) {
+    case 'success':
+      return result.value;
+    case 'missing-response':
+      return null;
+    case 'unauthenticated':
+      return undefined;
+  }
 };
 
 /**

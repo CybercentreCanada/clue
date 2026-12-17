@@ -63,9 +63,12 @@ export interface DatabaseConfig {
   /**
    * Get an access token for the clue API. Used during replication.
    *
-   * @returns An access token valid for use with the clue API, or null/undefined when unavailable.
+   * When configured, the callback must return a nonempty token whenever replication requests it.
+   * Omit the callback for unauthenticated replication.
+   *
+   * @returns An access token valid for use with the clue API.
    */
-  getToken?: () => string | null | undefined;
+  getToken?: () => string;
 
   /**
    * Handle an HTTP error from the selector replication stream. For an expired-token (401) response,
@@ -102,7 +105,7 @@ export interface SelectorDocType {
   count: number;
   link?: string;
   raw_data?: string;
-  error?: string;
+  error?: string | null;
   maintainer?: string;
   datahub_link?: string;
   documentation_link?: string;

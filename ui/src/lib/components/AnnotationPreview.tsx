@@ -3,47 +3,46 @@ import type { PopperProps } from '@mui/material';
 import { Divider, Fade, Paper, Popper, Stack, Typography, useTheme } from '@mui/material';
 import { CluePopupContext } from 'lib/hooks/CluePopupContext';
 import useAnnotations from 'lib/hooks/useAnnotations';
-import type { Selector } from 'lib/types/lookup';
+import type { Annotation, Selector } from 'lib/types/lookup';
 import { twitterShort } from 'lib/utils/utils';
 import type { FC } from 'react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useContextSelector } from 'use-context-selector';
+
+type AnnotationPreviewType = Annotation['type'] | 'actionResults';
+type AnnotationPreviewProps = {
+  annotationType: AnnotationPreviewType | 'details' | null;
+  anchorEl: HTMLElement | null;
+  enrichRequest: Selector | null;
+  open: boolean;
+  onExited?: () => void;
+} & Omit<PopperProps, 'open' | 'anchorEl'>;
 
 /**
  * The Annotation Preview is for showing a temporary popper on hover.
  */
-const AnnotationPreview: FC<
-  {
-    annotationType:
-      | 'opinion'
-      | 'frequency'
-      | 'owner'
-      | 'assessment'
-      | 'context'
-      | 'activity'
-      | 'mitigation'
-      | 'actionResults'
-      | 'details'
-      | null;
-    anchorEl: HTMLElement | null;
-    enrichRequest: Selector | null;
-    open: boolean;
-  } & Omit<PopperProps, 'open' | 'anchorEl'>
-> = ({ annotationType, anchorEl, enrichRequest, open, ...otherProps }) => {
+const ActiveAnnotationPreview: FC<
+  Omit<AnnotationPreviewProps, 'annotationType' | 'anchorEl' | 'enrichRequest'> & {
+    annotationType: AnnotationPreviewType;
+    anchorEl: HTMLElement;
+    enrichRequest: Selector;
+  }
+> = ({ annotationType, anchorEl, enrichRequest, open, onExited, ...otherProps }) => {
   const theme = useTheme();
 
   const _detailsContent = useContextSelector(CluePopupContext, state => state?.__detailsContent);
 
-  const [annotations] = useAnnotations(
-    enrichRequest?.type ?? '',
-    enrichRequest?.value ?? '',
-    enrichRequest?.classification
-  );
+  const [annotations] = useAnnotations(enrichRequest.type, enrichRequest.value, enrichRequest.classification);
   const filteredAnnotations = useMemo(
     () =>
       annotationType === 'actionResults' ? [] : annotations.filter(annotation => annotation.type === annotationType),
     [annotationType, annotations]
   );
+  const hasContent = filteredAnnotations.length > 0 || !!_detailsContent;
+
+  useEffect(() => {
+    if (!open && !hasContent) onExited?.();
+  }, [hasContent, onExited, open]);
 
   const getZIndex = useCallback((_anchorEl: Element | null): string => {
     if (!_anchorEl) return '2';
@@ -59,19 +58,17 @@ const AnnotationPreview: FC<
     }
   }, []);
 
-  if (!filteredAnnotations.length && !_detailsContent) {
-    return null;
-  }
+  if (!hasContent) return null;
 
   return (
     <Popper
       {...otherProps}
-      open={!!(open && anchorEl && enrichRequest && annotationType && annotationType !== 'details')}
+      open={open || !!onExited}
       anchorEl={anchorEl}
       placement="bottom-start"
       sx={[{ zIndex: getZIndex(anchorEl) }, ...(Array.isArray(otherProps.sx) ? otherProps.sx : [otherProps.sx])]}
     >
-      <Fade in={!!anchorEl}>
+      <Fade in={open} onExited={onExited}>
         <Paper sx={{ overflowY: 'auto', maxWidth: '500px', boxShadow: theme.shadows[2] }}>
           <Stack direction="column" sx={{ p: 1 }} spacing={1} divider={<Divider orientation="horizontal" />}>
             {_detailsContent ??
@@ -112,6 +109,18 @@ const AnnotationPreview: FC<
         </Paper>
       </Fade>
     </Popper>
+  );
+};
+
+const AnnotationPreview: FC<AnnotationPreviewProps> = ({ annotationType, anchorEl, enrichRequest, ...props }) => {
+  if (!annotationType || annotationType === 'details' || !anchorEl || !enrichRequest) return null;
+  return (
+    <ActiveAnnotationPreview
+      {...props}
+      annotationType={annotationType}
+      anchorEl={anchorEl}
+      enrichRequest={enrichRequest}
+    />
   );
 };
 

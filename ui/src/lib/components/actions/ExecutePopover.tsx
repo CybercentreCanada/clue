@@ -13,14 +13,12 @@ import {
   useTheme
 } from '@mui/material';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
-import { useClueActionsSelector } from 'lib/hooks/selectors';
+import { useClueActionsSelector, useClueComponentSelector } from 'lib/hooks/selectors';
 import useClueConfig from 'lib/hooks/useClueConfig';
 import type { Selector } from 'lib/types/lookup';
 import { isAccessible } from 'lib/utils/classificationParser';
 import type { FC } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import ClassificationChip from '../ClassificationChip';
 
 const ExecutePopover: FC<{
@@ -29,8 +27,7 @@ const ExecutePopover: FC<{
   multiples?: boolean;
   selectors: Selector[];
 }> = ({ show = false, size = 'small', selectors, multiples = false }) => {
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('ExecutePopover requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
   const theme = useTheme();
   const availableActions = useClueActionsSelector(ctx => ctx.availableActions);

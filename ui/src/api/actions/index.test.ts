@@ -97,6 +97,7 @@ describe('Actions API', () => {
     it('should call hpost with single selector and no timeout', async () => {
       const mockResult: ActionResult = {
         outcome: 'success',
+        format: 'json',
         summary: 'Action completed successfully'
       };
 
@@ -121,6 +122,7 @@ describe('Actions API', () => {
     it('should handle single selector in array format', async () => {
       const mockResult: ActionResult = {
         outcome: 'success',
+        format: 'json',
         output: { data: 'test' }
       };
 
@@ -151,6 +153,7 @@ describe('Actions API', () => {
 
       const mockResult: ActionResult = {
         outcome: 'success',
+        format: 'json',
         summary: 'Bulk action completed'
       };
 
@@ -171,7 +174,7 @@ describe('Actions API', () => {
     });
 
     it('should include timeout parameter when provided', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       // Mock URLSearchParams constructor and toString
@@ -189,7 +192,7 @@ describe('Actions API', () => {
     });
 
     it('should not include timeout parameter when timeout is null', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('no-timeout.action', mockSelector, mockParams, {}, { timeout: null });
@@ -202,7 +205,7 @@ describe('Actions API', () => {
         headers: { 'Custom-Header': 'value' },
         timeout: 10000
       };
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('config.action', mockSelector, mockParams, {}, {}, config);
@@ -215,7 +218,7 @@ describe('Actions API', () => {
     });
 
     it('should handle action IDs with dots correctly', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('category.action', mockSelector, mockParams, {});
@@ -261,7 +264,7 @@ describe('Actions API', () => {
     });
 
     it('should include context when provided as object', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const context = {
@@ -285,7 +288,7 @@ describe('Actions API', () => {
     });
 
     it('should set context to null when null is provided', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('test.action', mockSelector, mockParams, null);
@@ -303,7 +306,7 @@ describe('Actions API', () => {
     });
 
     it('should handle empty context object', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('test.action', mockSelector, mockParams, {});
@@ -321,7 +324,7 @@ describe('Actions API', () => {
     });
 
     it('should handle context with nested objects', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const context = {
@@ -349,7 +352,7 @@ describe('Actions API', () => {
     });
 
     it('should handle context with arrays', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const context = {
@@ -373,7 +376,7 @@ describe('Actions API', () => {
     });
 
     it('should handle context with various primitive types', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const context = {
@@ -400,7 +403,7 @@ describe('Actions API', () => {
     });
 
     it('should handle context with special characters in string values', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const context = {
@@ -425,7 +428,7 @@ describe('Actions API', () => {
     });
 
     it('should handle context with multiple selectors', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const selector2: Selector = {
@@ -453,7 +456,7 @@ describe('Actions API', () => {
     });
 
     it('should preserve context alongside timeout options', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const mockSearchParams = {
@@ -483,7 +486,7 @@ describe('Actions API', () => {
     });
 
     it('should preserve context alongside axios config', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const context = {
@@ -511,7 +514,7 @@ describe('Actions API', () => {
 
     // TODO: Consider revisiting this functionality?
     it('should handle context that overlaps with param names', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: ActionResult = { outcome: 'success', format: 'json' };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const paramsWithContext = {

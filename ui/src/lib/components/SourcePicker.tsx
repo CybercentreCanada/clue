@@ -8,7 +8,6 @@ import { memo, useEffect, useState } from 'react';
  */
 const SourcePicker: FC = () => {
   const translation = useClueComponentSelector(ctx => ctx.i18next);
-  if (!translation) throw new Error('SourcePicker requires ClueComponentProvider');
   const { t } = translation;
   const availableSources = useClueEnrichSelector(state => state.availableSources);
   const sources = useClueEnrichSelector(state => state.sources);

@@ -5,14 +5,13 @@ import { Box, Button, CircularProgress, Collapse, Divider, Modal, Paper, Stack, 
 import type { JSONSchema7 } from 'json-schema';
 import Iconified from 'lib/components/display/icons/Iconified';
 import JSONViewer from 'lib/components/display/json';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import useClueActions from 'lib/hooks/useClueActions';
 import type RunningActionData from 'lib/types/RunningActionData';
 import capitalize from 'lodash-es/capitalize';
 import isEqual from 'lodash-es/isEqual';
 import type { FC } from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import ErrorBoundary from '../ErrorBoundary';
 import { adaptSchema } from './form/schemaAdapter';
 
@@ -32,8 +31,7 @@ const ActionForm: FC<{
   runningActionData: RunningActionData;
 }> = ({ runningActionData }) => {
   const { executeAction, cancelAction } = useClueActions();
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('ActionForm requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
 
   const [loading, setLoading] = useState(false);

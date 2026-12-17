@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 import { parseEvent } from 'commons/components/utils/keyboard';
 import * as d3 from 'd3';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import useComparator from 'lib/hooks/useComparator';
 import { useMyLocalStorageItem } from 'lib/hooks/useMyLocalStorage';
 import type { NestedDataset } from 'lib/types/graph';
@@ -26,7 +26,6 @@ import { StorageKey } from 'lib/utils/constants';
 import get from 'lodash-es/get';
 import type { FC, KeyboardEventHandler } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import { cssImportant } from '../../../utils/graph';
 import Iconified from '../icons/Iconified';
 import ExpandMoreButton from './ExpandMoreButton';
@@ -35,8 +34,7 @@ import NodePanel from './visualizations/panels/NodePanel';
 import Tree from './visualizations/tree';
 
 const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx = {} }) => {
-  const translation = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
-  if (!translation) throw new Error('Graph requires ClueComponentProvider');
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
   const { t } = translation;
   const theme = useTheme();
   const isDark = useMemo(() => theme.palette.mode === 'dark', [theme]);

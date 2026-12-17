@@ -82,7 +82,15 @@ export const ClueDatabaseProvider: FC<PropsWithChildren<ClueDatabaseContextProps
     if (_database === undefined) {
       // eslint-disable-next-line no-console
       console.warn('It is heavily suggested to initialize the database outside of the React component tree.');
-      buildDatabase({ baseURL, ...databaseConfig, getToken: getTokenRef.current })
+      const getToken = getTokenRef.current;
+      const requireToken = getToken
+        ? () => {
+            const token = getToken();
+            if (!token) throw new Error('getToken must return a token when configured');
+            return token;
+          }
+        : undefined;
+      buildDatabase({ baseURL, ...databaseConfig, getToken: requireToken })
         .then(_db => {
           if (!cancelled) {
             setDatabase(_db);
