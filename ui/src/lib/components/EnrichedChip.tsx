@@ -53,9 +53,9 @@ const EnrichedChip: FC<EnrichmentProps & ChipProps> = React.memo(
 
     const [annotations, loading] = useAnnotations(type, value, classification, { skipEnrichment });
 
-    const popup = useContextSelector(CluePopupContext, ctx => ctx);
-    if (!popup) throw new Error('EnrichedChip requires CluePopupProvider');
-    const { showInfo, closeInfo } = popup;
+    const showInfo = useContextSelector(CluePopupContext, ctx => ctx?.showInfo);
+    const closeInfo = useContextSelector(CluePopupContext, ctx => ctx?.closeInfo);
+    if (!showInfo || !closeInfo) throw new Error('EnrichedChip requires CluePopupProvider');
 
     const buildOptions = useCallback(() => {
       const options: ShowInfoOptions = {};
