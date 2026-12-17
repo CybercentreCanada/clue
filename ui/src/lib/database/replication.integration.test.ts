@@ -1,12 +1,12 @@
 import api from 'api';
-import { addRxPlugin, createRxDatabase, type RxDatabase, type RxJsonSchema } from 'rxdb';
+import { addRxPlugin, createRxDatabase, type RxJsonSchema } from 'rxdb';
 import { RxDBMigrationSchemaPlugin } from 'rxdb/plugins/migration-schema';
 import { getRxStorageMemory } from 'rxdb/plugins/storage-memory';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { selectorMigrationStrategies } from './index';
 import { replicateSelectorCollection } from './replication';
 import selectorSchema from './selector.schema.json';
-import type { SelectorDocType } from './types';
+import type { SelectorCollection, SelectorDocType } from './types';
 
 addRxPlugin(RxDBMigrationSchemaPlugin);
 
@@ -50,7 +50,7 @@ const makeDoc = (id: string, updated_at = 100, _deleted = false) => ({
 const cleanups: Array<() => Promise<unknown>> = [];
 
 const setupDb = async (name: string) => {
-  const database: RxDatabase = await createRxDatabase({ name, storage: getRxStorageMemory() });
+  const database = await createRxDatabase<{ selectors: SelectorCollection }>({ name, storage: getRxStorageMemory() });
   cleanups.push(() => database.close());
   await database.addCollections({
     selectors: {
@@ -86,7 +86,7 @@ it('removes expired documents on live resync and after reconnecting with a check
     server
       .filter(
         doc =>
-          (doc.updated_at > timestamp || (doc.updated_at === timestamp && doc.id > id)) &&
+          (doc.updated_at > (timestamp ?? 0) || (doc.updated_at === (timestamp ?? 0) && doc.id > (id ?? ''))) &&
           (!omitDeleted || !doc._deleted)
       )
       .slice(0, limit)

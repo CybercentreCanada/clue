@@ -34,10 +34,9 @@ const useErrors = (value: string): { source: string; message: string }[] => {
       .$.subscribe(records =>
         // Transform database records into simplified error objects
         setErrors(
-          records.map(record => ({
-            source: record.source,
-            message: record.error
-          }))
+          records.flatMap(record =>
+            typeof record.error === 'string' ? [{ source: record.source, message: record.error }] : []
+          )
         )
       );
 

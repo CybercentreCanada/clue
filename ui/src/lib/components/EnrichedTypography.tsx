@@ -1,11 +1,10 @@
 import type { PopoverProps, PopperProps, StackProps, TypographyProps } from '@mui/material';
 import { CircularProgress, IconButton, Stack, Tooltip, useTheme } from '@mui/material';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
 import { ClueGroupContext } from 'lib/hooks/ClueGroupContext';
 import type { ShowInfoOptions } from 'lib/hooks/CluePopupContext';
 import { CluePopupContext } from 'lib/hooks/CluePopupContext';
-import { useClueEnrichSelector } from 'lib/hooks/selectors';
+import { useClueComponentSelector, useClueEnrichSelector } from 'lib/hooks/selectors';
 import useAnnotations from 'lib/hooks/useAnnotations';
 import ActionIcon from 'lib/icons/Action';
 import AssessmentIcon from 'lib/icons/Assessment';
@@ -41,10 +40,11 @@ const EnrichedTypography: FC<EnrichedTypographyProps & TypographyProps> = ({
   children,
   ...otherProps
 }) => {
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
   const theme = useTheme();
 
-  const anchorRef = useRef<HTMLDivElement>();
+  const anchorRef = useRef<HTMLDivElement>(null);
 
   const groupType = useContextSelector(ClueGroupContext, ctx => ctx?.type);
   const defaultClassification = useClueEnrichSelector(ctx => ctx.defaultClassification);
@@ -61,8 +61,9 @@ const EnrichedTypography: FC<EnrichedTypographyProps & TypographyProps> = ({
 
   const [annotations, loading] = useAnnotations(type, value, classification, { skipEnrichment });
 
-  const showInfo = useContextSelector(CluePopupContext, state => state.showInfo);
-  const closeInfo = useContextSelector(CluePopupContext, state => state.closeInfo);
+  const popup = useContextSelector(CluePopupContext, state => state);
+  if (!popup) throw new Error('EnrichedTypography requires CluePopupProvider');
+  const { showInfo, closeInfo } = popup;
 
   const buildOptions = useCallback(() => {
     const options: ShowInfoOptions = {};
@@ -81,7 +82,9 @@ const EnrichedTypography: FC<EnrichedTypographyProps & TypographyProps> = ({
     () =>
       !hideDetails || useDetailsIcon
         ? (e: React.MouseEvent<HTMLElement, MouseEvent>) => {
-            showInfo('details', anchorRef.current, { type, value, classification }, buildOptions());
+            if (anchorRef.current) {
+              showInfo('details', anchorRef.current, { type, value, classification }, buildOptions());
+            }
             otherProps.onClick?.(e);
             e.stopPropagation();
             e.preventDefault();
@@ -92,9 +95,9 @@ const EnrichedTypography: FC<EnrichedTypographyProps & TypographyProps> = ({
   );
 
   useEffect(() => {
-    if (forceDetails) {
+    if (forceDetails && anchorRef.current) {
       showInfo('details', anchorRef.current, { type, value, classification }, buildOptions());
-    } else {
+    } else if (!forceDetails) {
       closeInfo('details', {
         type,
         value,
@@ -118,7 +121,7 @@ const EnrichedTypography: FC<EnrichedTypographyProps & TypographyProps> = ({
           borderBottom: '1px solid transparent',
           transition: theme.transitions.create(['border-bottom-color']),
           '&:hover': {
-            borderBottomColor: !loading && (!hideDetails ? theme.palette.primary.light : null)
+            borderBottomColor: !loading && !hideDetails ? theme.palette.primary.light : undefined
           }
         },
         ...(Array.isArray(slotProps?.stack?.sx) ? slotProps?.stack?.sx : [slotProps?.stack?.sx])

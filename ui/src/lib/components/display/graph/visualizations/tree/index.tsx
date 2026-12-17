@@ -10,7 +10,7 @@ import isNil from 'lodash-es/isNil';
 import max from 'lodash-es/max';
 import range from 'lodash-es/range';
 import sum from 'lodash-es/sum';
-import type { FC, MutableRefObject, ReactNode } from 'react';
+import type { FC, ReactNode, RefObject } from 'react';
 import { memo, useMemo } from 'react';
 import NodeCard from '../../elements/NodeCard';
 import getIcon from '../icons';
@@ -63,15 +63,12 @@ const DEFAULT_OPTIONS: TreeOptions = {
   enableTimestamps: true,
   iconOrientation: 'vertical',
   lineDirection: 'horizontal',
-  rowStep: null, // We'll make this dynamic
+  rowStep: 40,
   belowPrevious: false
 };
 
-// DEFAULT_OPTIONS.rowStep = DEFAULT_OPTIONS.ySpacing * 4;
-DEFAULT_OPTIONS.rowStep = DEFAULT_OPTIONS.ySpacing * 2;
-
 const Tree: FC<{
-  svgRef?: MutableRefObject<SVGSVGElement>;
+  svgRef?: RefObject<SVGSVGElement>;
   graph: NestedDataset;
   labelKeys: ZoomField[];
   onNodeSelectionChanged: (nodeIds: string[]) => void;
@@ -104,7 +101,10 @@ const Tree: FC<{
   const [showCardsSettings] = useMyLocalStorageItem(StorageKey.SHOW_CARDS, false);
   const [cardCutoff] = useMyLocalStorageItem(StorageKey.CARD_CUTOFF, 2.5);
 
-  const showCards = useMemo(() => zoom.k > cardCutoff && showCardsSettings, [cardCutoff, showCardsSettings, zoom.k]);
+  const showCards = useMemo(
+    () => cardCutoff !== undefined && zoom.k > cardCutoff && showCardsSettings,
+    [cardCutoff, showCardsSettings, zoom.k]
+  );
 
   /**
    * Processed levels, adding the level index to each node
@@ -139,7 +139,7 @@ const Tree: FC<{
   }, [baseLinePaddingX, baseLinePaddingY, baseXSpacing, baseYSpacing, showCardsSettings, zoom.k]);
 
   let portBounds;
-  if (!graph || !svgRef.current) {
+  if (!graph || !svgRef?.current) {
     portBounds = [
       [0, 0],
       [0, 0]
@@ -168,7 +168,10 @@ const Tree: FC<{
       } else {
         bundlesDict[bundleId] = {
           id: bundleId,
-          sources: node.parents.map(parent => flatNodes.find(_node => _node.id === parent)),
+          sources: node.parents.flatMap(parent => {
+            const source = flatNodes.find(_node => _node.id === parent);
+            return source ? [source] : [];
+          }),
           destinations: [node]
         };
       }
@@ -281,7 +284,7 @@ const Tree: FC<{
 
     // Deal with Height
     flatNodes.forEach(node => {
-      let maxHeight = max([inputs[node.id]?.size - 1, outputs[node.id]?.size - 1, 0]) * linePaddingY;
+      let maxHeight = Math.max((inputs[node.id]?.size ?? 0) - 1, (outputs[node.id]?.size ?? 0) - 1, 0) * linePaddingY;
       if (inputs[node.id]?.has(node.id)) {
         maxHeight += linePaddingY;
       }
@@ -408,7 +411,7 @@ const Tree: FC<{
 
       if (!showCards) {
         const style = runComparators(
-          graph.metadata.display?.styles?.filter(comparator => comparator.type === 'node'),
+          graph.metadata.display?.styles?.filter(comparator => comparator.type === 'node') ?? [],
           node
         );
 

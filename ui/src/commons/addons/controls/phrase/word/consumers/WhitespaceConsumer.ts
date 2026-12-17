@@ -4,10 +4,10 @@ import PhraseLexer from '../../TuiPhraseLexer';
 
 export default class WhitespaceConsumer extends PhraseConsumer<PhraseLexer> {
   public lock(lexer: PhraseLexer): boolean {
-    return lexer.bufferValue().match(/\s/) && lexer.ahead(1) !== ' ';
+    return /\s/.test(lexer.bufferValue()) && lexer.ahead(1) !== ' ';
   }
 
-  public consume(lexer: PhraseLexer): TuiPhraseToken {
+  public consume(lexer: PhraseLexer): TuiPhraseToken | null {
     if (lexer.ahead(1) !== ' ') {
       return {
         type: 'whitespace',

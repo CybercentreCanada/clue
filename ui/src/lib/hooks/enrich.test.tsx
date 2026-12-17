@@ -2,6 +2,7 @@ import { act, renderHook, RenderHookResult, waitFor } from '@testing-library/rea
 import { hpost } from 'api';
 import buildDatabase from 'lib/database';
 import { Selector } from 'lib/types/lookup';
+import type { ClassificationDefinition } from 'lib/utils/classificationParser';
 import cloneDeep from 'lodash-es/cloneDeep';
 import range from 'lodash-es/range';
 import set from 'lodash-es/set';
@@ -17,6 +18,11 @@ import { useClueEnrichSelector } from './selectors';
 
 // Configuration for testing - chunk size determines how many selectors are processed together
 const ENRICH_CHUNK_SIZE = 5;
+
+const requireClassificationDefinition = (definition: ClassificationDefinition | null) => {
+  if (!definition) throw new Error('Expected classification definition');
+  return definition;
+};
 
 // Mock the API module to intercept HTTP calls during testing
 vi.mock('api', { spy: true });
@@ -87,7 +93,7 @@ describe('enrich functionality', () => {
    * the type of a given value based on regex patterns
    */
   describe('guessType', () => {
-    let hook: RenderHookResult<(value: string) => string, any>;
+    let hook: RenderHookResult<ClueEnrichContextType['guessType'], unknown>;
     beforeAll(async () => {
       hook = await act(async () => {
         return renderHook(() => useClueEnrichSelector(ctx => ctx.guessType), { wrapper: Wrapper });
@@ -261,10 +267,10 @@ describe('enrich functionality', () => {
      * Should preserve error information in the returned results
      */
     it('should handle server-based enrichment errors gracefully', async () => {
-      const modifiedResult = cloneDeep(enrichExample);
-
-      modifiedResult.example.items = [];
-      modifiedResult.example.error = 'example error';
+      const modifiedResult = {
+        ...cloneDeep(enrichExample),
+        example: { ...cloneDeep(enrichExample.example), items: [], error: 'example error' }
+      };
 
       vi.mocked(hpost).mockImplementationOnce(() =>
         Promise.resolve({
@@ -427,10 +433,10 @@ describe('enrich functionality', () => {
      * Should preserve error information for all affected selectors
      */
     it('should handle server-based enrichment errors gracefully', async () => {
-      const modifiedResult = cloneDeep(enrichExample);
-
-      modifiedResult.example.items = [];
-      modifiedResult.example.error = 'example error';
+      const modifiedResult = {
+        ...cloneDeep(enrichExample),
+        example: { ...cloneDeep(enrichExample.example), items: [], error: 'example error' }
+      };
 
       vi.mocked(hpost).mockImplementationOnce(() =>
         Promise.resolve({
@@ -475,8 +481,10 @@ describe('enrich functionality', () => {
      * Should throw appropriate errors for null type or value
      */
     it('should raise errors on invalid input', async () => {
+      // @ts-expect-error Runtime callers may still pass an invalid null type.
       await expect(() => hook.result.current(null, null)).rejects.toThrow(new Error('Type cannot be null'));
 
+      // @ts-expect-error Runtime callers may still pass an invalid null value.
       await expect(() => hook.result.current('ip', null)).rejects.toThrow(new Error('Value cannot be null'));
     });
 
@@ -488,6 +496,8 @@ describe('enrich functionality', () => {
     it('should allow users to queue selectors for enrichment', async () => {
       hook.result.current('ip', '127.0.0.1');
       const result = await hook.result.current('ip', '127.0.0.2');
+
+      if (!result) throw new Error('Expected queued status');
 
       let status = result.status;
       result.status$.subscribe(value => (status = value));
@@ -708,7 +718,7 @@ describe('enrich functionality', () => {
 
         const status = await database.status.findOne({ selector: { value: '127.0.0.1' } }).exec();
 
-        expect(status.status).toBe('pending');
+        expect(status?.status).toBe('pending');
         expect(hpost).not.toHaveBeenCalled();
       } finally {
         vi.useRealTimers();
@@ -766,7 +776,7 @@ describe('enrich functionality', () => {
      */
     it('should allow setting default classification using a callback function', async () => {
       await act(async () => {
-        hook.result.current.setDefaultClassification(c12nDef => c12nDef.UNRESTRICTED);
+        hook.result.current.setDefaultClassification(c12nDef => requireClassificationDefinition(c12nDef).UNRESTRICTED);
       });
 
       await waitFor(() => expect(hook.result.current.defaultClassification).toBe('TLP:CLEAR'));
@@ -790,7 +800,7 @@ describe('enrich functionality', () => {
      */
     it('should use updated classification in enrichment requests', async () => {
       await act(async () => {
-        hook.result.current.setDefaultClassification(c12nDef => c12nDef.UNRESTRICTED);
+        hook.result.current.setDefaultClassification(c12nDef => requireClassificationDefinition(c12nDef).UNRESTRICTED);
       });
 
       await waitFor(() => expect(hook.result.current.defaultClassification).toBe('TLP:CLEAR'));
@@ -812,7 +822,7 @@ describe('enrich functionality', () => {
      */
     it('should allow enrichment to override the default classification', async () => {
       await act(async () => {
-        hook.result.current.setDefaultClassification(c12nDef => c12nDef.UNRESTRICTED);
+        hook.result.current.setDefaultClassification(c12nDef => requireClassificationDefinition(c12nDef).UNRESTRICTED);
       });
 
       await waitFor(() => expect(hook.result.current.defaultClassification).toBe('TLP:CLEAR'));
@@ -834,13 +844,13 @@ describe('enrich functionality', () => {
      */
     it('should handle multiple classification updates', async () => {
       await act(async () => {
-        hook.result.current.setDefaultClassification(c12nDef => c12nDef.UNRESTRICTED);
+        hook.result.current.setDefaultClassification(c12nDef => requireClassificationDefinition(c12nDef).UNRESTRICTED);
       });
 
       await waitFor(() => expect(hook.result.current.defaultClassification).toBe('TLP:CLEAR'));
 
       await act(async () => {
-        hook.result.current.setDefaultClassification(c12nDef => c12nDef.RESTRICTED);
+        hook.result.current.setDefaultClassification(c12nDef => requireClassificationDefinition(c12nDef).RESTRICTED);
       });
 
       await waitFor(() => expect(hook.result.current.defaultClassification).toBe('TLP:AMBER+STRICT'));
@@ -858,7 +868,7 @@ describe('enrich functionality', () => {
      */
     it('should use updated classification when creating status records', async () => {
       await act(async () => {
-        hook.result.current.setDefaultClassification(c12nDef => c12nDef.UNRESTRICTED);
+        hook.result.current.setDefaultClassification(c12nDef => requireClassificationDefinition(c12nDef).UNRESTRICTED);
       });
 
       await waitFor(() => expect(hook.result.current.defaultClassification).toBe('TLP:CLEAR'));

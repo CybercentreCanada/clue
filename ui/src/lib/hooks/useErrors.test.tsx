@@ -77,4 +77,23 @@ test('useAnnotations', async () => {
   const error = result.getByTestId('example');
 
   expect(error.textContent).toBe('error_message');
+
+  // An existing but null error field is permitted by the database schema and
+  // must not be presented as an error message.
+  await act(async () => {
+    await database.selectors.insert({
+      id: uuid(),
+      type: 'ip',
+      value: 'value',
+      source: 'no-error',
+      classification: 'TLP:WHITE',
+      count: 0,
+      latency: 0,
+      annotations: [],
+      error: null
+    });
+  });
+
+  expect(result.queryByTestId('no-error')).not.toBeInTheDocument();
+  expect(result.getByTestId('example')).toHaveTextContent('error_message');
 });

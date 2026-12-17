@@ -219,6 +219,7 @@ describe('ContextIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderContextIcon([baseAnnotation({ icon: 'mdi:fire' })]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).toHaveBeenCalledWith('context', expect.anything(), selector, expect.anything());
   });
@@ -227,6 +228,7 @@ describe('ContextIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderContextIcon([baseAnnotation({ icon: 'mdi:fire' })]);
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     expect(mockCloseInfo).toHaveBeenCalledWith('context', selector);
@@ -236,6 +238,7 @@ describe('ContextIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderContextIcon([baseAnnotation({ icon: 'mdi:fire' })], { disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     expect(mockShowInfo).not.toHaveBeenCalled();
   });
@@ -244,6 +247,7 @@ describe('ContextIcon - tooltip interactions', () => {
     const user = userEvent.setup();
     renderContextIcon([baseAnnotation({ icon: 'mdi:fire' })], { disableTooltip: true });
     const span = document.querySelector('span[style]');
+    if (!span) throw new Error('Expected icon span');
     await user.hover(span);
     await user.unhover(span);
     // The component calls closeInfo once on mount (to dismiss any open tooltip). The

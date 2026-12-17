@@ -9,7 +9,7 @@ import useAppUser from '../app/hooks/useAppUser';
 
 type LeftNavItemProps = {
   item: AppLeftNavItem;
-  onClick: () => void;
+  onClick?: () => void;
 };
 
 const LeftNavItem = ({ item, onClick }: LeftNavItemProps) => {
@@ -19,17 +19,16 @@ const LeftNavItem = ({ item, onClick }: LeftNavItemProps) => {
   const leftnav = useAppLeftNav();
   const { text, icon, i18nKey, nested, route, render, userPropValidators } = item;
   const label = i18nKey ? t(i18nKey) : text;
-  return user.validateProps(userPropValidators) ? (
+  return !userPropValidators || !user.validateProps || user.validateProps(userPropValidators) ? (
     render ? (
       <ListItem disablePadding>{render(leftnav.open)}</ListItem>
     ) : (
       <Tooltip title={!leftnav.open && !nested ? label : ''} aria-label={label} placement="right">
         <ListItemButton
-          component={route ? Link : null}
-          to={route}
+          {...(route ? { component: Link, to: route } : {})}
           dense={!!nested}
           key={text}
-          onClick={onClick ? onClick : null}
+          onClick={onClick}
           sx={{
             ...(nested && { paddingLeft: 4 })
           }}

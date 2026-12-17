@@ -2,7 +2,7 @@ import type { RawEntry } from 'lib/types/graph';
 
 export interface Node extends RawEntry {
   level: number;
-  parents: string[];
+  parents?: string[];
 }
 
 export interface Bundle {

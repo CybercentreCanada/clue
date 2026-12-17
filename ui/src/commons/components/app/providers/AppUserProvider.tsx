@@ -2,7 +2,7 @@ import { createContext, ReactNode } from 'react';
 import { AppUser, AppUserService } from '../AppUserService';
 
 type AppUserProviderProps<U extends AppUser> = {
-  service: AppUserService<U>;
+  service?: AppUserService<U>;
   children: ReactNode;
 };
 
@@ -13,7 +13,7 @@ const AppUserServiceImpl = {
   validateProps: () => true
 };
 
-export const AppUserContext = createContext<AppUserService<AppUser>>(null);
+export const AppUserContext = createContext<AppUserService<AppUser> | null>(null);
 
 export default function AppUserProvider<U extends AppUser>({
   service = AppUserServiceImpl,

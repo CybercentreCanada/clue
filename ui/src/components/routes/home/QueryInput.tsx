@@ -32,8 +32,8 @@ const QueryInput: FC<QueryEditorProps> = ({
   const monaco = useMonaco();
   const { guessType, supportedTypes } = useClue();
 
-  const editor = useRef<editor.IStandaloneCodeEditor>(null);
-  const collection = useRef<editor.IEditorDecorationsCollection>(null);
+  const editor = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const collection = useRef<editor.IEditorDecorationsCollection | null>(null);
 
   const beforeEditorMount = useCallback(
     (_monaco: Monaco) => {
@@ -69,7 +69,7 @@ const QueryInput: FC<QueryEditorProps> = ({
         }
       });
 
-      let darkBackground = myTheme.palette.dark.background.paper;
+      let darkBackground = myTheme.palette?.dark?.background?.paper ?? themeBuilder.darkTheme.palette.background.paper;
       // monaco doesn't like colours in the form #fff, with only three digits.
       if (darkBackground.startsWith('#') && darkBackground.length < 7) {
         darkBackground = darkBackground.replace(/(\w)/g, '$1$1');
@@ -107,7 +107,7 @@ const QueryInput: FC<QueryEditorProps> = ({
   );
 
   useEffect(() => {
-    if (!editor.current) {
+    if (!editor.current || !monaco) {
       return;
     }
 
@@ -119,7 +119,7 @@ const QueryInput: FC<QueryEditorProps> = ({
       run: () => onSubmit()
     });
 
-    editor.current.getModel().setEOL(monaco.editor.EndOfLineSequence.LF);
+    editor.current.getModel()?.setEOL(monaco.editor.EndOfLineSequence.LF);
 
     return () => executeDisposable.dispose();
   }, [monaco, onSubmit]);
@@ -220,8 +220,8 @@ const QueryInput: FC<QueryEditorProps> = ({
         theme={theme.palette.mode === 'light' ? 'clue' : 'clue-dark'}
         value={query}
         onChange={value => {
-          setQuery(value);
-          calculateAnnotations(value);
+          setQuery(value ?? '');
+          calculateAnnotations(value ?? '');
         }}
         beforeMount={beforeEditorMount}
         onMount={_editor => (editor.current = _editor)}

@@ -54,7 +54,7 @@ type AppLayoutProps = {
   children: ReactNode;
 };
 
-export const AppLayoutContext = createContext<AppLayoutContextType>(null);
+export const AppLayoutContext = createContext<AppLayoutContextType | null>(null);
 
 export default function AppLayoutProvider({ children }: AppLayoutProps) {
   const muiTheme = useTheme();

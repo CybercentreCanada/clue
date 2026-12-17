@@ -1,5 +1,5 @@
-import { AppContext } from 'commons/components/app/AppProvider';
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
+import useApp from './useApp';
 import {
   AppDefaultsLeftNavConfigs,
   AppDefaultsPreferencesConfigs,
@@ -9,7 +9,7 @@ import {
 } from '../AppDefaults';
 
 export default function useAppConfigs() {
-  const { configs } = useContext(AppContext);
+  const { configs } = useApp();
   return useMemo(() => {
     // Merge user provided configs with defaults.
     const { preferences, sitemap, theme } = configs;

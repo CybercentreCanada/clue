@@ -63,8 +63,16 @@ export const searchObject = (o: any, query: string) => {
   try {
     const regex = new RegExp(query, 'i');
 
+    const flattened = flatten(o);
+    if (flattened == null) return o;
     return unflatten(
-      Object.fromEntries(Object.entries(flatten(o)).filter(([k, v]) => regex.test(k) || regex.test(v))) ?? {}
+      Object.fromEntries(
+        Object.entries(flattened).filter(([k, v]) => {
+          if (regex.test(k)) return true;
+          if (typeof v === 'symbol') throw new TypeError('Cannot convert a symbol to a string');
+          return regex.test(String(v));
+        })
+      )
     );
   } catch {
     return o;

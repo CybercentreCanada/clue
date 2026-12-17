@@ -1,4 +1,5 @@
 import { FC, memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ItemComponentProps } from '../app/AppNotificationService';
 import { Feed, FeedItem, parseFeed } from '.';
 import { NotificationItem } from './elements/item/NotificationItem';
 import { NotificationContainer } from './elements/NotificationContainer';
@@ -12,7 +13,7 @@ import { NotificationTopNavButton } from './elements/NotificationTopNavButton';
 
 type Props = {
   urls: string[];
-  notificationItem?: FC;
+  notificationItem?: FC<ItemComponentProps> | null;
   inDrawer?: boolean;
   openIfNew?: boolean;
   maxDrawerWidth?: string;
@@ -27,8 +28,8 @@ export const Notification: FC<Props> = memo(
     maxDrawerWidth = '500px'
   }) => {
     const [drawer, setDrawer] = useState<boolean>(false);
-    const [feeds, setFeeds] = useState<{ [k: string]: Feed }>(null);
-    const [notifications, setNotifications] = useState<FeedItem[]>(null);
+    const [feeds, setFeeds] = useState<{ [k: string]: Feed } | null>(null);
+    const [notifications, setNotifications] = useState<FeedItem[] | null>(null);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
     const lastTimeOpen = useRef<Date>(new Date(0));
@@ -42,8 +43,9 @@ export const Notification: FC<Props> = memo(
     const onDrawerClose = useCallback(() => {
       setDrawer(false);
       localStorage.setItem(storageKey, JSON.stringify(lastTimeOpen.current.valueOf()));
-      setNotifications(v =>
-        v.map((n: FeedItem) => ({ ...n, _isNew: n.date_published.valueOf() > lastTimeOpen.current.valueOf() }))
+      setNotifications(
+        v =>
+          v?.map(n => ({ ...n, _isNew: (n.date_published?.valueOf() ?? NaN) > lastTimeOpen.current.valueOf() })) ?? null
       );
     }, [storageKey]);
 
@@ -58,15 +60,15 @@ export const Notification: FC<Props> = memo(
     }, [storageKey]);
 
     const fetchFeed = useCallback(
-      (url: string = ''): Promise<any> =>
+      (url: string = ''): Promise<Feed | null> =>
         new Promise(async (resolve, _reject) => {
-          const response: Response = (await fetch(url, { method: 'GET' }).catch(err =>
+          const response = await fetch(url, { method: 'GET' }).catch(err =>
             // eslint-disable-next-line no-console
             console.error(`Notification Area: error caused by URL "${err}`)
-          )) as Response;
+          );
 
           if (!response || response.status >= 400) {
-            resolve({});
+            resolve(null);
             return;
           }
 
@@ -75,7 +77,7 @@ export const Notification: FC<Props> = memo(
             const jsonFeed = JSON.parse(textResponse);
             resolve(parseFeed(jsonFeed));
           } catch {
-            resolve({});
+            resolve(null);
           }
           return;
         }),
@@ -89,8 +91,8 @@ export const Notification: FC<Props> = memo(
             resolve([]);
             return [];
           }
-          const _feeds: Feed[] = await Promise.all(_urls.map(url => fetchFeed(url)));
-          resolve(_feeds.filter(f => f.items));
+          const _feeds = await Promise.all(_urls.map(url => fetchFeed(url)));
+          resolve(_feeds.filter((f): f is Feed => !!f?.items));
         }),
       [fetchFeed]
     );
@@ -104,9 +106,9 @@ export const Notification: FC<Props> = memo(
         setFeeds(Object.fromEntries(_feeds.map(f => [f?.feed_url, { ...f, items: [] }])));
         const _notifs = _feeds
           .flatMap(f => f?.items)
-          .filter(n => n.date_published > new Date(new Date().setFullYear(new Date().getFullYear() - 1)))
-          .sort((a, b) => b.date_published.valueOf() - a.date_published.valueOf())
-          .map(n => ({ ...n, _isNew: n.date_published.valueOf() > lastTimeOpen.current.valueOf() }));
+          .filter(n => (n.date_published?.valueOf() ?? NaN) > new Date().setFullYear(new Date().getFullYear() - 1))
+          .sort((a, b) => (b.date_published?.valueOf() ?? NaN) - (a.date_published?.valueOf() ?? NaN))
+          .map(n => ({ ...n, _isNew: (n.date_published?.valueOf() ?? NaN) > lastTimeOpen.current.valueOf() }));
         setNotifications(_notifs);
         if (openIfNew && _notifs?.some(n => n._isNew)) {
           onDrawerOpen();

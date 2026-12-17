@@ -8,6 +8,6 @@ export const uri = (file: string) => {
   return joinAllUri(parentUri(), 'docs', file);
 };
 
-export const get = (file: string, config?: AxiosRequestConfig): Promise<DocumentationResponse> => {
+export const get = (file: string, config?: AxiosRequestConfig): Promise<DocumentationResponse | null | undefined> => {
   return hget(uri(file), null, config);
 };

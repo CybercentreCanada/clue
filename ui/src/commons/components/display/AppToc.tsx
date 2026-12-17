@@ -83,9 +83,9 @@ const AppTocElement: React.FC<AppTocElementProps> = ({ translation, item }) => {
   const { user: currentUser } = useAppUser();
 
   return (
-    (!item.is_admin || (currentUser.is_admin && item.is_admin)) && (
+    (!item.is_admin || (currentUser?.is_admin && item.is_admin)) && (
       <>
-        <li className={active}>
+        <li className={active ?? undefined}>
           <Link to={`#${item.id}`} target="_self">
             {t(item.id)}
           </Link>

@@ -12,6 +12,7 @@ import sumBy from 'lodash-es/sumBy';
 import type { FC } from 'react';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useContextSelector } from 'use-context-selector';
+import { requirePopupContext } from './popupContext';
 
 type Assessments =
   | 'ambiguous'
@@ -35,10 +36,10 @@ const AssessmentIcon: FC<
   } & Omit<IconProps, 'icon'>
 > = ({ annotations, value, counters = true, disableTooltip = false, ubiquitous = false, ...otherProps }) => {
   const theme = useTheme();
-  const showInfo = useContextSelector(CluePopupContext, state => state.showInfo);
-  const closeInfo = useContextSelector(CluePopupContext, state => state.closeInfo);
+  const showInfo = useContextSelector(CluePopupContext, state => requirePopupContext(state).showInfo);
+  const closeInfo = useContextSelector(CluePopupContext, state => requirePopupContext(state).closeInfo);
 
-  const anchorRef = useRef<HTMLElement>();
+  const anchorRef = useRef<HTMLSpanElement>(null);
 
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -113,7 +114,7 @@ const AssessmentIcon: FC<
       )}
       <Grid
         sx={{
-          mt: assessmentAnnotations.length < 2 && `${theme.spacing(-0.5)} !important`,
+          mt: assessmentAnnotations.length < 2 ? `${theme.spacing(-0.5)} !important` : undefined,
           ml: `${theme.spacing(-0.5)} !important`
         }}
         container
@@ -121,7 +122,14 @@ const AssessmentIcon: FC<
         maxWidth="500px"
       >
         {sortBy(assessmentAnnotations, 'value').map(annotation => (
-          <Grid item key={annotation.analytic + annotation.value}>
+          <Grid
+            item
+            key={
+              annotation.analytic === undefined && typeof annotation.value === 'number'
+                ? NaN
+                : `${annotation.analytic}${annotation.value}`
+            }
+          >
             <Chip
               size="small"
               variant="outlined"
@@ -155,7 +163,9 @@ const AssessmentIcon: FC<
         onMouseOver={
           disableTooltip
             ? undefined
-            : () => showInfo('assessment', anchorRef.current, value, { content: tooltipContent })
+            : () => {
+                if (anchorRef.current) showInfo('assessment', anchorRef.current, value, { content: tooltipContent });
+              }
         }
         onMouseLeave={disableTooltip ? undefined : () => closeInfo('assessment', value)}
       >
@@ -171,7 +181,11 @@ const AssessmentIcon: FC<
       ref={anchorRef}
       style={{ display: 'flex' }}
       onMouseOver={
-        disableTooltip ? undefined : () => showInfo('assessment', anchorRef.current, value, { content: tooltipContent })
+        disableTooltip
+          ? undefined
+          : () => {
+              if (anchorRef.current) showInfo('assessment', anchorRef.current, value, { content: tooltipContent });
+            }
       }
       onMouseLeave={disableTooltip ? undefined : () => closeInfo('assessment', value)}
     >

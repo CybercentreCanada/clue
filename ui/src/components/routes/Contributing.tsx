@@ -12,7 +12,7 @@ const Contributing: FC = () => {
   const { dispatchApi } = useMyApi();
 
   const [docs, setDocs] = useState('');
-  const [error, setError] = useState<Error>(null);
+  const [error, setError] = useState<unknown>(null);
   const { i18n, t } = useTranslation();
 
   useEffect(() => {

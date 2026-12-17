@@ -5,7 +5,7 @@ export type TuiQueryStoreService<T extends TuiQueryItem = TuiQueryItem> = {
   ready: boolean;
   items: T[];
   onCreate: (name: string, query: string, global?: boolean) => Promise<string>;
-  onSave: (item: T) => Promise<string>;
+  onSave: (item: T) => Promise<string | undefined>;
   onDelete: (id: string) => Promise<boolean>;
 };
 
@@ -36,7 +36,7 @@ export const buildQuery = (q: string, state: URLSearchParams, store: TuiQuerySto
     .map(([key, value], index, _items) => {
       if (key === 'qid') {
         const sq = store.items.find(i => i.id === value);
-        return sq.value;
+        return sq?.value;
       } else if (key === 'sep') {
         return index === _items.length - 1 && !query ? null : value;
       }
@@ -44,7 +44,7 @@ export const buildQuery = (q: string, state: URLSearchParams, store: TuiQuerySto
     })
     .filter(v => !!v);
 
-  const joiner = [];
+  const joiner: string[] = [];
   if (items?.length > 0) {
     joiner.push(`${items.join(' ')}`);
   }

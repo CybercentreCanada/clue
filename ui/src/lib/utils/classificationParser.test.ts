@@ -719,6 +719,14 @@ describe('classificationParser', () => {
       expect(result).toBe(true);
     });
 
+    it.each([null, undefined])('preserves access behavior for a missing target classification (%s)', target => {
+      expect(isAccessible('TLP:C', target, testClassificationDef, true)).toBe(true);
+    });
+
+    it('denies access to a missing target classification in invalid mode', () => {
+      expect(isAccessible('TLP:C', undefined, { ...testClassificationDef, invalid_mode: true }, true)).toBe(false);
+    });
+
     it('should allow access to lower or equal level', () => {
       const result = isAccessible('TLP:A', 'TLP:C', testClassificationDef, true);
       expect(result).toBe(true);

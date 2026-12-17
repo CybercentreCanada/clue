@@ -55,8 +55,9 @@ export default function TuiSearchExpression({ columns, model, onChange }: TuiSea
   const onMatcherClick = useCallback(
     (id: string) => {
       const term = model.filters().findById(id);
+      if (!term) return;
       model.filters().move(term);
-      onChange(model.rebuild());
+      onChange?.(model.rebuild());
     },
     [model, onChange]
   );
@@ -64,8 +65,9 @@ export default function TuiSearchExpression({ columns, model, onChange }: TuiSea
   const onMatcherDelete = useCallback(
     (id: string) => {
       const term = model.filters().findById(id);
+      if (!term) return;
       model.filters().remove(term);
-      onChange(model.rebuild());
+      onChange?.(model.rebuild());
     },
     [model, onChange]
   );
@@ -73,9 +75,10 @@ export default function TuiSearchExpression({ columns, model, onChange }: TuiSea
   const onSorterClick = useCallback(
     (id: string) => {
       const term = model.sorters().findById(id);
+      if (!term) return;
       term.value = nextSortState(term.value, 'asc');
       model.sorters().move(term);
-      onChange(model.rebuild());
+      onChange?.(model.rebuild());
     },
     [model, onChange]
   );
@@ -83,16 +86,19 @@ export default function TuiSearchExpression({ columns, model, onChange }: TuiSea
   const onSorterDelete = useCallback(
     (id: string) => {
       const term = model.sorters().findById(id);
+      if (!term) return;
       model.sorters().remove(term);
-      onChange(model.rebuild());
+      onChange?.(model.rebuild());
     },
     [model, onChange]
   );
 
   const onSeparatorChange = useCallback(
     (id: string, separator: TuiSearchSeparator) => {
-      model.filters().findById(id).operator = separator;
-      onChange(model.rebuild());
+      const term = model.filters().findById(id);
+      if (!term) return;
+      term.operator = separator;
+      onChange?.(model.rebuild());
     },
     [model, onChange]
   );

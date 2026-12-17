@@ -1,22 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ActionDefinition, ActionResult } from 'lib/types/action';
 import type { WithActionData } from 'lib/types/WithActionData';
-import { describe, it } from 'vitest';
+import { describe, expectTypeOf, it } from 'vitest';
 import { useActionResult } from './useActionResult';
 
 // Mock the selectors module so we can control getActionStatus without a full provider tree
-vi.mock('./selectors', () => ({
-  useClueActionsSelector: vi.fn()
-}));
-
-// Mock use-context-selector so ClueComponentContext doesn't need a real provider.
-// The `t` function must be a stable reference so it doesn't appear as a changed
-// dependency and re-trigger the polling useEffect on every render.
-vi.mock('use-context-selector', () => {
-  const t = (k: string) => k;
+vi.mock('./selectors', () => {
+  const t = (key: string) => key;
   return {
-    createContext: (defaultValue: any) => ({ _currentValue: defaultValue }),
-    useContextSelector: vi.fn((_ctx: any, selector: any) => selector({ i18next: { t } }))
+    useClueActionsSelector: vi.fn(),
+    useClueComponentSelector: vi.fn((selector: any) => selector({ i18next: { t } }))
   };
 });
 
@@ -34,13 +27,15 @@ const mockAction: ActionDefinition = {
   supported_types: ['ip']
 };
 
-const makeResult = (overrides: Partial<WithActionData<ActionResult>> = {}): WithActionData<ActionResult> => ({
-  actionId: 'example.action',
-  action: mockAction,
-  outcome: 'success',
-  summary: 'done',
-  ...overrides
-});
+const makeResult = (overrides: Partial<WithActionData<ActionResult>> = {}): WithActionData<ActionResult> =>
+  ({
+    actionId: 'example.action',
+    action: mockAction,
+    outcome: 'success',
+    format: 'json',
+    summary: 'done',
+    ...overrides
+  }) as WithActionData<ActionResult>;
 
 // ---------------------------------------------------------------------------
 // Suite
@@ -67,6 +62,7 @@ describe('useActionResult', () => {
 
       const { result } = renderHook(() => useActionResult(input));
 
+      expectTypeOf(result.current).toEqualTypeOf<WithActionData<ActionResult>>();
       expect(result.current).toMatchObject({ outcome: 'success', summary: 'all good', actionId: 'example.action' });
       expect(getActionStatus).not.toHaveBeenCalled();
     });
@@ -123,6 +119,46 @@ describe('useActionResult', () => {
       expect(result.current).toMatchObject({ outcome: 'success', summary: 'resolved', done: true });
     });
 
+    it('preserves UI metadata when the backend status only returns an ActionResult', async () => {
+      const onUpdate = vi.fn();
+      const onComplete = vi.fn();
+      const backendOnUpdate = vi.fn();
+      const untrustedAction = { ...mockAction, name: 'Untrusted Action' };
+      const input = {
+        ...makeResult({ outcome: 'pending', task_id: 'task-metadata', onUpdate, onComplete }),
+        params: { selector: 'original' }
+      };
+
+      getActionStatus.mockResolvedValueOnce({
+        outcome: 'success',
+        format: 'json',
+        summary: 'resolved',
+        actionId: 'untrusted.action',
+        action: untrustedAction,
+        onUpdate: backendOnUpdate
+      } as unknown as ActionResult);
+
+      const { result } = renderHook(() => useActionResult(input));
+
+      await waitFor(() => expect(result.current?.outcome).toBe('success'));
+
+      expect(result.current).toMatchObject({
+        outcome: 'success',
+        actionId: 'example.action',
+        action: mockAction,
+        params: { selector: 'original' },
+        onUpdate,
+        onComplete
+      });
+      expect(onUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ actionId: 'example.action', action: mockAction })
+      );
+      expect(onComplete).toHaveBeenCalledWith(
+        expect.objectContaining({ actionId: 'example.action', action: mockAction, outcome: 'success', done: true })
+      );
+      expect(backendOnUpdate).not.toHaveBeenCalled();
+    });
+
     it('updates to the resolved result when polling returns failure', async () => {
       const input = makeResult({ outcome: 'pending', task_id: 'task-abc' });
 
@@ -155,6 +191,19 @@ describe('useActionResult', () => {
       await waitFor(() => expect(result.current?.outcome).toBe('failure'));
 
       expect(result.current).toMatchObject({ outcome: 'failure', done: true });
+    });
+
+    it('retains UI metadata when polling returns an unexpected outcome', async () => {
+      const input = makeResult({ outcome: 'pending', task_id: 'task-unexpected' });
+
+      getActionStatus.mockResolvedValueOnce({ outcome: 'unexpected' } as unknown as ActionResult);
+
+      const { result, unmount } = renderHook(() => useActionResult(input, 100_000));
+
+      await waitFor(() => expect(result.current).toMatchObject({ outcome: 'unexpected' }));
+
+      expect(result.current).toMatchObject({ actionId: 'example.action', action: mockAction });
+      unmount();
     });
 
     it('continues polling while the status remains pending', async () => {
@@ -235,6 +284,31 @@ describe('useActionResult', () => {
    * The hook should reflect updated props when resultWithData changes
    */
   describe('prop updates', () => {
+    it('does not attach a previous poll result to a new action', async () => {
+      const first = makeResult({ outcome: 'pending', task_id: 'first-task' });
+      const second = makeResult({ outcome: 'failure', actionId: 'other.action', summary: 'new action' });
+      const rendered: WithActionData<ActionResult>[] = [];
+      getActionStatus.mockResolvedValueOnce({ outcome: 'success', format: 'json', summary: 'previous action' });
+
+      const { result, rerender } = renderHook(
+        ({ input }) => {
+          const current = useActionResult(input);
+          rendered.push(current);
+          return current;
+        },
+        { initialProps: { input: first } }
+      );
+      await waitFor(() => expect(result.current.summary).toBe('previous action'));
+      const previousRenders = rendered.length;
+
+      rerender({ input: second });
+
+      expect(rendered.slice(previousRenders)).toEqual([
+        expect.objectContaining({ actionId: 'other.action', outcome: 'failure' })
+      ]);
+      expect(result.current.summary).toBe('new action');
+    });
+
     it('reflects a new result when resultWithData is updated', () => {
       const first = makeResult({ outcome: 'success', summary: 'first' });
       const second = makeResult({ outcome: 'failure', summary: 'second' });

@@ -22,14 +22,14 @@ const LocalSection: FC = () => {
         descriptionKey="page.settings.local.compact.json.description"
         value={compactJson}
         type="checkbox"
-        onEdit={async value => setCompactJson(JSON.parse(value))}
+        onEdit={async value => setCompactJson(value)}
       />
       <EditRow
         titleKey="page.settings.local.flatten.json"
         descriptionKey="page.settings.local.flatten.json.description"
         value={flattenJson}
         type="checkbox"
-        onEdit={async value => setFlattenJson(JSON.parse(value))}
+        onEdit={async value => setFlattenJson(value)}
       />
       <TableRow>
         <TableCell sx={CELL_SX} style={{ whiteSpace: 'nowrap' }}>

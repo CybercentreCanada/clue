@@ -9,7 +9,7 @@ import PageContent from './PageContent';
 
 type PageFullscreenProps = {
   children: React.ReactNode;
-  margin?: number;
+  margin?: number | null;
   mb?: number;
   ml?: number;
   mr?: number;
@@ -22,8 +22,8 @@ const PageFullscreen = ({ children, margin = null, mb = 2, ml = 2, mr = 2, mt = 
   const layout = useAppLayout();
   const appbar = useAppBar();
   let isFullscreen: boolean;
-  let setIsFullscreen: () => void;
-  let fullscreenSupported: boolean;
+  let setIsFullscreen: (() => void) | undefined;
+  let fullscreenSupported = false;
 
   const barWillHide = layout.current !== 'top' && appbar.autoHide;
 
@@ -36,7 +36,7 @@ const PageFullscreen = ({ children, margin = null, mb = 2, ml = 2, mr = 2, mt = 
   }
 
   const handleEnterFullscreen = useCallback(() => {
-    setIsFullscreen();
+    setIsFullscreen?.();
   }, [setIsFullscreen]);
 
   const handleExitFullscreen = () => {

@@ -27,7 +27,7 @@ export function isSeparator(term: string | TuiSearchTerm<any>): boolean {
     return false;
   }
   const operator = typeof term === 'string' ? term : (term as TuiSearchTerm<any>).operator;
-  return term && SEPARATORS.some(m => m === operator);
+  return SEPARATORS.some(m => m === operator);
 }
 
 export function isMatcher(term: string | TuiSearchTerm<any>): boolean {
@@ -35,7 +35,7 @@ export function isMatcher(term: string | TuiSearchTerm<any>): boolean {
     return false;
   }
   const operator = typeof term === 'string' ? term : (term as TuiSearchTerm<any>).operator;
-  return term && MATCHERS.some(m => m === operator);
+  return MATCHERS.some(m => m === operator);
 }
 
 export function isSorter(term: string | TuiSearchTerm<any>): boolean {
@@ -43,7 +43,7 @@ export function isSorter(term: string | TuiSearchTerm<any>): boolean {
     return false;
   }
   const operator = typeof term === 'string' ? term : (term as TuiSearchTerm<any>).operator;
-  return term && SORTERS.some(m => m === operator);
+  return SORTERS.some(m => m === operator);
 }
 
 export type TuiSearchTerm<T> = {
@@ -58,7 +58,7 @@ export default class TuiSearchTerms {
 
   private _column: string;
 
-  private _placeholder: TuiSearchTerm<any>;
+  private _placeholder: TuiSearchTerm<any> | null;
 
   private _defaultSeparator: TuiSearchSeparator;
 
@@ -218,11 +218,11 @@ export default class TuiSearchTerms {
     return this;
   }
 
-  public findById(id: string): TuiSearchTerm<any> {
+  public findById(id: string): TuiSearchTerm<any> | undefined {
     return this._terms.find(t => t.id === id);
   }
 
-  public findByColumn(column: string): TuiSearchTerm<any> {
+  public findByColumn(column: string): TuiSearchTerm<any> | undefined {
     return this._terms.find(t => t.column === column);
   }
 
@@ -261,15 +261,15 @@ export default class TuiSearchTerms {
     return this._terms ? this._terms.filter(t => isSorter(t)) : [];
   }
 
-  public count(_type: string = null): number {
+  public count(_type: string | null = null): number {
     return this._terms ? this._terms.length : 0;
   }
 
-  public countMatchers(_type: string = null): number {
+  public countMatchers(_type: string | null = null): number {
     return this.matchers().length;
   }
 
-  public countSorters(_type: string = null): number {
+  public countSorters(_type: string | null = null): number {
     return this.sorters().length;
   }
 

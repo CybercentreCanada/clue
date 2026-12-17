@@ -22,6 +22,7 @@ describe('AxiosClient', () => {
   describe('HTTP Methods', () => {
     it('should perform successful GET request', async () => {
       const [data, status] = await axiosClient.fetch('/test/get');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).method).toBe('GET');
@@ -35,6 +36,7 @@ describe('AxiosClient', () => {
       const requestBody = { name: 'test', status: 201 };
 
       const [data, status] = await axiosClient.fetch('/test/post', 'post', requestBody);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).method).toBe('POST');
@@ -47,6 +49,7 @@ describe('AxiosClient', () => {
       const requestBody = { id: 1, name: 'updated' };
 
       const [data, status] = await axiosClient.fetch('/test/put', 'put', requestBody);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).method).toBe('PUT');
@@ -58,6 +61,7 @@ describe('AxiosClient', () => {
       const requestBody = { name: 'patched' };
 
       const [data, status] = await axiosClient.fetch('/test/patch', 'patch', requestBody);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).method).toBe('PATCH');
@@ -75,6 +79,7 @@ describe('AxiosClient', () => {
   describe('Error Handling', () => {
     it('should handle 400 Bad Request error', async () => {
       const [data, status] = await axiosClient.fetch('/test/error/400');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(400);
       expect(data.api_response).toBe(null);
@@ -84,6 +89,7 @@ describe('AxiosClient', () => {
 
     it('should handle 500 Internal Server Error', async () => {
       const [data, status] = await axiosClient.fetch('/test/error/500');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(500);
       expect(data.api_response).toBe(null);
@@ -93,6 +99,7 @@ describe('AxiosClient', () => {
 
     it('should handle 502 Bad Gateway error', async () => {
       const [data, status] = await axiosClient.fetch('/test/error/502');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(502);
       expect(data.api_response).toBe(null);
@@ -102,6 +109,7 @@ describe('AxiosClient', () => {
 
     it('should handle 429 Too Many Requests error', async () => {
       const [data, status] = await axiosClient.fetch('/test/error/429');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(429);
       expect(data.api_response).toBe(null);
@@ -119,6 +127,7 @@ describe('AxiosClient', () => {
       });
 
       const [data, status] = await axiosClient.fetch('/test/with-params', 'get', undefined, params);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).params).toEqual({
@@ -130,6 +139,7 @@ describe('AxiosClient', () => {
 
     it('should handle request without parameters', async () => {
       const [data, status] = await axiosClient.fetch('/test/with-params');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).params).toEqual({});
@@ -139,6 +149,7 @@ describe('AxiosClient', () => {
   describe('Request Body Handling', () => {
     it('should serialize null body correctly', async () => {
       const [data, status] = await axiosClient.fetch('/test/post', 'post', null);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).body).toBe(null);
@@ -146,6 +157,7 @@ describe('AxiosClient', () => {
 
     it('should serialize undefined body correctly', async () => {
       const [data, status] = await axiosClient.fetch('/test/post', 'post', undefined);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).body).toBe(null);
@@ -153,6 +165,7 @@ describe('AxiosClient', () => {
 
     it('should serialize empty object correctly', async () => {
       const [data, status] = await axiosClient.fetch('/test/post', 'post', {});
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).body).toEqual({});
@@ -167,6 +180,7 @@ describe('AxiosClient', () => {
       };
 
       const [data, status] = await axiosClient.fetch('/test/post', 'post', complexBody);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).body).toEqual(complexBody);
@@ -176,6 +190,7 @@ describe('AxiosClient', () => {
   describe('ETag Caching', () => {
     it('should cache response data when ETag is present', async () => {
       const [data, status, headers] = await axiosClient.fetch('/test/with-etag');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).cached).toBe(true);
@@ -222,11 +237,12 @@ describe('AxiosClient', () => {
       }
 
       const [data, status] = await axiosClient.fetch<TestResponse>('/test/json-response');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
 
       // TypeScript should infer correct types
-      const response = data.api_response as TestResponse;
+      const response = data.api_response;
       expect(response.user.id).toBe(1);
       expect(response.user.name).toBe('test user');
       expect(response.metadata.tags).toEqual(['tag1', 'tag2']);
@@ -243,6 +259,7 @@ describe('AxiosClient', () => {
       };
 
       const [data, status] = await axiosClient.fetch('/test/get', 'get', undefined, undefined, customConfig);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).success).toBe(true);
@@ -254,6 +271,7 @@ describe('AxiosClient', () => {
       };
 
       const [data, status] = await axiosClient.fetch('/test/post', 'post', { test: 'data' }, undefined, customConfig);
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).body).toEqual({ test: 'data' });
@@ -263,6 +281,7 @@ describe('AxiosClient', () => {
   describe('Status Code Validation', () => {
     it('should accept 2xx status codes as valid', async () => {
       const [data, status] = await axiosClient.fetch('/test/post', 'post', { test: 'data' });
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(201);
       expect((data.api_response as any).success).toBe(true);
@@ -281,6 +300,7 @@ describe('AxiosClient', () => {
 
     it('should return error responses for 4xx and 5xx status codes', async () => {
       const [data, status] = await axiosClient.fetch('/test/error/400');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(400);
       expect(data.api_error_message).toBe('Bad Request');
@@ -302,6 +322,7 @@ describe('AxiosClient', () => {
 
     it('should include ClueResponse structure in response data', async () => {
       const [data] = await axiosClient.fetch('/test/get');
+      if (!data) throw new Error('Expected response');
 
       expect(data).toHaveProperty('api_response');
       expect(data).toHaveProperty('api_error_message');
@@ -321,6 +342,7 @@ describe('AxiosClient', () => {
       // Since MSW doesn't directly expose request configurations, we test that
       // the request succeeds (which would fail if credentials were required but not sent)
       const [data, status] = await axiosClient.fetch('/test/get');
+      if (!data) throw new Error('Expected response');
 
       expect(status).toBe(200);
       expect((data.api_response as any).success).toBe(true);

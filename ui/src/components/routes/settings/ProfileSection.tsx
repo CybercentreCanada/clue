@@ -14,7 +14,7 @@ const ProfileSection: FC<{
   editName?: (value: string) => Promise<void>;
   addRole?: (role: string) => Promise<void>;
   removeRole?: (role: string) => Promise<void>;
-  viewGroups: () => Promise<void>;
+  viewGroups?: () => Promise<void>;
 }> = ({ user, editName, addRole, removeRole, viewGroups }) => {
   const { t } = useTranslation();
   const { config } = useClueConfig();
@@ -49,7 +49,7 @@ const ProfileSection: FC<{
   const onViewGroups = useCallback(async () => {
     setLoadingGroups(true);
     try {
-      await viewGroups();
+      await viewGroups?.();
     } finally {
       setLoadingGroups(false);
     }
@@ -112,15 +112,15 @@ const ProfileSection: FC<{
                     ) : addRole && !user?.roles?.includes(r) ? (
                       <Add />
                     ) : user?.roles?.includes(r) ? (
-                      removeRole ? null : (
+                      removeRole ? undefined : (
                         <Check />
                       )
                     ) : (
                       <Clear />
                     )
                   }
-                  onClick={addRole && !user?.roles?.includes(r) ? () => wrapChange(r, addRole) : null}
-                  onDelete={removeRole && user?.roles?.includes(r) ? () => wrapChange(r, removeRole) : null}
+                  onClick={addRole && !user?.roles?.includes(r) ? () => wrapChange(r, addRole) : undefined}
+                  onDelete={removeRole && user?.roles?.includes(r) ? () => wrapChange(r, removeRole) : undefined}
                 />
               </Grid>
             ))}

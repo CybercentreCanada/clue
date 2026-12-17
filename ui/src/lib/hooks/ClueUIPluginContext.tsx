@@ -31,7 +31,7 @@ export type ClueUIPluginContextType = {
   clueUIPluginStore: ClueUIPluginStore;
 };
 
-export const ClueUIPluginContext = createContext<ClueUIPluginContextType>(null);
+export const ClueUIPluginContext = createContext<ClueUIPluginContextType | null>(null);
 
 const ClueUIPluginProvider: FC<PropsWithChildren<ClueUIPluginProviderProps>> = ({
   plugins,

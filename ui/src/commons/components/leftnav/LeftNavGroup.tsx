@@ -10,7 +10,7 @@ import useAppUser from '../app/hooks/useAppUser';
 
 interface LeftNavGroupProps {
   group: AppLeftNavGroup;
-  onItemClick: () => void;
+  onItemClick?: () => void;
 }
 
 const LeftNavGroup = ({ group, onItemClick }: LeftNavGroupProps) => {
@@ -38,7 +38,7 @@ const LeftNavGroup = ({ group, onItemClick }: LeftNavGroupProps) => {
     }
   }, [leftnav.open, collapseOpen]);
 
-  return user.validateProps(group.userPropValidators) ? (
+  return !group.userPropValidators || !user.validateProps || user.validateProps(group.userPropValidators) ? (
     <div>
       <GroupListItem group={group} leftNavOpen={leftnav.open} collapsed={collapseOpen} onClick={handleClick} />
       <Collapse in={collapseOpen} timeout="auto" unmountOnExit>
@@ -80,7 +80,7 @@ const GroupListItem = memo(
     onClick
   }: {
     group: AppLeftNavGroup;
-    leftNavOpen: boolean;
+    leftNavOpen: boolean | undefined;
     collapsed: boolean;
     onClick: (event: React.MouseEvent) => void;
   }) => {

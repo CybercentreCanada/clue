@@ -32,7 +32,8 @@ export default function TuiSearchFavourites({
   const { pathname } = useLocation();
   const [inputValue, setInputValue] = useState<string>('');
   const [selectedValue, setSelectedValue] = useState<TuiSearchFavouriteOption>(DEFAULT_FAV);
-  const localProvider = useTuiSearchFavourites(localStorage);
+  // The storage hook historically stringifies a missing key as "undefined".
+  const localProvider = useTuiSearchFavourites(localStorage ?? 'undefined');
   const provider = clientProvider || localProvider;
   const saveEnabled = inputValue && !provider.options.some(o => o.name === inputValue);
 
@@ -42,7 +43,7 @@ export default function TuiSearchFavourites({
     } else if (value) {
       setInputValue(value.name);
       setSelectedValue(value);
-      onLoad({
+      onLoad?.({
         name: value.name,
         ...deserialize(value.search).request()
       });

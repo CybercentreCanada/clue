@@ -4,13 +4,11 @@ import type { ChipProps, ModalProps, PaperProps, SkeletonProps, StackProps } fro
 import { Chip, IconButton, LinearProgress, Paper, Skeleton, Stack, Tooltip, Typography, useTheme } from '@mui/material';
 import FlexOne from 'commons/addons/flexers/FlexOne';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
-import { useClueFetcherSelector } from 'lib/hooks/selectors';
+import { useClueComponentSelector, useClueFetcherSelector } from 'lib/hooks/selectors';
 import type { FetcherResult } from 'lib/types/fetcher';
 import type { Selector } from 'lib/types/lookup';
 import type { FC } from 'react';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import { FetcherResultView } from './FetcherResultView';
 import PreviewModal from './PreviewModal';
 import StatusChip from './StatusChip';
@@ -48,7 +46,8 @@ const Fetcher: FC<FetcherProps> = React.memo(
     const getFetcherStatus = useClueFetcherSelector(ctx => ctx.getFetcherStatus);
     const fetchCompleted = useClueFetcherSelector(ctx => ctx.fetchCompleted);
 
-    const { t } = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+    const translation = useClueComponentSelector(ctx => ctx.i18next);
+    const { t } = translation;
 
     const [result, setResult] = useState<FetcherResult | null>(null);
     const [loading, setLoading] = useState(true);
@@ -89,7 +88,8 @@ const Fetcher: FC<FetcherProps> = React.memo(
       (async () => {
         try {
           setLoading(true);
-          setResult(await fetchSelector(fetcherId, { type, value, classification }));
+          const fetched = await fetchSelector(fetcherId, { type, value, classification });
+          setResult(fetched ?? { outcome: 'failure', done: true, error: 'Missing result' });
         } catch {
           setResult({ outcome: 'failure', done: true, error: t('error.unexpected') });
         } finally {
@@ -102,7 +102,7 @@ const Fetcher: FC<FetcherProps> = React.memo(
       if (result?.outcome === 'success' && result.format === 'image') {
         return { ...imageProps, onClick: () => setShowPreview(true) };
       }
-      return { result };
+      return {};
     }, [imageProps, result]);
 
     if (fetchCompleted) {

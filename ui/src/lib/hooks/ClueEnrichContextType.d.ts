@@ -50,8 +50,8 @@ export interface ClueEnrichContextType {
    * @returns a list of enrichment results for the given type and value
    */
   enrich: (
-    type: string,
-    value: string,
+    type: string | null,
+    value: string | null,
     options?: {
       classification?: string;
       timeout?: number;
@@ -77,7 +77,7 @@ export interface ClueEnrichContextType {
    * @param classification An optional indicator-specific classification
    * @returns a list of enrichment results for the given type and value
    */
-  queueEnrich: (type: string, value: string, classification?: string) => Promise<StatusDocument | null>;
+  queueEnrich: (type: string, value: string, classification?: string) => Promise<StatusDocument | undefined>;
 
   /**
    * Compiled detection regexes with per-type case sensitivity. Use guessType for priority-aware matching.
@@ -94,7 +94,7 @@ export interface ClueEnrichContextType {
    * @param value The value whose type we should infer
    * @returns the inferred type
    */
-  guessType: (value: string) => string | null;
+  guessType: (value: string | null) => string | null;
 
   /**
    * Set the is ready state of the provider, when set to true, the provider will be able to issue http queries
@@ -113,12 +113,12 @@ export interface ClueEnrichContextType {
    * Set the default classification given a classification definition
    * @param func the function the will return the default classification
    */
-  setDefaultClassification: (func: (classification: ClassificationDefinition) => string) => void;
+  setDefaultClassification: (func: (classification: ClassificationDefinition | null) => string) => void;
 
   /**
    * Is the clue context ready to enrich?
    */
   ready: boolean;
 
-  defaultClassification: string;
+  defaultClassification: string | undefined;
 }

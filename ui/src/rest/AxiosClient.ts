@@ -40,7 +40,7 @@ export default class AxiosClient {
         return (
           // Don't retry 502s, as we assume the server handles retries in those cases
           isNetworkError(err) ||
-          (err?.response?.status >= 500 && err?.response?.status !== 502) ||
+          (err.response != null && err.response.status >= 500 && err.response.status !== 502) ||
           err?.response?.status === 429
         );
       },
@@ -52,9 +52,9 @@ export default class AxiosClient {
     url: string,
     method: 'get' | 'post' | 'put' | 'delete' | 'patch' = 'get',
     body?: any,
-    params?: URLSearchParams,
+    params?: URLSearchParams | null,
     axiosConfig?: AxiosRequestConfig
-  ): Promise<[ClueResponse<R>, number, { [index: string]: any }]> {
+  ): Promise<[ClueResponse<R> | null | undefined, number, { [index: string]: any }]> {
     const config: AxiosRequestConfig = {
       url,
       params,

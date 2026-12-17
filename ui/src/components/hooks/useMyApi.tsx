@@ -6,7 +6,7 @@ type DispatchApiConfig = {
   throwError?: boolean;
   logError?: boolean;
   showError?: boolean;
-  onConflict?: () => Promise<void>;
+  onConflict?: (() => Promise<void>) | null;
 };
 
 const DEFAULT_CONFIG = {
@@ -21,7 +21,7 @@ const useMyApi = () => {
 
   const dispatchApi = useCallback(
     // eslint-disable-next-line comma-spacing
-    async <R,>(apiCall: Promise<R>, config: DispatchApiConfig = DEFAULT_CONFIG): Promise<R> => {
+    async <R,>(apiCall: Promise<R>, config: DispatchApiConfig = DEFAULT_CONFIG): Promise<R | null> => {
       const { throwError, logError, showError, onConflict } = { ...DEFAULT_CONFIG, ...config };
       try {
         const response = await apiCall;

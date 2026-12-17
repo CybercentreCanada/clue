@@ -38,7 +38,7 @@ const ClassificationChip: FC<EnrichedChipProps & Exclude<ChipProps, 'label'>> = 
 
       const definedColor = config.c12nDef?.levels_styles_map[config.c12nDef?.levels_map[parts.lvlIdx]]?.color;
 
-      if (THEME_TYPES.includes(definedColor)) {
+      if (definedColor && THEME_TYPES.includes(definedColor)) {
         return { color: definedColor as ChipOwnProps['color'] };
       }
 

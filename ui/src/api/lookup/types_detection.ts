@@ -7,6 +7,6 @@ export const uri = () => {
   return joinUri(parentUri(), 'types_detection');
 };
 
-export const get = (config?: AxiosRequestConfig): Promise<TypesDetectionResponse> => {
+export const get = (config?: AxiosRequestConfig): Promise<TypesDetectionResponse | null | undefined> => {
   return hget(uri(), null, config);
 };

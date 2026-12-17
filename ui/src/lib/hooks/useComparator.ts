@@ -98,7 +98,7 @@ const useComparator = () => {
   const runEdgeComparator = (
     _comparator: EdgeStyler,
     _source: { [index: string]: any },
-    _target: { [index: string]: any }
+    _target?: { [index: string]: any }
   ): CSSProperties => {
     return {};
   };

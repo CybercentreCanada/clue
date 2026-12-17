@@ -2,5 +2,7 @@ import { AppLayoutContext } from 'commons/components/app/providers/AppLayoutProv
 import { useContext } from 'react';
 
 export default function useAppLayout() {
-  return useContext(AppLayoutContext);
+  const context = useContext(AppLayoutContext);
+  if (!context) throw new Error('useAppLayout must be used within AppLayoutProvider');
+  return context;
 }

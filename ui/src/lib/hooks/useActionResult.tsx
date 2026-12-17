@@ -1,14 +1,39 @@
 import type { ActionResult } from 'lib/types/action';
 import type { WithActionData } from 'lib/types/WithActionData';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
-import { ClueComponentContext } from './ClueComponentContext';
-import { useClueActionsSelector } from './selectors';
+import { useClueActionsSelector, useClueComponentSelector } from './selectors';
 
-export const useActionResult = (resultWithData: WithActionData<ActionResult>, interval = 2000) => {
-  const [result, setResult] = useState<ActionResult>(resultWithData);
+const withActionData = (
+  result: ActionResult,
+  initialResult: WithActionData<ActionResult>
+): WithActionData<ActionResult> => {
+  return {
+    ...initialResult,
+    ...result,
+    actionId: initialResult.actionId,
+    action: initialResult.action,
+    onUpdate: initialResult.onUpdate,
+    onComplete: initialResult.onComplete
+  };
+};
+
+export function useActionResult(
+  resultWithData: WithActionData<ActionResult>,
+  interval?: number
+): WithActionData<ActionResult>;
+export function useActionResult(
+  resultWithData: WithActionData<ActionResult> | undefined,
+  interval?: number
+): WithActionData<ActionResult> | undefined;
+export function useActionResult(
+  resultWithData: WithActionData<ActionResult> | undefined,
+  interval = 2000
+): WithActionData<ActionResult> | undefined {
+  const [polledResult, setPolledResult] = useState<
+    { source: WithActionData<ActionResult>; result: ActionResult } | undefined
+  >();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const { t } = useClueComponentSelector(ctx => ctx.i18next);
   const getActionStatus = useClueActionsSelector(ctx => ctx.getActionStatus);
 
   const taskId = useMemo(() => resultWithData?.task_id, [resultWithData?.task_id]);
@@ -16,7 +41,8 @@ export const useActionResult = (resultWithData: WithActionData<ActionResult>, in
   const actionId = useMemo(() => resultWithData?.actionId, [resultWithData?.actionId]);
 
   useEffect(() => {
-    if (resultWithData?.outcome !== 'pending' || !taskId) {
+    const initialResult = resultWithData;
+    if (initialResult?.outcome !== 'pending' || !taskId || actionId === undefined) {
       return;
     }
 
@@ -37,10 +63,12 @@ export const useActionResult = (resultWithData: WithActionData<ActionResult>, in
         _result = res;
       }
 
-      setResult(_result);
-      resultWithData?.onUpdate?.({ ...resultWithData, ..._result });
+      setPolledResult({ source: initialResult, result: _result });
+      const resultWithActionData = withActionData(_result, initialResult);
+
+      initialResult.onUpdate?.(resultWithActionData);
       if (_result.done) {
-        resultWithData?.onComplete?.({ ...resultWithData, ..._result });
+        initialResult.onComplete?.(resultWithActionData);
       } else {
         timeoutRef.current = setTimeout(poll, interval);
       }
@@ -56,12 +84,10 @@ export const useActionResult = (resultWithData: WithActionData<ActionResult>, in
     };
   }, [actionId, getActionStatus, interval, resultWithData, resultWithData?.outcome, t, taskId]);
 
-  useEffect(() => {
-    setResult(resultWithData);
-  }, [resultWithData]);
+  return useMemo(() => {
+    if (!resultWithData) return undefined;
 
-  return useMemo(
-    () => (resultWithData || result ? { ...resultWithData, ...result } : undefined),
-    [resultWithData, result]
-  );
-};
+    const result = polledResult?.source === resultWithData ? polledResult.result : resultWithData;
+    return withActionData(result, resultWithData);
+  }, [resultWithData, polledResult]);
+}

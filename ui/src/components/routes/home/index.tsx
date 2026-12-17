@@ -32,7 +32,7 @@ import SourcePicker from 'lib/components/SourcePicker';
 import QueryStatus from 'lib/components/stats/QueryStatus';
 import useClue from 'lib/hooks/useClue';
 import useClueConfig from 'lib/hooks/useClueConfig';
-import type { BulkEnrichResponses, EnrichResponse, EnrichResponses } from 'lib/types/lookup';
+import type { BulkEnrichResponses, EnrichResponse, EnrichResponses, Selector } from 'lib/types/lookup';
 import { isEmpty, isNil, range } from 'lodash-es';
 import type { FC } from 'react';
 import { memo, useCallback, useEffect, useState } from 'react';
@@ -177,6 +177,8 @@ const Home: FC = () => {
   const { t } = useTranslation('clue');
   const { bulkEnrich, guessType, supportedTypes } = useClue();
   const { config } = useClueConfig();
+  const classificationDefinition = config.c12nDef;
+  if (!classificationDefinition) throw new Error('Home requires a loaded classification configuration');
 
   const [queryResults, setQueryResults] = useState<BulkEnrichResponses>({});
   const [loading, setLoading] = useState(true);
@@ -185,12 +187,12 @@ const Home: FC = () => {
   const [noCache, setNoCache] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [timeout, setTimeout] = useState(5);
-  const [classification, setClassification] = useState(config.c12nDef.RESTRICTED.replace(/\/\/.+/, ''));
+  const [classification, setClassification] = useState(classificationDefinition.RESTRICTED.replace(/\/\/.+/, ''));
   const [enrichQuery, setSearchQuery] = useState('');
 
   const onSubmit = useCallback(async () => {
-    const query = [];
-    const _errors = [];
+    const query: Selector[] = [];
+    const _errors: string[] = [];
     for (const value of enrichQuery.split('\n')) {
       if (value) {
         const trimmedValue = value.trim();
@@ -213,7 +215,7 @@ const Home: FC = () => {
     try {
       setLoading(true);
       setQueryResults(
-        await bulkEnrich(query, { timeout: customTimeout ? timeout : null, includeRaw, noCache, classification })
+        await bulkEnrich(query, { timeout: customTimeout ? timeout : undefined, includeRaw, noCache, classification })
       );
     } finally {
       setErrors(_errors);
@@ -276,8 +278,8 @@ const Home: FC = () => {
             size="small"
             fullWidth
             value={classification}
-            options={Object.keys(config.c12nDef.levels_map_lts)}
-            onChange={(__, value) => setClassification(value)}
+            options={Object.keys(classificationDefinition.levels_map_lts)}
+            onChange={(__, value) => setClassification(value ?? '')}
             renderInput={params => (
               <TextField {...params} sx={{ minWidth: '250px' }} label={t('page.home.classification')} />
             )}
@@ -286,7 +288,7 @@ const Home: FC = () => {
                 {...(props as any)}
                 sx={{ flexDirection: 'column', alignItems: 'start !important' }}
                 primary={option}
-                secondary={config.c12nDef.description[option]}
+                secondary={classificationDefinition.description[option]}
               />
             )}
             sx={{ maxWidth: '300px' }}

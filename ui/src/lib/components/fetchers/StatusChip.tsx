@@ -1,23 +1,23 @@
 import { Icon } from '@iconify/react';
 import type { ChipProps } from '@mui/material';
 import { Chip, useTheme } from '@mui/material';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import type { FetcherStatusResult } from 'lib/types/fetcher';
 import type { FC } from 'react';
-import { useContextSelector } from 'use-context-selector';
 
 const StatusChip: FC<ChipProps & { data: FetcherStatusResult['data'] }> = ({ data, ...chipProps }) => {
   const theme = useTheme();
 
-  const { i18n, t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { i18n, t } = translation;
 
-  if (data?.empty) {
+  if (!data || data.empty) {
     return null;
   }
 
   return (
     <Chip
-      icon={data.icon && <Icon icon={data.icon} fontSize="1.25rem" />}
+      icon={data.icon ? <Icon icon={data.icon} fontSize="1.25rem" /> : undefined}
       deleteIcon={
         <a href={data.link} rel="noreferrer" target="_blank" style={{ display: 'flex', alignItems: 'center' }}>
           <Icon icon="mdi:open-in-new" color={theme.palette.text.primary} fontSize="1.25rem" />

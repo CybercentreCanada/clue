@@ -11,6 +11,7 @@ import groupBy from 'lodash-es/groupBy';
 import type { FC } from 'react';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useContextSelector } from 'use-context-selector';
+import { requirePopupContext } from './popupContext';
 
 const ResultDetails: FC<{ result: WithActionData<ActionResult> }> = ({ result }) => {
   return (
@@ -32,11 +33,11 @@ const ActionIcon: FC<
 > = ({ value, counters = true, disableTooltip = false, ...otherProps }) => {
   const theme = useTheme();
 
-  const showInfo = useContextSelector(CluePopupContext, state => state.showInfo);
-  const closeInfo = useContextSelector(CluePopupContext, state => state.closeInfo);
+  const showInfo = useContextSelector(CluePopupContext, state => requirePopupContext(state).showInfo);
+  const closeInfo = useContextSelector(CluePopupContext, state => requirePopupContext(state).closeInfo);
 
-  const successAnchorRef = useRef<HTMLElement>();
-  const failureAnchorRef = useRef<HTMLElement>();
+  const successAnchorRef = useRef<HTMLSpanElement>(null);
+  const failureAnchorRef = useRef<HTMLSpanElement>(null);
 
   const { getActionResults } = useClueActions();
 
@@ -92,7 +93,11 @@ const ActionIcon: FC<
           onMouseOver={
             disableTooltip
               ? undefined
-              : () => showInfo('actionResults', successAnchorRef.current, value, { content: successContent })
+              : () => {
+                  if (successAnchorRef.current) {
+                    showInfo('actionResults', successAnchorRef.current, value, { content: successContent });
+                  }
+                }
           }
           onMouseLeave={disableTooltip ? undefined : () => closeInfo('actionResults', value)}
         >
@@ -113,7 +118,11 @@ const ActionIcon: FC<
           onMouseOver={
             disableTooltip
               ? undefined
-              : () => showInfo('actionResults', failureAnchorRef.current, value, { content: failureContent })
+              : () => {
+                  if (failureAnchorRef.current) {
+                    showInfo('actionResults', failureAnchorRef.current, value, { content: failureContent });
+                  }
+                }
           }
           onMouseLeave={disableTooltip ? undefined : () => closeInfo('actionResults', value)}
         >

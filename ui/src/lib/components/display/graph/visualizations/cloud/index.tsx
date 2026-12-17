@@ -6,7 +6,7 @@ import { StorageKey } from 'lib/utils/constants';
 import { cyrb53 } from 'lib/utils/graph';
 import countBy from 'lodash-es/countBy';
 import sumBy from 'lodash-es/sumBy';
-import type { FC, MutableRefObject } from 'react';
+import type { FC, RefObject } from 'react';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import Leaf from '../Leaf';
 
@@ -22,15 +22,13 @@ const DEFAULT_OPTIONS = {
   letterWidth: 8,
   nodeRadius: 8,
   lineWidth: 2,
-  circlePadding: null // We'll make this dynamic
+  circlePadding: 24
 };
-
-DEFAULT_OPTIONS.circlePadding = 3 * DEFAULT_OPTIONS.nodeRadius;
 
 type Options = Partial<typeof DEFAULT_OPTIONS>;
 
 const Cloud: FC<{
-  svgRef?: MutableRefObject<SVGSVGElement>;
+  svgRef?: RefObject<SVGSVGElement>;
   graph: NestedDataset;
   options?: Options;
 }> = ({ svgRef, graph, options = {} }) => {
@@ -130,8 +128,10 @@ const Cloud: FC<{
           </g>
         ))}
         {links.map(link => {
-          const source = cloudLocations.flatMap(c => c.children).find(node => node.data.id === link.source);
-          const target = cloudLocations.flatMap(c => c.children).find(node => node.data.id === link.target);
+          const source = cloudLocations.flatMap(c => c.children ?? []).find(node => node.data.id === link.source);
+          const target = cloudLocations.flatMap(c => c.children ?? []).find(node => node.data.id === link.target);
+
+          if (!source || !target) return null;
 
           return (
             <g key={source.data.id + target.data.id}>
@@ -152,7 +152,7 @@ const Cloud: FC<{
         })}
         {cloudLocations.map(cloud => (
           <g key={cloud.id}>
-            {cloud.children.map(node => (
+            {cloud.children?.map(node => (
               <Leaf
                 key={node.data.id}
                 nodeId={node.data.id}

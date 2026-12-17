@@ -38,9 +38,10 @@ export interface ClueDatabaseContextProps {
   /**
    * Get an access token for the clue API. Used during replication. Must be a stable reference.
    *
-   * @returns An access token valid for use with the clue API.
+   * @returns An access token valid for use with the clue API, or null if unavailable.
+   * Replication requires a token when this callback is configured.
    */
-  getToken?: () => string;
+  getToken?: () => string | null;
 
   /**
    * The base URL that refers to the clue API. leaving this empty will forward requests to the current origin.
@@ -50,7 +51,7 @@ export interface ClueDatabaseContextProps {
 
 export type ClueDatabaseContextType = ClueDatabase;
 
-export const ClueDatabaseContext = createContext<ClueDatabaseContextType>(null);
+export const ClueDatabaseContext = createContext<ClueDatabaseContextType | null | undefined>(null);
 
 export const ClueDatabaseProvider: FC<PropsWithChildren<ClueDatabaseContextProps>> = ({
   children,
@@ -81,7 +82,15 @@ export const ClueDatabaseProvider: FC<PropsWithChildren<ClueDatabaseContextProps
     if (_database === undefined) {
       // eslint-disable-next-line no-console
       console.warn('It is heavily suggested to initialize the database outside of the React component tree.');
-      buildDatabase({ baseURL, ...databaseConfig, getToken: getTokenRef.current })
+      const getToken = getTokenRef.current;
+      const requireToken = getToken
+        ? () => {
+            const token = getToken();
+            if (!token) throw new Error('getToken must return a token when configured');
+            return token;
+          }
+        : undefined;
+      buildDatabase({ baseURL, ...databaseConfig, getToken: requireToken })
         .then(_db => {
           if (!cancelled) {
             setDatabase(_db);

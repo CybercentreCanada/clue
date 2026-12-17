@@ -25,24 +25,17 @@ const AppSearchResult = ({ ...menuProps }: AppSearchResultProps) => {
   };
 
   const options = useMemo(
-    () =>
-      state.items?.reduce(
-        (_options, _item, index) => ({
-          ..._options,
-          [index]: { state, index, last: index === state.items.length - 1 }
-        }),
-        {}
-      ),
+    () => state.items?.map((_item, index, items) => ({ state, index, last: index === items.length - 1 })),
 
     [state]
   );
 
   return (
     <MenuList data-tui-id="tui-app-search-result" {...menuProps}>
-      {state.items?.length > 0 ? (
+      {state.items && state.items.length > 0 ? (
         state.items.map((item, index) => (
           <MenuItem key={item.id} onKeyDown={event => onKeyDown(event, item)}>
-            {service.itemRenderer(item, options[index])}
+            {service.itemRenderer(item, options?.[index])}
           </MenuItem>
         ))
       ) : state.items ? (

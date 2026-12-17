@@ -13,7 +13,8 @@ import { useContextSelector } from 'use-context-selector';
 import ExecutePopover from '../actions/ExecutePopover';
 
 const GroupControl: FC = () => {
-  const { t } = useClueComponentSelector(ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
 
   const { type, values, classification } = useContextSelector(ClueGroupContext, ctx => ({
     type: ctx?.type,
@@ -27,12 +28,12 @@ const GroupControl: FC = () => {
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
 
   const fullValues = useMemo(
-    () => (values ?? []).map(value => ({ value, type, classification })),
+    () => (type ? (values ?? []).map(value => ({ value, type, classification })) : []),
     [classification, type, values]
   );
 
   const runEnrichment = useCallback(async () => {
-    if (loading) {
+    if (loading || !type) {
       return;
     }
 
@@ -82,7 +83,7 @@ const GroupControl: FC = () => {
           multiple
           options={sources}
           sx={{ minWidth: '400px' }}
-          renderInput={params => <TextField size="small" placeholder={t('sources')} {...params} />}
+          renderInput={params => <TextField placeholder={t('sources')} {...params} />}
           value={selectedSources}
           onChange={(__, value) => setSelectedSources(value)}
           disableCloseOnSelect
@@ -96,7 +97,7 @@ const GroupControl: FC = () => {
         <Button
           variant="outlined"
           color="info"
-          disabled={values?.length < 1 || loading}
+          disabled={!type || (values?.length ?? 0) < 1 || loading}
           startIcon={
             loading ? <CircularProgress color="info" size="20px" /> : <Iconified icon="ic:outline-play-arrow" />
           }

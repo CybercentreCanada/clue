@@ -14,6 +14,6 @@ export const compileTypeDetectors = (definitions: TypesDetectionV2Response): Typ
 };
 
 /** Match without altering the input or retrying case-sensitive patterns in lowercase. */
-export const detectType = (value: string, detectors: TypeDetector[]): string | null => {
+export const detectType = (value: string | null | undefined, detectors: TypeDetector[]): string | null => {
   return value ? (detectors.find(([, regex]) => regex.test(value))?.[0] ?? null) : null;
 };

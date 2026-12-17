@@ -17,18 +17,21 @@ type BreadcrumbListProps = {
 
 const splitItems = (
   items: BreadcrumbItem[],
-  itemsBeforeCount: number,
-  itemsAfterCount: number,
+  itemsBeforeCount: number | undefined,
+  itemsAfterCount: number | undefined,
   expanded: boolean,
-  isStatic: boolean
-): { before: BreadcrumbItem[]; after: BreadcrumbItem[]; hasEllipsis: boolean } => {
+  isStatic: boolean | undefined
+): { before: BreadcrumbItem[] | null; after: BreadcrumbItem[]; hasEllipsis: boolean } => {
   const _items = items.concat().filter(i => !i.route.exclude);
-  const hasEllipsis = _items.length > itemsBeforeCount + itemsAfterCount;
+  const hasEllipsis =
+    itemsBeforeCount !== undefined &&
+    itemsAfterCount !== undefined &&
+    _items.length > itemsBeforeCount + itemsAfterCount;
   if (!hasEllipsis || isStatic) {
     return { before: null, after: _items, hasEllipsis: false };
   }
   const before = _items.slice(0, itemsBeforeCount);
-  const after = expanded ? _items.slice(itemsBeforeCount) : _items.slice(_items.length - itemsAfterCount);
+  const after = expanded ? _items.slice(itemsBeforeCount) : _items.slice(_items.length - (itemsAfterCount ?? 0));
   return { before, after, hasEllipsis: hasEllipsis || expanded };
 };
 

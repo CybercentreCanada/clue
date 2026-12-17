@@ -14,6 +14,7 @@ import useMySitemap from 'components/hooks/useMySitemap';
 import useMySnackbar from 'components/hooks/useMySnackbar';
 import useMyTheme from 'components/hooks/useMyTheme';
 import useMyUser from 'components/hooks/useMyUser';
+import type { AuthenticatedUser } from 'components/hooks/useMyUser';
 import LoginScreen from 'components/logins/Login';
 import useLogin from 'components/logins/hooks/useLogin';
 import NotFoundPage from 'components/routes/404';
@@ -44,7 +45,6 @@ import useMyLocalStorage from 'lib/hooks/useMyLocalStorage';
 import type { ApiType } from 'lib/types/config';
 import { StorageKey } from 'lib/utils/constants';
 import { safeAddEventListener } from 'lib/utils/window';
-import type { ClueUser } from 'models/entities/ClueUser';
 import * as monaco from 'monaco-editor';
 import type { FC, PropsWithChildren } from 'react';
 import { useCallback, useEffect } from 'react';
@@ -62,7 +62,7 @@ const MyApp: FC = () => {
   const { getUser } = useLogin();
   const { dispatchApi } = useMyApi();
   const appLayout = useAppLayout();
-  const appUser = useAppUser<ClueUser>();
+  const appUser = useAppUser<AuthenticatedUser>();
   const location = useLocation();
   const navigate = useNavigate();
   const clueConfig = useClueConfig();
@@ -92,7 +92,7 @@ const MyApp: FC = () => {
   // e.g. fetching initial app data, etc.
   useEffect(() => {
     dispatchApi(api.configs.get()).then(data => {
-      clueConfig.setConfig(data);
+      if (data) clueConfig.setConfig(data);
 
       if (data?.configuration?.ui?.apps) {
         setItems(data.configuration.ui.apps);
@@ -151,7 +151,7 @@ const MyAppProvider: FC<PropsWithChildren<{ database: ClueDatabase | null }>> = 
   const myPreferences: AppPreferenceConfigs = useMyPreferences();
   const myTheme: AppThemeConfigs = useMyTheme();
   const mySitemap: AppSiteMapConfigs = useMySitemap();
-  const myUser: AppUserService<ClueUser> = useMyUser();
+  const myUser: AppUserService<AuthenticatedUser> = useMyUser();
 
   const getToken = useCallback(() => getStored(StorageKey.APP_TOKEN), []);
 
@@ -187,7 +187,7 @@ const MyAppProvider: FC<PropsWithChildren<{ database: ClueDatabase | null }>> = 
 const App: FC<{ database: ClueDatabase | null; config: ApiType | null }> = ({ database, config }) => {
   return (
     <BrowserRouter>
-      <ClueConfigProvider config={config}>
+      <ClueConfigProvider config={config ?? undefined}>
         <MyAppProvider database={database}>
           <MyApp />
           <Modal />

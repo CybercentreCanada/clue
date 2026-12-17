@@ -35,7 +35,7 @@ const AnnotationBody: FC<{
       <Box>
         <Chip
           size="small"
-          icon={<Icon icon={icon} />}
+          icon={icon ? <Icon icon={icon} /> : undefined}
           color={
             ['trivial', 'recon', 'attempt', 'compromise', 'mitigated'].includes(annotation.value as string)
               ? 'error'
@@ -53,7 +53,7 @@ const AnnotationBody: FC<{
       <Box>
         <Chip
           size="small"
-          icon={<Icon icon={icon} />}
+          icon={icon ? <Icon icon={icon} /> : undefined}
           color={
             {
               benign: 'success' as const,

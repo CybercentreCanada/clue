@@ -1,11 +1,10 @@
 import { act, renderHook, RenderHookResult } from '@testing-library/react';
 import { hpost } from 'api';
 import buildDatabase from 'lib/database';
-import type { FetcherResult } from 'lib/types/fetcher';
-import type { Selector } from 'lib/types/lookup';
 import { describe, it } from 'vitest';
 import exampleFetcher from '../../tests/models/fetcher.example.json';
 import { ClueProvider } from './ClueProvider';
+import type { ClueFetcherContextType } from './ClueFetcherContext';
 import { useClueFetcherSelector } from './selectors';
 
 vi.mock('api', { spy: true });
@@ -43,7 +42,7 @@ describe('fetcher functionality', () => {
   });
 
   describe('fetchSelector', () => {
-    let hook: RenderHookResult<(fetcherId: string, selector: Selector) => Promise<FetcherResult>, any>;
+    let hook: RenderHookResult<ClueFetcherContextType['fetchSelector'], unknown>;
     beforeAll(async () => {
       hook = await act(async () => {
         return renderHook(() => useClueFetcherSelector(ctx => ctx.fetchSelector), { wrapper: Wrapper });
@@ -57,6 +56,8 @@ describe('fetcher functionality', () => {
     it('should allow fetching renderings of selectors', async () => {
       const fetchResult = await hook.result.current('example.fetcher', { type: 'ip', value: 'example' });
 
+      if (!fetchResult) throw new Error('Expected fetcher result');
+
       expect(vi.mocked(hpost)).toBeCalledWith(
         '/api/v1/fetchers/example/fetcher',
         { type: 'ip', value: 'example' },
@@ -69,6 +70,8 @@ describe('fetcher functionality', () => {
 
     it('should reuse existing calls', async () => {
       const fetchResult = await hook.result.current('example.fetcher', { type: 'ip', value: 'example' });
+
+      if (!fetchResult) throw new Error('Expected fetcher result');
 
       expect(vi.mocked(hpost)).not.toBeCalled();
 

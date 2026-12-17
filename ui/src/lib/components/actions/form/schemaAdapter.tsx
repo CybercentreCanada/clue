@@ -31,7 +31,10 @@ export const adaptSchema = (_schema: JSONSchema7): JSONSchema7 => {
                 def.enum = def.anyOf[0].enum;
               }
 
-              def.type = [...(Array.isArray(def.anyOf[0].type) ? def.anyOf[0].type : [def.anyOf[0].type]), 'null'];
+              const type = def.anyOf[0].type;
+              if (type) {
+                def.type = [...(Array.isArray(type) ? type : [type]), 'null'];
+              }
 
               delete def.anyOf;
               requiredFields.pop();
@@ -39,7 +42,7 @@ export const adaptSchema = (_schema: JSONSchema7): JSONSchema7 => {
           }
 
           // Pydantic uses allOf for enums, let's fix this.
-          if (def.allOf?.length > 0) {
+          if (def.allOf && def.allOf.length > 0) {
             if (typeof def.allOf[0] !== 'boolean' && def.allOf[0].$ref) {
               const newDef = {
                 ...def,

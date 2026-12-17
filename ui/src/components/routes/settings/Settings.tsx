@@ -1,13 +1,13 @@
 import useAppUser from 'commons/components/app/hooks/useAppUser';
 import UserPageWrapper from 'components/elements/display/UserPageWrapper';
+import type { AuthenticatedUser } from 'components/hooks/useMyUser';
 // import useMyLocalStorage from "components/hooks/useMyLocalStorage";
-import type { ClueUser } from 'models/entities/ClueUser';
 import type { FC } from 'react';
 // import { StorageKey } from "utils/constants";
 import LocalSection from './LocalSection';
 
 const Settings: FC = () => {
-  const { user: currentUser /*setUser*/ } = useAppUser<ClueUser>();
+  const { user: currentUser /*setUser*/ } = useAppUser<AuthenticatedUser>();
 
   // const { get } = useMyLocalStorage();
 

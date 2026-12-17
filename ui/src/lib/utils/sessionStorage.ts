@@ -12,8 +12,8 @@ const {
   // This allows us to write to the same key many times in quick succession without actually writing it to session storage right away.
   let changes = {};
 
-  const _getStored = <T = string>(name: StorageKey): T => {
-    return (changes[buildName(name)] ?? JSON.parse(sessionStorage.getItem(buildName(name)))) as T;
+  const _getStored = <T = string>(name: StorageKey): T | null => {
+    return changes[buildName(name)] ?? JSON.parse(sessionStorage.getItem(buildName(name)) ?? 'null');
   };
 
   const _removeStored = (name: StorageKey) => {

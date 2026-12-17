@@ -28,7 +28,7 @@ import AppName from '../topnav/AppName';
 
 const StyledDrawer = styled(Drawer, { shouldForwardProp: prop => prop !== 'open' && prop !== 'width' })<{
   open: boolean;
-  width: number;
+  width: number | undefined;
 }>(({ theme, open, width }) => ({
   width,
   flexShrink: 0,
@@ -124,12 +124,12 @@ const LeftNavDrawer = () => {
         variant="permanent"
         style={{ height: '100%' }}
         width={preferences.leftnav.width}
-        open={leftnav.open}
+        open={!!leftnav.open}
       >
         {leftnav.open ? (
           header
         ) : (
-          <Tooltip title={preferences.appName} aria-label={preferences.appName} placement="right">
+          <Tooltip title={preferences.appName} aria-label={preferences.appName ?? undefined} placement="right">
             {header}
           </Tooltip>
         )}
@@ -137,11 +137,13 @@ const LeftNavDrawer = () => {
           {leftnav.elements.map((e, i) => {
             if (e.type === 'item') {
               const item = e.element as AppLeftNavItem;
-              return <LeftNavItem key={item.id} item={item} onClick={isSmDown && onCloseDrawerIfOpen} />;
+              return <LeftNavItem key={item.id} item={item} onClick={isSmDown ? onCloseDrawerIfOpen : undefined} />;
             }
             if (e.type === 'group') {
               const item = e.element as AppLeftNavGroup;
-              return <LeftNavGroup key={item.id} group={item} onItemClick={isSmDown && onCloseDrawerIfOpen} />;
+              return (
+                <LeftNavGroup key={item.id} group={item} onItemClick={isSmDown ? onCloseDrawerIfOpen : undefined} />
+              );
             }
             if (e.type === 'divider') {
               return <Divider key={`divider-${i}`} />;
