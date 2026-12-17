@@ -128,8 +128,11 @@ export default class TuiSearchItems<T> {
       const _v2 = v2 as number;
       result = _v1 - _v2;
     } else {
-      if (v1 === null || v1 === undefined || v2 === null || v2 === undefined) return 0;
-      result = v1.toString().localeCompare(v2.toString());
+      if (v1 == null || v2 == null) {
+        result = v1 == null ? (v2 == null ? 0 : 1) : -1;
+      } else {
+        result = v1.toString().localeCompare(v2.toString());
+      }
     }
     return term.value === 'asc' ? result : -result;
   }
