@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@jsonforms/core':
-        specifier: ^3.9.0
-        version: 3.9.0
+        specifier: ~3.8.0
+        version: 3.8.0
       '@jsonforms/material-renderers':
-        specifier: ^3.9.0
-        version: 3.9.0(2aba046f204fbd1fc5b2129518dcf614)
+        specifier: ~3.8.0
+        version: 3.8.0(87aa069077bd741a50422d4b8afa5e1d)
       '@jsonforms/react':
-        specifier: ^3.9.0
-        version: 3.9.0(@jsonforms/core@3.9.0)(react@18.3.1)
+        specifier: ~3.8.0
+        version: 3.8.0(@jsonforms/core@3.8.0)(react@18.3.1)
       '@microlink/react-json-view':
         specifier: ^1.31.58
         version: 1.31.58(@types/react@18.3.22)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1050,25 +1050,25 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@jsonforms/core@3.9.0':
-    resolution: {integrity: sha512-zjarLpv85WiBVBowEFcNNxFFMsOGWDbn2d/WIxFGDIhmDCZoizyZqHbNkMrpYv5pQCzCeJd3xgRgWeMw4XMKfQ==}
+  '@jsonforms/core@3.8.0':
+    resolution: {integrity: sha512-XSvaZuQSs/MceG5nDDcrE879onPHkGBy0xEuLeZMUkSM/M8wc1dEUrJtMOZVNSITocm9YXFY1qQ5gnsPP38zAg==}
 
-  '@jsonforms/material-renderers@3.9.0':
-    resolution: {integrity: sha512-or0JkDHauvRVv/6ToeeIE0ZC5LXz7hvm7mk8vM8BPsnhbSx6yjwqSXZHXyX7fIgdMHS1Ib8dncNdiY1Hlu/76Q==}
+  '@jsonforms/material-renderers@3.8.0':
+    resolution: {integrity: sha512-1+puTnu9R71xECPE3vlE26XsZmYAtH2Ps6jo3Llum6U/GwS0dupyS8dARO1b88hgxC9sdoJTcpP5PYsrMFm7Hw==}
     peerDependencies:
       '@emotion/react': ^11.5.0
       '@emotion/styled': ^11.3.0
-      '@jsonforms/core': 3.9.0
-      '@jsonforms/react': 3.9.0
-      '@mui/icons-material': ^9.0.0
-      '@mui/material': ^9.0.0
-      '@mui/x-date-pickers': ^9.0.0
+      '@jsonforms/core': 3.8.0
+      '@jsonforms/react': 3.8.0
+      '@mui/icons-material': ^7.0.0
+      '@mui/material': ^7.0.0
+      '@mui/x-date-pickers': ^8.0.0
       react: ^16.12.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@jsonforms/react@3.9.0':
-    resolution: {integrity: sha512-erClhIwGguLvgAWuh1rGE3T1SoIa0Dg22fxIQfqn2VTedWAkb3hWxl3vPBtqAGJULDN7sOzWDPX8KXyoHtQTWA==}
+  '@jsonforms/react@3.8.0':
+    resolution: {integrity: sha512-k81+yWLpCQl+3XizS1bLjXoBwYhW1OAkjSXFA8W5qNtfPZjSOXDgtiuMOGYDv4b60tu2e9RB8h2P2O7QhfkhiA==}
     peerDependencies:
-      '@jsonforms/core': 3.9.0
+      '@jsonforms/core': 3.8.0
       react: ^16.12.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   '@microlink/react-json-view@1.31.58':
@@ -2789,6 +2789,9 @@ packages:
   data-urls@5.0.0:
     resolution: {integrity: sha512-ZYP5VBHshaDAiVZxjbRVcFJpc+4xGgT0bK3vzy1HLN8jTO975HEbuYzZJcHoQEY5K1a0z8YayJkyVETa08eNTg==}
     engines: {node: '>=18'}
+
+  dayjs@1.10.7:
+    resolution: {integrity: sha512-P6twpd70BcPK34K26uJ1KT3wlhpuOAPoMwJzpsIWUxHZ7wpmbdZL/hQqBDfz7hGurYSa5PhzdhDHtt319hL3ig==}
 
   dayjs@1.11.23:
     resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
@@ -4997,11 +5000,11 @@ snapshots:
 
   '@date-io/core@3.2.0': {}
 
-  '@date-io/dayjs@3.2.0(dayjs@1.11.23)':
+  '@date-io/dayjs@3.2.0(dayjs@1.10.7)':
     dependencies:
       '@date-io/core': 3.2.0
     optionalDependencies:
-      dayjs: 1.11.23
+      dayjs: 1.10.7
 
   '@dnd-kit/accessibility@3.1.1(react@18.3.1)':
     dependencies:
@@ -5631,30 +5634,30 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@jsonforms/core@3.9.0':
+  '@jsonforms/core@3.8.0':
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 2.1.1(ajv@8.20.0)
       lodash: 4.18.1
 
-  '@jsonforms/material-renderers@3.9.0(2aba046f204fbd1fc5b2129518dcf614)':
+  '@jsonforms/material-renderers@3.8.0(87aa069077bd741a50422d4b8afa5e1d)':
     dependencies:
-      '@date-io/dayjs': 3.2.0(dayjs@1.11.23)
+      '@date-io/dayjs': 3.2.0(dayjs@1.10.7)
       '@emotion/react': 11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)
-      '@jsonforms/core': 3.9.0
-      '@jsonforms/react': 3.9.0(@jsonforms/core@3.9.0)(react@18.3.1)
+      '@jsonforms/core': 3.8.0
+      '@jsonforms/react': 3.8.0(@jsonforms/core@3.8.0)(react@18.3.1)
       '@mui/icons-material': 6.5.0(@mui/material@6.5.0(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react@18.3.22)(react@18.3.1)
       '@mui/material': 6.5.0(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@mui/x-date-pickers': 6.20.2(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@mui/material@6.5.0(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@mui/system@5.18.0(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.22)(react@18.3.1))(@types/react@18.3.22)(dayjs@1.11.23)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      dayjs: 1.11.23
+      dayjs: 1.10.7
       lodash: 4.18.1
       react: 18.3.1
 
-  '@jsonforms/react@3.9.0(@jsonforms/core@3.9.0)(react@18.3.1)':
+  '@jsonforms/react@3.8.0(@jsonforms/core@3.8.0)(react@18.3.1)':
     dependencies:
-      '@jsonforms/core': 3.9.0
+      '@jsonforms/core': 3.8.0
       lodash: 4.18.1
       react: 18.3.1
 
@@ -7230,6 +7233,8 @@ snapshots:
     dependencies:
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
+
+  dayjs@1.10.7: {}
 
   dayjs@1.11.23: {}
 
