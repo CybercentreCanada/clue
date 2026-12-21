@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/CybercentreCanada/clue/compare/api-v1.7.3...api-v1.8.0) (2026-12-21)
+
+
+### Features
+
+* allow context annotations to configure icon grouping ([#167](https://github.com/CybercentreCanada/clue/issues/167)) ([65738e9](https://github.com/CybercentreCanada/clue/commit/65738e99c428386e1bde95c28143907599407aec))
+
 ## [1.7.3](https://github.com/CybercentreCanada/clue/compare/api-v1.7.2...api-v1.7.3) (2026-12-03)
 
 
