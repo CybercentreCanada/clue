@@ -1451,9 +1451,10 @@ files = [
 name = "mistune"
 version = "3.3.4"
 description = "A sane and fast Markdown parser with useful plugins and renderers"
-optional = false
+optional = true
 python-versions = ">=3.8"
 groups = ["main"]
+markers = "extra == \"server\""
 files = [
     {file = "mistune-3.3.4-py3-none-any.whl", hash = "sha256:ee015381e955e370962968befe1d729ab60fafb6a715ac6751763fbce38c8d4a"},
     {file = "mistune-3.3.4.tar.gz", hash = "sha256:58b5c96d6fcb61190dfe5fae498d2b2065f99cf61e9649418fd54cf1ada86dfe"},
@@ -3295,9 +3296,9 @@ files = [
 cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and python_version < \"3.14\"", "cffi (>=2.0.0b0) ; platform_python_implementation != \"PyPy\" and python_version >= \"3.14\""]
 
 [extras]
-server = ["PyYAML", "Werkzeug", "apscheduler", "authlib", "bcrypt", "flasgger", "flask-cors", "passlib", "pyjwt", "pymongo", "pyroute2", "python-baseconv", "pytz"]
+server = ["PyYAML", "Werkzeug", "apscheduler", "authlib", "bcrypt", "flasgger", "flask-cors", "joserfc", "passlib", "pyjwt", "pymongo", "pyroute2", "python-baseconv", "pytz"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "667d3a90b703d23e9426e3db7cdf91a6aeb2a19a588382b3680d5191d7caf0c8"
+content-hash = "114eea215bcbe84832f6493fca729783c3514ece46016070bcb2ae7b70bcc65e"
