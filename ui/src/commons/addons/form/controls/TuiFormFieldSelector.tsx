@@ -29,7 +29,7 @@ export default function TuiFormFieldSelector({ label, selections, options, onCha
       disableCloseOnSelect
       value={selections}
       options={options}
-      getOptionLabel={(option: TuiFormFieldSelectorOption) => option.label}
+      getOptionLabel={(option: TuiFormFieldSelectorOption) => option.label ?? ''}
       renderInput={params => <TextField {...params} label={label} />}
       onChange={_onChange}
     />

@@ -28,16 +28,16 @@ const TuiQueryTerm = ({
   const { t } = useTranslation();
 
   const _onClick = useCallback(() => {
-    onClick(id);
+    if (id !== undefined) onClick(id);
   }, [id, onClick]);
 
   const _onDelete = useCallback(() => {
-    onDelete(id);
+    if (id !== undefined) onDelete(id);
   }, [id, onDelete]);
 
   const _onSeparatorChange = useCallback(
     (selection: ChipSelectOption) => {
-      if (onSeparatorChange) {
+      if (onSeparatorChange && id !== undefined) {
         onSeparatorChange(id, selection.value);
       }
     },
@@ -78,8 +78,8 @@ const TuiQueryTerm = ({
       color={cursor ? 'primary' : 'default'}
       variant={separator ? 'outlined' : 'filled'}
       label={label}
-      onClick={!separator ? _onClick : null}
-      onDelete={!separator ? _onDelete : null}
+      onClick={!separator ? _onClick : undefined}
+      onDelete={!separator ? _onDelete : undefined}
       deleteIcon={<Cancel />}
       sx={{ margin: 0.5 }}
     />

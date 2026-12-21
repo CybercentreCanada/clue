@@ -20,7 +20,7 @@ export default function useFullscreenStatus(elRef: MutableRefObject<any>) {
     document.onfullscreenchange = () => setIsFullscreen(document[getBrowserFullscreenElementProp()] != null);
 
     return () => {
-      document.onfullscreenchange = undefined;
+      document.onfullscreenchange = null;
     };
   });
 

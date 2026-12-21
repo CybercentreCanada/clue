@@ -3,7 +3,9 @@ import { ClueActionContext } from 'lib/hooks/ClueActionContext';
 import { useContext } from 'use-context-selector';
 
 const useClueActions = (): ClueActionContextType => {
-  return useContext(ClueActionContext);
+  const context = useContext(ClueActionContext);
+  if (!context) throw new Error('useClueActions requires ClueActionProvider');
+  return context;
 };
 
 export default useClueActions;

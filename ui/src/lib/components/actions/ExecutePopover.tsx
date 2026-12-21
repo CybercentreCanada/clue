@@ -13,14 +13,12 @@ import {
   useTheme
 } from '@mui/material';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
-import { useClueActionsSelector } from 'lib/hooks/selectors';
+import { useClueActionsSelector, useClueComponentSelector } from 'lib/hooks/selectors';
 import useClueConfig from 'lib/hooks/useClueConfig';
 import type { Selector } from 'lib/types/lookup';
 import { isAccessible } from 'lib/utils/classificationParser';
 import type { FC } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import ClassificationChip from '../ClassificationChip';
 
 const ExecutePopover: FC<{
@@ -29,7 +27,8 @@ const ExecutePopover: FC<{
   multiples?: boolean;
   selectors: Selector[];
 }> = ({ show = false, size = 'small', selectors, multiples = false }) => {
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
   const theme = useTheme();
   const availableActions = useClueActionsSelector(ctx => ctx.availableActions);
   const refreshActions = useClueActionsSelector(ctx => ctx.refreshActions);
@@ -47,8 +46,9 @@ const ExecutePopover: FC<{
         Object.entries(availableActions).filter(
           ([__, action]) =>
             (!action.supported_types?.length ||
-              selectors.every(value => action.supported_types.includes(value?.type))) &&
+              selectors.every(value => action.supported_types?.includes(value?.type))) &&
             (!multiples || action.accept_multiple || selectors.length === 1) &&
+            !!config.c12nDef &&
             selectors.every(value => isAccessible(action.classification, value.classification, config.c12nDef))
         )
       ),
@@ -143,7 +143,7 @@ const ExecutePopover: FC<{
                   <Tooltip title={t('actions.execute.menu')}>
                     <IconButton
                       size="small"
-                      onClick={() => executeAction(actionId, selectors, null, { forceMenu: true })}
+                      onClick={() => executeAction(actionId, selectors, undefined, { forceMenu: true })}
                     >
                       <Iconified icon="ic:baseline-settings" />
                     </IconButton>

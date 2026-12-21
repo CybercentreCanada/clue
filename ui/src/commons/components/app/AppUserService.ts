@@ -8,14 +8,14 @@ export type AppUserValidatedProp = {
 export type AppUser = {
   username?: string;
   email?: string;
-  name?: string;
+  name?: unknown; // Identity-provider claims must be checked before display.
   avatar?: string;
   is_admin?: boolean;
 };
 
 export type AppUserService<T extends AppUser> = {
-  user: T; // The application's current user.
-  setUser: (user: T) => void; // Provide method to set the current user.
+  user: T | null; // The application's current user.
+  setUser: (user: T | null) => void; // Provide method to set the current user.
   isReady: () => boolean; // Indicate whether the current user is ready/available/authenticated.
   validateProps?: (props: AppUserValidatedProp[]) => boolean; // Decide whether leftnav menu items should be rendered for current user.
 };

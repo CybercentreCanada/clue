@@ -19,8 +19,8 @@ import { safeDispatchEvent } from 'lib/utils/window';
 import { isNil } from 'lodash-es';
 import type { FC, PropsWithChildren } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createContext, useContextSelector } from 'use-context-selector';
-import { ClueComponentContext } from './ClueComponentContext';
+import { createContext } from 'use-context-selector';
+import { useClueComponentSelector } from './selectors';
 import useClue from './useClue';
 
 const AJV = new Ajv({ removeAdditional: true, coerceTypes: true, strict: false });
@@ -34,7 +34,7 @@ export interface ClueActionContextType {
   /**
    * Refresh the list of actions
    */
-  refreshActions: () => Promise<ActionDefinitionsResponse>;
+  refreshActions: () => Promise<ActionDefinitionsResponse | null | undefined>;
 
   /**
    * Execute an action.
@@ -127,7 +127,7 @@ export interface ClueActionContextType {
    * @param actionId The ID of the action to get the status of
    * @param taskId The task id to get the status of
    */
-  getActionStatus: (actionId: string, taskId: string) => Promise<WithActionData<ActionResult>>;
+  getActionStatus: (actionId: string, taskId: string) => Promise<ActionResult | null | undefined>;
 
   /**
    * Is there currently an action executing?
@@ -135,7 +135,7 @@ export interface ClueActionContextType {
   loading: boolean;
 }
 
-export const ClueActionContext = createContext<ClueActionContextType>(null);
+export const ClueActionContext = createContext<ClueActionContextType | null>(null);
 
 export interface ClueActionProps {
   /**
@@ -156,9 +156,9 @@ export interface ClueActionProps {
   /**
    * Get an access token for the clue API.
    *
-   * @returns An access token valid for use with the clue API.
+   * @returns An access token valid for use with the clue API, or null if unavailable.
    */
-  getToken?: () => string;
+  getToken?: () => string | null;
 
   /**
    * Add modify the Axios request configuration before the request is sent
@@ -175,13 +175,13 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
   getToken,
   onNetworkCall
 }) => {
-  const { t, i18n } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const { t, i18n } = useClueComponentSelector(ctx => ctx.i18next);
   const { ready } = useClue();
 
-  const [runningActionData, setRunningActionData] = useState<RunningActionData>(null);
+  const [runningActionData, setRunningActionData] = useState<RunningActionData | null>(null);
   const [actionResults, setActionResults] = useState<{ [index: string]: WithActionData<ActionResult>[] }>({});
   const [showResultModal, setShowResultModal] = useState(false);
-  const [lastResult, setLastResult] = useState<WithActionData<ActionResult>>(null);
+  const [lastResult, setLastResult] = useState<WithActionData<ActionResult> | null>(null);
   const [loading, setLoading] = useState(false);
 
   // Initialize the sources and type detection for the user
@@ -296,12 +296,12 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
 
       if (!validator(validatedParams) || forceMenu) {
         if (skipMenu && !forceMenu) {
-          console.error(`Form is not valid (${validator.errors.length} errors)`);
+          console.error(`Form is not valid (${validator.errors?.length ?? 0} errors)`);
           throw new Error('Form is not completed');
         }
 
         if (runningActionData?.id === actionId) {
-          console.error(`Form is not valid (${validator.errors.length} errors)`);
+          console.error(`Form is not valid (${validator.errors?.length ?? 0} errors)`);
           safeDispatchEvent(
             new CustomEvent<SnackbarEvents>(SNACKBAR_EVENT_ID, {
               detail: {
@@ -318,11 +318,11 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
           selectors: selectors,
           params: validatedParams ?? {},
           skipResultModal: skipResultModal,
-          context,
-          onComplete,
-          onUpdate,
-          onCancel,
-          timeout
+          context: context ?? undefined,
+          onComplete: onComplete ?? undefined,
+          onUpdate: onUpdate ?? undefined,
+          onCancel: onCancel ?? undefined,
+          timeout: timeout ?? undefined
         });
         return;
       }
@@ -336,6 +336,8 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
           { timeout },
           requestConfig()
         );
+
+        if (!actionResult) throw new Error('Empty action result');
 
         const actionResultWithData = { ...actionResult, actionId, action: actionToRun, params: validatedParams };
 
@@ -392,7 +394,13 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
         setRunningActionData(null);
 
         if (actionResult.outcome === 'pending') {
-          setLastResult({ ...actionResult, actionId, action: actionToRun, onComplete, onUpdate });
+          setLastResult({
+            ...actionResult,
+            actionId,
+            action: actionToRun,
+            onComplete: onComplete ?? undefined,
+            onUpdate: onUpdate ?? undefined
+          });
           if (!skipResultModal) {
             setShowResultModal(true);
           }
@@ -468,11 +476,13 @@ export const ClueActionProvider: FC<PropsWithChildren<ClueActionProps>> = ({
       {children}
       <ErrorBoundary>
         {runningActionData && <ActionForm runningActionData={runningActionData} />}
-        <ResultModal
-          show={showResultModal && !!lastResult}
-          result={lastResult}
-          onClose={() => setShowResultModal(false)}
-        />
+        {lastResult && (
+          <ResultModal
+            show={showResultModal && !!lastResult}
+            result={lastResult}
+            onClose={() => setShowResultModal(false)}
+          />
+        )}
       </ErrorBoundary>
     </ClueActionContext.Provider>
   );

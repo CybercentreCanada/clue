@@ -29,7 +29,7 @@ type ChipSelectProps<T = any> = Omit<ChipProps, 'onChange' | 'onClick' | 'onDele
 
 const TuiChipSelect = ({ options, value, OptionsPaperProps, optionEqual, onChange, ...chipProps }: ChipSelectProps) => {
   const { t } = useTranslation();
-  const ref = useRef<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<boolean>(false);
   const selectedOption = options.find(o => (optionEqual ? optionEqual(value, o.value) : o.value === value));
 

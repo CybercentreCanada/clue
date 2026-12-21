@@ -72,7 +72,7 @@ export default class TermConsumer extends PhraseConsumer<LuceneLexer> {
     return false;
   }
 
-  public consume(lexer: LuceneLexer): TuiPhraseToken {
+  public consume(lexer: LuceneLexer): TuiPhraseToken | null {
     if (lexer.aheadIsEmpty() || this.complete) {
       return {
         type: 'term',

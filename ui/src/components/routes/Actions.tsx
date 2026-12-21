@@ -56,7 +56,7 @@ const Actions: FC = () => {
 
   const runAction = useCallback(() => {
     setLoading(true);
-    executeAction(action, [{ type, value, classification }], null, {
+    executeAction(action, [{ type, value, classification }], undefined, {
       forceMenu,
       includeContext,
       onComplete: () => setLoading(false)
@@ -76,8 +76,8 @@ const Actions: FC = () => {
           disabled={isEmpty(actions)}
           fullWidth
           value={action}
-          options={Object.keys(actions).filter(actionId => !type || actions[actionId].supported_types.includes(type))}
-          onChange={(__, actionValue) => setAction(actionValue)}
+          options={Object.keys(actions).filter(actionId => !type || actions[actionId].supported_types?.includes(type))}
+          onChange={(__, actionValue) => setAction(actionValue ?? '')}
           renderInput={params => <TextField {...params} sx={{ minWidth: '250px' }} label={t('route.actions.action')} />}
           renderOption={({ key, ...props }, option) => (
             <ListItemText
@@ -96,7 +96,7 @@ const Actions: FC = () => {
           fullWidth
           value={classification}
           options={Object.keys(config?.c12nDef?.levels_map_lts ?? {})}
-          onChange={(__, classificationValue) => setClassification(classificationValue)}
+          onChange={(__, classificationValue) => setClassification(classificationValue ?? '')}
           renderInput={params => (
             <TextField {...params} sx={{ minWidth: '250px' }} label={t('page.home.classification')} />
           )}
@@ -115,11 +115,11 @@ const Actions: FC = () => {
           <Autocomplete
             sx={{ flex: 1 }}
             value={type}
-            onChange={(_, typeValue) => setType(typeValue)}
+            onChange={(_, typeValue) => setType(typeValue ?? '')}
             options={uniq(
               Object.entries(actions)
                 .filter(([_actionId]) => !action || _actionId === action)
-                .flatMap(([_, _action]) => _action.supported_types)
+                .flatMap(([_, _action]) => _action.supported_types ?? [])
             )}
             renderInput={props => <TextField {...props} label={t('route.actions.type')} />}
           />

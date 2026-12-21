@@ -19,7 +19,7 @@ const OAuthLogin = ({ providers }: OAuthLoginProps) => {
 
   const [buttonLoading, setButtonLoading] = useState(false);
 
-  const codeRedemption = useRef<Promise<void>>();
+  const codeRedemption = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     if (searchParams.get('code')) {

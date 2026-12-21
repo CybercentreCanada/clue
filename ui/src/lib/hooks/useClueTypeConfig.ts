@@ -17,9 +17,9 @@ import { useEffect, useMemo, useState } from 'react';
  */
 const useClueTypeConfig = (
   ready: boolean,
-  baseURL: string,
+  baseURL: string | undefined,
   debugLogging: boolean,
-  getToken?: () => string,
+  getToken?: () => string | null,
   onNetworkCall?: (config: AxiosRequestConfig) => AxiosRequestConfig
 ): {
   availableSources: Array<string>;

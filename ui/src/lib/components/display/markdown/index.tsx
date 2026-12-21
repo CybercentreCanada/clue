@@ -38,7 +38,7 @@ const Markdown: FC<{
       remarkPlugins={[remarkGfm]}
       components={{
         code: ({ node, className, children, ...props }) => {
-          if (node.children?.length === 1 && node.children[0].type === 'text') {
+          if (node?.children?.length === 1 && node.children[0].type === 'text') {
             if (node.children[0].value.startsWith('t(')) {
               return <span>{t(node.children[0].value.replace(/t\((.+)\)/, '$1'))}</span>;
             } else if (components[node.children[0].value]) {

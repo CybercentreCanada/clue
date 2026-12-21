@@ -1,6 +1,7 @@
 // Import necessary types and test utilities
 import type { AxiosRequestConfig } from 'axios';
-import type { ActionDefinitionsResponse, ActionResult } from 'lib/types/action';
+import type { ActionDefinitionsResponse } from 'lib/types/action';
+import type { FetcherResult } from 'lib/types/fetcher';
 import type { Selector } from 'lib/types/lookup';
 import { describe, expect, it, vi } from 'vitest';
 import { get, post, uri } from './index';
@@ -86,9 +87,10 @@ describe('Fetchers API', () => {
     };
 
     it('should call hpost with single selector', async () => {
-      const mockResult: ActionResult = {
+      const mockResult: FetcherResult = {
         outcome: 'success',
-        summary: 'Action completed successfully'
+        format: 'json',
+        data: {}
       };
 
       vi.mocked(hpost).mockResolvedValue(mockResult);
@@ -105,7 +107,7 @@ describe('Fetchers API', () => {
         headers: { 'Custom-Header': 'value' },
         timeout: 10000
       };
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: FetcherResult = { outcome: 'success', format: 'json', data: {} };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('config.fetcher', mockSelector, config);
@@ -114,7 +116,7 @@ describe('Fetchers API', () => {
     });
 
     it('should handle fetcher IDs with dots correctly', async () => {
-      const mockResult: ActionResult = { outcome: 'success' };
+      const mockResult: FetcherResult = { outcome: 'success', format: 'json', data: {} };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       await post('category.fetcher', mockSelector);
@@ -130,16 +132,16 @@ describe('Fetchers API', () => {
     });
 
     it('should handle failure outcome in response', async () => {
-      const mockResult: ActionResult = {
+      const mockResult: FetcherResult = {
         outcome: 'failure',
-        summary: 'Action failed due to invalid parameters'
+        error: 'Action failed due to invalid parameters'
       };
       vi.mocked(hpost).mockResolvedValue(mockResult);
 
       const result = await post('failing.fetcher', mockSelector);
 
       expect(result).toEqual(mockResult);
-      expect(result.outcome).toBe('failure');
+      expect(result?.outcome).toBe('failure');
     });
   });
 });

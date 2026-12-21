@@ -31,7 +31,7 @@ export default function AppAvatar({
           cursor: 'pointer'
         }
       }}
-      src={avatarUrl}
+      src={avatarUrl ?? undefined}
     />
   );
 }

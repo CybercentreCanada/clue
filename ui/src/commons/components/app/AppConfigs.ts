@@ -13,12 +13,12 @@ export type AppConfigs = {
 
 // Specification interface for the AppProvider's 'preferences' attribute.
 export type AppPreferenceConfigs = {
-  appName: string; // Name of your app, it will show up in the drawer and the top nav bar
+  appName: string | null; // Name of your app, it will show up in the drawer and the top nav bar
   appLink?: To; // Route to navigate to when the icon on the left nav bar is pressed
-  appIconDark: ReactElement<any>; // Small dark mode logo of your app used in drawer and top nav bar
-  appIconLight: ReactElement<any>; // Small light mode logo of your app used in drawer and top nav bar
-  bannerDark?: ReactElement<any>; // Your dark mode app banner, will be use in the loading screen, login and logout pages
-  bannerLight?: ReactElement<any>; // Your dark mode app banner, will be use in the loading screen, login and logout pages
+  appIconDark: ReactElement<any> | null; // Small dark mode logo of your app used in drawer and top nav bar
+  appIconLight: ReactElement<any> | null; // Small light mode logo of your app used in drawer and top nav bar
+  bannerDark?: ReactElement<any> | null; // Your dark mode app banner, will be use in the loading screen, login and logout pages
+  bannerLight?: ReactElement<any> | null; // Your dark mode app banner, will be use in the loading screen, login and logout pages
   allowAutoHideTopbar?: boolean; // Allow the user to toggle on/off the topbar autohide feature
   allowBreadcrumbs?: boolean; // Allow the user to toggle on/off the breadcrumb
   allowGravatar?: boolean; // Will use gravatar to populate the UserProfile avatar picture (using the user's email).
@@ -135,7 +135,7 @@ export type AppLeftNavItem = {
   icon?: ReactElement<any>; // The icon to render to the left of the 'text'.
   route?: string; // If specified, the leftnav item will render a Link component to this route.
   nested?: boolean; // If the item should be rendered as a nested item.
-  render?: (open: boolean) => ReactElement; // If specified, will be used to render the left nav element (takes precendence over [i18nKey, text, icon, route])
+  render?: (open: boolean | undefined) => ReactElement; // If specified, will be used to render the left nav element (takes precendence over [i18nKey, text, icon, route])
 };
 
 // Specification interface of a leftnav menu group of items.

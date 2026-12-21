@@ -23,13 +23,17 @@ const Documentation = () => {
         ])
       )[0];
 
-      setDocs(fetchedDoc.markdown);
+      if (fetchedDoc) {
+        setDocs(fetchedDoc.markdown);
+      }
     },
     [dispatchApi]
   );
 
   useEffect(() => {
-    getDocumentation(params.pluginId);
+    if (params.pluginId) {
+      getDocumentation(params.pluginId);
+    }
   }, [getDocumentation, params.pluginId]);
 
   return docs ? (

@@ -5,7 +5,8 @@ import type { FC } from 'react';
 import { useContext, useEffect, useState } from 'react';
 
 const QueryStatus: FC = () => {
-  const { t } = useClueComponentSelector(ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
   const database = useContext(ClueDatabaseContext);
   const ready = useClueEnrichSelector(ctx => ctx.ready);
 

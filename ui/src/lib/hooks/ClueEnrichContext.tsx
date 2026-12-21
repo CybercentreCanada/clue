@@ -25,7 +25,7 @@ import type { ClueEnrichProps } from './ClueEnrichProps';
 import useClueConfig from './useClueConfig';
 import useClueTypeConfig from './useClueTypeConfig';
 
-export const ClueEnrichContext = createContext<ClueEnrichContextType>(null);
+export const ClueEnrichContext = createContext<ClueEnrichContextType | null>(null);
 
 export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
   children,
@@ -98,7 +98,14 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
       requestConfig = onNetworkCall(requestConfig);
     }
 
-    api.configs.get(requestConfig).then(clueConfig.setConfig);
+    void api.configs
+      .getResult(requestConfig)
+      .then(result => {
+        if (result.kind === 'success' && result.value != null) {
+          clueConfig.setConfig(result.value);
+        }
+      })
+      .catch(error => console.warn('Failed to load Clue configuration:', error));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseURL, onNetworkCall, skipConfigCall, enabled, isReady]);
 
@@ -169,6 +176,7 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
 
   const _addEntries = useCallback(
     async (entries: EnrichResponse[]) => {
+      if (!database) throw new Error('Clue database is not initialized');
       const newRecords: SelectorDocType[] = [];
 
       for (const entry of entries) {
@@ -177,6 +185,7 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
         await database.selectors.find({ selector: { type, value, source } }).incrementalRemove();
 
         if (error) {
+          if (defaultClassification === undefined) throw new Error('Default classification is not configured');
           newRecords.push({
             id: uuid(),
             source,
@@ -232,6 +241,8 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
         return {};
       }
 
+      if (!database) throw new Error('Clue database is not initialized');
+
       const _sources =
         pickSources?.(sources, availableSources, [{ type, value, classification: _options.classification }]) ?? sources;
 
@@ -265,11 +276,13 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
       let statusRecord = await database.status.findOne({ selector: { ...selector } }).exec();
 
       if (!statusRecord) {
+        const classification = selector.classification ?? defaultClassification;
+        if (classification === undefined) throw new Error('Classification is not configured');
         statusRecord = await database.status?.insert({
-          id: await computeStatusId(selector.type, selector.value, selector.classification ?? defaultClassification),
+          id: await computeStatusId(selector.type, selector.value, classification),
           type: selector.type,
           value: selector.value,
-          classification: selector.classification ?? defaultClassification,
+          classification,
           status: 'in-progress'
         });
       } else {
@@ -278,6 +291,8 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
 
       try {
         const enrichmentResult = await lookup.enrich.post([selector], options.sources, options, requestConfig);
+
+        if (!enrichmentResult) throw new Error('Empty enrichment response');
 
         const enrichData: EnrichResponses = Object.values(Object.values(enrichmentResult)[0])[0];
 
@@ -307,6 +322,7 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
 
   const bulkEnrich: ClueEnrichContextType['bulkEnrich'] = useCallback(
     async (bulkRequest, _options) => {
+      if (!database) throw new Error('Clue database is not initialized');
       const _sources = pickSources?.(sources, availableSources, bulkRequest) ?? sources;
 
       const options = {
@@ -331,6 +347,7 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
 
       const statuses: StatusDocType[] = [];
       for (const selector of bulkRequest) {
+        if (options.classification === undefined) throw new Error('Classification is not configured');
         const query = { type: selector.type, value: selector.value, classification: options.classification };
         let statusRecord = await database.status
           ?.findOne({
@@ -356,6 +373,8 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
 
       try {
         const result = await lookup.enrich.post(bulkRequest, options.sources, options, requestConfig);
+
+        if (!result) throw new Error('Empty enrichment response');
 
         // Drilling down - type -> value -> plugin. The result is the query
         const entries = Object.values(result)
@@ -423,7 +442,7 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
             // For performance reasons, we chunk the requests. This will allow us to take advantage of parellelization in the
             // backend, both on the pod level and kubernetes level
             chunks.map(async reqsChunk => {
-              let _interval = null;
+              let _interval: ReturnType<typeof setInterval> | null = null;
               if (runningRequestCount.current <= maxRequestCount) {
                 runningRequestCount.current += 1;
               } else {
@@ -443,7 +462,7 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
                   }, 400);
                 }).finally(() => {
                   runningRequestCount.current += 1;
-                  clearInterval(_interval);
+                  if (_interval !== null) clearInterval(_interval);
                 });
               }
 
@@ -534,23 +553,27 @@ export const ClueEnrichProvider: FC<PropsWithChildren<ClueEnrichProps>> = ({
         throw new Error('Value cannot be null');
       }
 
-      if (!database.status || database.status.closed) {
+      const status = database?.status;
+      if (!status || status.closed) {
         console.warn('status collection is closed');
         return;
       }
 
       const query = { type, value, classification: classification ?? defaultClassification };
 
-      let statusRecord = await database.status
-        ?.findOne({
+      if (query.classification === undefined) throw new Error('Classification is not configured');
+      const classifiedQuery = { ...query, classification: query.classification };
+
+      let statusRecord = await status
+        .findOne({
           selector: query
         })
         .exec();
 
       if (!statusRecord) {
-        statusRecord = await database.status?.queueInsert({
-          id: await computeStatusId(query.type, query.value, query.classification),
-          ...query,
+        statusRecord = await status.queueInsert({
+          id: await computeStatusId(classifiedQuery.type, classifiedQuery.value, classifiedQuery.classification),
+          ...classifiedQuery,
           status: 'pending'
         });
       }

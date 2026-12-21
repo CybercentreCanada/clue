@@ -1,11 +1,10 @@
 import type { ChipProps } from '@mui/material';
 import { Box, Chip, CircularProgress, Stack, Tooltip } from '@mui/material';
 import Iconified from 'lib/components/display/icons/Iconified';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
 import { ClueGroupContext } from 'lib/hooks/ClueGroupContext';
 import type { ShowInfoOptions } from 'lib/hooks/CluePopupContext';
 import { CluePopupContext } from 'lib/hooks/CluePopupContext';
-import { useClueEnrichSelector } from 'lib/hooks/selectors';
+import { useClueComponentSelector, useClueEnrichSelector } from 'lib/hooks/selectors';
 import useAnnotations from 'lib/hooks/useAnnotations';
 import ActionIcon from 'lib/icons/Action';
 import AssessmentIcon from 'lib/icons/Assessment';
@@ -33,8 +32,9 @@ const EnrichedChip: FC<EnrichmentProps & ChipProps> = React.memo(
     slotProps = {},
     ...otherProps
   }) => {
-    const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
-    const anchorRef = useRef<HTMLDivElement>();
+    const translation = useClueComponentSelector(ctx => ctx.i18next);
+    const { t } = translation;
+    const anchorRef = useRef<HTMLDivElement>(null);
 
     const groupType = useContextSelector(ClueGroupContext, ctx => ctx?.type);
     const defaultClassification = useClueEnrichSelector(ctx => ctx.defaultClassification);
@@ -51,8 +51,9 @@ const EnrichedChip: FC<EnrichmentProps & ChipProps> = React.memo(
 
     const [annotations, loading] = useAnnotations(type, value, classification, { skipEnrichment });
 
-    const showInfo = useContextSelector(CluePopupContext, ctx => ctx.showInfo);
-    const closeInfo = useContextSelector(CluePopupContext, ctx => ctx.closeInfo);
+    const showInfo = useContextSelector(CluePopupContext, ctx => ctx?.showInfo);
+    const closeInfo = useContextSelector(CluePopupContext, ctx => ctx?.closeInfo);
+    if (!showInfo || !closeInfo) throw new Error('EnrichedChip requires CluePopupProvider');
 
     const buildOptions = useCallback(() => {
       const options: ShowInfoOptions = {};
@@ -71,7 +72,9 @@ const EnrichedChip: FC<EnrichmentProps & ChipProps> = React.memo(
       () =>
         !hideDetails || useDetailsIcon
           ? (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-              showInfo('details', anchorRef.current, { type, value, classification }, buildOptions());
+              if (anchorRef.current) {
+                showInfo('details', anchorRef.current, { type, value, classification }, buildOptions());
+              }
               otherProps.onClick?.(e);
               e.stopPropagation();
               e.preventDefault();
@@ -82,9 +85,9 @@ const EnrichedChip: FC<EnrichmentProps & ChipProps> = React.memo(
     );
 
     useEffect(() => {
-      if (forceDetails) {
+      if (forceDetails && anchorRef.current) {
         showInfo('details', anchorRef.current, { type, value, classification }, buildOptions());
-      } else {
+      } else if (!forceDetails) {
         closeInfo('details', {
           type,
           value,
@@ -167,7 +170,7 @@ const EnrichedChip: FC<EnrichmentProps & ChipProps> = React.memo(
                 <Iconified icon="ic:outline-info" />
               </Box>
             </Tooltip>
-          ) : null
+          ) : undefined
         }
       />
     );

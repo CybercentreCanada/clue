@@ -10,28 +10,28 @@ import AnnotationDetails from './AnnotationDetails';
  */
 const AnnotationDetailPopover: FC<
   {
-    anchorEl: HTMLElement;
-    enrichRequest: Selector;
+    anchorEl: HTMLElement | null;
+    enrichRequest: Selector | null;
     onClose: PopoverProps['onClose'];
     open: boolean;
-  } & Omit<PopoverProps, 'open'>
+  } & Omit<PopoverProps, 'open' | 'anchorEl'>
 > = React.memo(({ anchorEl, enrichRequest, open, onClose, ...otherProps }) => {
-  const actionRef = useRef<PopoverActions>();
+  const actionRef = useRef<PopoverActions>(null);
 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!open) {
+    if (!open || !enrichRequest) {
       setReady(false);
     }
-  }, [open]);
+  }, [open, enrichRequest]);
 
   return (
     <Popover
       anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
       {...otherProps}
       action={actionRef}
-      open={!!(open && ready)}
+      open={!!(open && anchorEl && enrichRequest && ready)}
       keepMounted={open}
       anchorEl={anchorEl}
       onClose={onClose}
@@ -62,11 +62,13 @@ const AnnotationDetailPopover: FC<
         otherProps.onClick?.(e);
       }}
     >
-      <AnnotationDetails
-        enrichRequest={enrichRequest}
-        setReady={setReady}
-        updatePosition={() => actionRef.current?.updatePosition()}
-      />
+      {enrichRequest && (
+        <AnnotationDetails
+          enrichRequest={enrichRequest}
+          setReady={setReady}
+          updatePosition={() => actionRef.current?.updatePosition()}
+        />
+      )}
     </Popover>
   );
 });

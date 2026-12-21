@@ -22,7 +22,7 @@ export default function useTuiSearchParams() {
   const reactNavigate = useNavigate();
   const [params, setParams] = useSearchParams();
 
-  const _serialize = useCallback((t: TuiSearchTerm<any>): string => {
+  const _serialize = useCallback((t: TuiSearchTerm<any>): string | null => {
     if (isMatcher(t)) {
       return `${t.column}${SPLITER}${t.operator}${SPLITER}${t.value}`;
     } else if (isSorter(t)) {
@@ -55,11 +55,11 @@ export default function useTuiSearchParams() {
       const _params = new URLSearchParams(request.parameters);
 
       request.filters?.forEach(t => {
-        _params.append(FILTER_PARAM, _serialize(t));
+        _params.append(FILTER_PARAM, _serialize(t) ?? 'null');
       });
 
       request.sorters?.forEach(t => {
-        _params.append(SORTER_PARAM, _serialize(t));
+        _params.append(SORTER_PARAM, _serialize(t) ?? 'null');
       });
 
       if (request?.offset !== undefined && request.offset !== null) {
@@ -88,12 +88,14 @@ export default function useTuiSearchParams() {
 
       _deserialize(_params.getAll(SORTER_PARAM), SORTER_PARAM).forEach(t => model.sorters().insert(t));
 
-      if (_params.has(OFFSET_PARAM) && _params.get(OFFSET_PARAM) !== undefined && _params.get(OFFSET_PARAM) !== null) {
-        model.offset(parseInt(_params.get(OFFSET_PARAM)));
+      const offset = _params.get(OFFSET_PARAM);
+      if (offset !== null) {
+        model.offset(parseInt(offset));
       }
 
-      if (_params.has(LIMIT_PARAM) && !!_params.get(LIMIT_PARAM)) {
-        model.limit(parseInt(_params.get(LIMIT_PARAM)));
+      const limit = _params.get(LIMIT_PARAM);
+      if (limit) {
+        model.limit(parseInt(limit));
       }
 
       entries.filter(e => !PARAMETER_NAMES.some(p => p === e[0])).forEach(p => model.parameters().append(p[0], p[1]));

@@ -24,9 +24,9 @@ export interface ClueFetcherContextProps {
   /**
    * Get an access token for the clue API.
    *
-   * @returns An access token valid for use with the clue API.
+   * @returns An access token valid for use with the clue API, or null if unavailable.
    */
-  getToken?: () => string;
+  getToken?: () => string | null;
 
   /**
    * Add modify the Axios request configuration before the request is sent
@@ -36,13 +36,13 @@ export interface ClueFetcherContextProps {
 }
 
 export type ClueFetcherContextType = {
-  fetchSelector: (fetcherId: string, selector: Selector) => Promise<FetcherResult>;
-  getFetcherStatus: (fetcherId: string, taskId: string) => Promise<FetcherResult>;
+  fetchSelector: (fetcherId: string, selector: Selector) => Promise<FetcherResult | null | undefined>;
+  getFetcherStatus: (fetcherId: string, taskId: string) => Promise<FetcherResult | null | undefined>;
   fetchers: { [index: string]: FetcherDefinition };
   fetchCompleted: boolean;
 };
 
-export const ClueFetcherContext = createContext<ClueFetcherContextType>(null);
+export const ClueFetcherContext = createContext<ClueFetcherContextType | null>(null);
 
 export const ClueFetcherProvider: FC<PropsWithChildren<ClueFetcherContextProps>> = ({
   baseURL,
@@ -58,7 +58,9 @@ export const ClueFetcherProvider: FC<PropsWithChildren<ClueFetcherContextProps>>
   const [fetchCompleted, setFetchCompleted] = useState(false);
   const [fetchers, setFetchers] = useState<ClueFetcherContextType['fetchers']>({});
 
-  const fetchRequests = useRef<{ [fetcherId: string]: { [hashKey: string]: Promise<FetcherResult> } }>({});
+  const fetchRequests = useRef<
+    Record<string, Record<string, Promise<FetcherResult | null | undefined> | undefined> | undefined>
+  >({});
 
   const requestConfig = useMemo(() => {
     const headers: AxiosRequestConfig['headers'] = {};
@@ -81,8 +83,9 @@ export const ClueFetcherProvider: FC<PropsWithChildren<ClueFetcherContextProps>>
 
   const fetchSelector: ClueFetcherContextType['fetchSelector'] = useCallback(
     async (fetcherId, selector) => {
-      if (fetchRequests.current[fetcherId]?.[getHashKey(selector)]) {
-        return fetchRequests.current[fetcherId][getHashKey(selector)];
+      const cached = fetchRequests.current[fetcherId]?.[getHashKey(selector)];
+      if (cached) {
+        return cached;
       }
 
       try {
@@ -141,7 +144,9 @@ export const ClueFetcherProvider: FC<PropsWithChildren<ClueFetcherContextProps>>
 
     api.fetchers
       .get(requestConfig)
-      .then(setFetchers)
+      .then(result => {
+        if (result) setFetchers(result);
+      })
       .finally(() => setFetchCompleted(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseURL, ready]);

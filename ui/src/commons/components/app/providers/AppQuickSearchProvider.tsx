@@ -13,7 +13,7 @@ type AppQuickSearchProviderProps = {
   children: ReactElement | ReactElement[];
 };
 
-export const AppQuickSearchContext = createContext<AppQuickSearchContextType>(null);
+export const AppQuickSearchContext = createContext<AppQuickSearchContextType | null>(null);
 
 export default function AppQuickSearchProvider({ search, children }: AppQuickSearchProviderProps) {
   const { preferences } = useAppConfigs();

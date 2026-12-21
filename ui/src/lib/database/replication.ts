@@ -18,7 +18,7 @@ const getToken = (config: DatabaseConfig): string | undefined => {
     throw new Error('getToken must return a token when configured');
   }
 
-  return token;
+  return token ?? undefined;
 };
 
 const buildRequestConfig = (config: DatabaseConfig): AxiosRequestConfig => {
@@ -40,7 +40,7 @@ const buildRequestConfig = (config: DatabaseConfig): AxiosRequestConfig => {
   return requestConfig;
 };
 
-interface EventStreamEntry extends DocumentsWithCheckpoint<SelectorDocType, Checkpoint> {
+interface EventStreamEntry extends DocumentsWithCheckpoint<SelectorDocType, Checkpoint | null> {
   id: number;
   resync?: boolean;
 }
@@ -242,7 +242,7 @@ export const replicateSelectorCollection = async (
 
   const pullStream$ = stream(collection, config);
 
-  const replicationState = replicateRxCollection<SelectorDocType, Checkpoint>({
+  const replicationState = replicateRxCollection<SelectorDocType, Checkpoint | null>({
     collection,
     replicationIdentifier: `clue-replication-${collection.name}`,
     autoStart: false,
@@ -251,13 +251,17 @@ export const replicateSelectorCollection = async (
     waitForLeadership: false,
     push: {
       batchSize: 50,
-      handler: async docs => api.sync.post<SelectorDocType>(collection.name, docs, buildRequestConfig(config))
+      handler: async docs => {
+        const result = await api.sync.post<SelectorDocType>(collection.name, docs, buildRequestConfig(config));
+        if (result == null) throw new Error('Missing replication push response');
+        return result;
+      }
     },
     pull: {
       batchSize: pullBatchSize,
       handler: async (
-        lastCheckpoint: Checkpoint
-      ): Promise<ReplicationPullHandlerResult<SelectorDocType, Checkpoint>> => {
+        lastCheckpoint: Checkpoint | null | undefined
+      ): Promise<ReplicationPullHandlerResult<SelectorDocType, Checkpoint | null>> => {
         const id = lastCheckpoint ? lastCheckpoint.id : null;
         const minTimestamp = lastCheckpoint ? lastCheckpoint.last_updated : 0;
 
@@ -270,19 +274,20 @@ export const replicateSelectorCollection = async (
           buildRequestConfig(config)
         );
 
+        if (result == null) throw new Error('Missing replication pull response');
         if (result.length < pullBatchSize) {
           collection.synced = true;
         }
 
+        const lastDocument = last(result);
         return {
           documents: result,
-          checkpoint:
-            result.length < 1
-              ? null
-              : {
-                  id: last(result).id,
-                  last_updated: last(result).updated_at
-                }
+          checkpoint: !lastDocument
+            ? null
+            : {
+                id: lastDocument.id,
+                last_updated: lastDocument.updated_at
+              }
         };
       },
       stream$: pullStream$

@@ -5,14 +5,13 @@ import { Box, Button, CircularProgress, Collapse, Divider, Modal, Paper, Stack, 
 import type { JSONSchema7 } from 'json-schema';
 import Iconified from 'lib/components/display/icons/Iconified';
 import JSONViewer from 'lib/components/display/json';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import useClueActions from 'lib/hooks/useClueActions';
 import type RunningActionData from 'lib/types/RunningActionData';
 import capitalize from 'lodash-es/capitalize';
 import isEqual from 'lodash-es/isEqual';
 import type { FC } from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import ErrorBoundary from '../ErrorBoundary';
 import { adaptSchema } from './form/schemaAdapter';
 
@@ -32,10 +31,11 @@ const ActionForm: FC<{
   runningActionData: RunningActionData;
 }> = ({ runningActionData }) => {
   const { executeAction, cancelAction } = useClueActions();
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
 
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<JsonFormsCore['errors']>(null);
+  const [errors, setErrors] = useState<JsonFormsCore['errors']>(undefined);
   const [formData, setFormData] = useState<{ [index: string]: any }>(runningActionData?.params);
 
   const [showFormDataJson, setShowFormDataJson] = useState<boolean>(false);
@@ -56,7 +56,10 @@ const ActionForm: FC<{
           if (!!(a_ent as any).order || !!(b_ent as any).order) {
             return (a_ent as any).order - (b_ent as any).order;
           } else {
-            return +formSchema?.required.includes(a_key) - +formSchema?.required.includes(b_key);
+            return (
+              Number(formSchema?.required?.includes(a_key) ?? false) -
+              Number(formSchema?.required?.includes(b_key) ?? false)
+            );
           }
         })
         .map(([key, value]) => ({
@@ -194,7 +197,7 @@ const ActionForm: FC<{
                   <Button
                     color="success"
                     variant="outlined"
-                    disabled={loading || errors?.length > 0}
+                    disabled={loading || (errors?.length ?? 0) > 0}
                     onClick={execute}
                     endIcon={loading && <CircularProgress color="inherit" size={18} />}
                   >

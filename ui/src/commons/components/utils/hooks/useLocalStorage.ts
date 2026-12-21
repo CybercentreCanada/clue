@@ -7,7 +7,13 @@ export default function useLocalStorage(prefix?: string) {
 
   // Get an item from local storage.
   // If a 'prefix' was specified, the 'key' will be appended to the 'prefix' automatically.
-  const get = useCallback(<T>(key: string): T => JSON.parse(localStorage.getItem(_buildKey(key))), [_buildKey]);
+  const get = useCallback(
+    <T>(key: string): T | null => {
+      const stored = localStorage.getItem(_buildKey(key));
+      return stored === null ? null : JSON.parse(stored);
+    },
+    [_buildKey]
+  );
 
   // Set an item to local storage.
   // If a 'prefix' was specified, the 'key' will be appended to the 'prefix' automatically.
@@ -33,7 +39,14 @@ export default function useLocalStorage(prefix?: string) {
   // Get the local storage items {key: string, value: any}.
   // If a 'prefix' key was specified, it will return the items that have a key starting with the prefix.
   // If no 'prefix' was specified, it will return all items.
-  const items = useCallback(() => keys().map(k => ({ key: k, value: JSON.parse(localStorage.getItem(k)) })), [keys]);
+  const items = useCallback(
+    () =>
+      keys().map(k => {
+        const stored = localStorage.getItem(k);
+        return { key: k, value: stored === null ? null : JSON.parse(stored) };
+      }),
+    [keys]
+  );
 
   // Clear all local storage.
   // If a 'prefix' key was specified, it will only clear/remove the items that start with that key.

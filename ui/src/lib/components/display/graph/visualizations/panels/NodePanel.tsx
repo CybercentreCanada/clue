@@ -5,13 +5,13 @@ import NodeCard from '../../elements/NodeCard';
 
 const NodePanel: FC<{
   selectedNodeIds: string[];
-  findNode: (id: string) => RawEntry;
+  findNode: (id: string) => RawEntry | undefined;
 }> = ({ selectedNodeIds, findNode }) => {
   return (
     <>
       {selectedNodeIds
         .map(selectedNodeId => findNode(selectedNodeId))
-        .filter(node => !!node)
+        .filter((node): node is RawEntry => node !== undefined)
         .map(node => (
           <NodeCard key={node.id} node={node} />
         ))}

@@ -3,7 +3,7 @@ import { ClueUIPluginProvider } from 'lib/hooks/ClueUIPluginContext';
 import type { FC, PropsWithChildren } from 'react';
 import type { ClueActionProps } from './ClueActionContext';
 import { ClueActionProvider } from './ClueActionContext';
-import type { ClueComponentContextType } from './ClueComponentContext';
+import type { ClueComponentProviderProps } from './ClueComponentContext';
 import { ClueComponentProvider } from './ClueComponentContext';
 import type { ClueConfigContextProps } from './ClueConfigProvider';
 import { ClueConfigProvider } from './ClueConfigProvider';
@@ -18,7 +18,7 @@ const ClueProvider: FC<
   PropsWithChildren<
     ClueEnrichProps &
       ClueActionProps &
-      ClueComponentContextType &
+      ClueComponentProviderProps &
       ClueDatabaseContextProps &
       ClueConfigContextProps &
       ClueUIPluginProviderProps

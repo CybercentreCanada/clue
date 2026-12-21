@@ -9,8 +9,8 @@ import { NotificationHeader } from './NotificationHeader';
 import { NotificationItems } from './NotificationItems';
 
 export type NotificationProps = {
-  notifications: FeedItem[];
-  ItemComponent: FC<ItemComponentProps>;
+  notifications: FeedItem[] | null;
+  ItemComponent: FC<ItemComponentProps> | null;
   drawer?: boolean;
   initialPageSize?: number;
   loadingPageDelta?: number;

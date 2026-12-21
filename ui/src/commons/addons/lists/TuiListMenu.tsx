@@ -4,12 +4,12 @@ import { CSSProperties, memo, ReactElement } from 'react';
 const MY_PROPS = ['permanent', 'placement'];
 
 const PLACEMENTS = {
-  right: { top: 0, right: 0, bottom: 0, left: null },
-  left: { top: 0, right: null, bottom: 0, left: 0 },
-  'top-left': { top: 0, right: null, bottom: null, left: 0 },
-  'top-right': { top: 0, right: 0, bottom: null, left: null },
-  'bottom-left': { top: null, right: null, bottom: 0, left: 0 },
-  'bottom-right': { top: null, right: 0, bottom: 0, left: null }
+  right: { top: 0, right: 0, bottom: 0, left: undefined },
+  left: { top: 0, right: undefined, bottom: 0, left: 0 },
+  'top-left': { top: 0, right: undefined, bottom: undefined, left: 0 },
+  'top-right': { top: 0, right: 0, bottom: undefined, left: undefined },
+  'bottom-left': { top: undefined, right: undefined, bottom: 0, left: 0 },
+  'bottom-right': { top: undefined, right: 0, bottom: 0, left: undefined }
 };
 
 type TuiListMenuProps = {
@@ -23,13 +23,13 @@ type TuiListMenuProps = {
 export type TuiListMenuPlacement = keyof typeof PLACEMENTS;
 
 const TuiListMenuRoot = styled('div', { shouldForwardProp: prop => !MY_PROPS.includes(prop as string) })<{
-  permanent: boolean;
-  placement: TuiListMenuPlacement;
+  permanent?: boolean;
+  placement?: TuiListMenuPlacement;
 }>(({ theme, permanent, placement }) => {
-  const position = PLACEMENTS[placement];
+  const position = placement ? PLACEMENTS[placement] : undefined;
   return {
     ...(position || {}),
-    zIndex: position ? 100 : null,
+    zIndex: position ? 100 : undefined,
     display: permanent ? 'flex' : 'none',
     position: position ? 'absolute' : 'inherit',
     alignItems: 'center',

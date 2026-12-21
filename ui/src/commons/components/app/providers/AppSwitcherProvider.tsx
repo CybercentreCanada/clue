@@ -7,7 +7,7 @@ type AppSwitcherProviderProps = {
   children: ReactNode;
 };
 
-export const AppSwitcherContext = createContext<AppSwitcherContextType>(null);
+export const AppSwitcherContext = createContext<AppSwitcherContextType | null>(null);
 
 export default function AppSwitcherProvider({ children }: AppSwitcherProviderProps) {
   const { preferences } = useAppConfigs();

@@ -7,7 +7,6 @@ import * as _static from 'api/static';
 import * as sync from 'api/sync';
 import * as v2 from 'api/v2';
 import type { AxiosRequestConfig, RawAxiosRequestHeaders } from 'axios';
-import type { ClueResponse } from 'lib/types/network';
 import { StorageKey } from 'lib/utils/constants';
 import AxiosClient from 'rest/AxiosClient';
 import type { URLSearchParams } from 'url';
@@ -70,7 +69,7 @@ const format = (_uri: string, baseURL?: string): string => {
  * @param searchParams  -  a list of search parameters to join with the uri.
  * @returns a uri with the search parameters.
  */
-export const joinParams = (_uri: string, searchParams?: URLSearchParams): string => {
+export const joinParams = (_uri: string, searchParams?: URLSearchParams | null): string => {
   return `${_uri}${searchParams ? `${_uri.indexOf('?') > 0 ? '&' : '?'}${searchParams.toString()}` : ''}`;
 };
 
@@ -86,7 +85,7 @@ export const joinParams = (_uri: string, searchParams?: URLSearchParams): string
  * @param searchParams the search parameters to append to the uri.
  * @returns a uri that joins `uri1` and `uri2` with the specified `_search` parameters.
  */
-export const joinUri = (uri1: string, uri2: string, searchParams?: URLSearchParams): string => {
+export const joinUri = (uri1: string, uri2: string, searchParams?: URLSearchParams | null): string => {
   const _uri = format(urlJoin(uri1, uri2));
   return searchParams ? joinParams(_uri, searchParams) : _uri;
 };
@@ -113,55 +112,42 @@ export const setHeaders = (ifMatch?: string): HeadersInit => {
   return headers;
 };
 
-/**
- * Generic fetch implementation for Clue API.
- *
- * This function will format the specified `url` with {@link format} before issuing the fetch.
- *
- * @param _uri - the uri to fetch.
- * @param method - the http method to use.
- * @param body - the body of the request.
- * @returns the `api_response` object of the returned {@link ClueResponse}.
- */
-export const hfetch = async <R>(
+/** A successful response or a reason that no response is available. */
+export type HttpResult<R> = { kind: 'success'; value: R } | { kind: 'missing-response' } | { kind: 'unauthenticated' };
+
+/** Perform a request while retaining the reason an API response is unavailable. Other HTTP errors are thrown. */
+export const hfetchResult = async <R>(
   _uri: string,
   method: 'get' | 'post' | 'put' | 'delete' | 'patch' = 'get',
   body?: any,
-  searchParams?: URLSearchParams,
+  searchParams?: URLSearchParams | null,
   axiosConfig?: AxiosRequestConfig
-): Promise<R> => {
+): Promise<HttpResult<R>> => {
   const authToken = getLocalStored(StorageKey.APP_TOKEN);
 
-  const config: AxiosRequestConfig = {
-    ...axiosConfig,
-    headers: {
-      ...axiosConfig?.headers,
-      'Content-Type': 'application/json',
-      'X-XSRF-TOKEN': getXSRFCookie()
-    } as RawAxiosRequestHeaders
+  const headers: RawAxiosRequestHeaders = {
+    ...axiosConfig?.headers,
+    'Content-Type': 'application/json',
+    'X-XSRF-TOKEN': getXSRFCookie()
   };
 
   // Set the token if it exists and hasn't already been set
-  if (authToken && !config.headers.Authorization) {
-    config.headers.Authorization = `Bearer ${authToken}`;
+  if (authToken && !headers.Authorization) {
+    headers.Authorization = `Bearer ${authToken}`;
   }
 
+  const config: AxiosRequestConfig = { ...axiosConfig, headers };
+
   // Wait for it ....
-  const [json, statusCode] = await client.fetch<ClueResponse<R>>(
-    format(_uri, config.baseURL),
-    method,
-    body,
-    searchParams,
-    config
-  );
+  const [json, statusCode] = await client.fetch<R>(format(_uri, config.baseURL), method, body, searchParams, config);
 
   if (!json) {
-    return null;
+    return { kind: 'missing-response' };
   }
 
   // Did it work?
   if (statusCode < 300 || statusCode === 304) {
-    return json.api_response as R;
+    return { kind: 'success', value: json.api_response };
   }
 
   if (statusCode === 401) {
@@ -173,8 +159,8 @@ export const hfetch = async <R>(
     if (!_uri.includes('/auth/login') && getLocalStored(StorageKey.REFRESH_TOKEN)) {
       //Refresh access token if possible
       //And re-execute the previous api call (seamless)
-      const refreshToken: string = getLocalStored(StorageKey.REFRESH_TOKEN);
-      const provider: string = getLocalStored(StorageKey.PROVIDER);
+      const refreshToken = getLocalStored(StorageKey.REFRESH_TOKEN);
+      const provider = getLocalStored(StorageKey.PROVIDER);
       const refreshResponse = await api.auth.login.post({
         refresh_token: refreshToken,
         provider: provider
@@ -182,7 +168,7 @@ export const hfetch = async <R>(
 
       if (refreshResponse) {
         saveLoginCredential(refreshResponse);
-        const result = await hfetch<R>(_uri, method, body, searchParams);
+        const result = await hfetchResult<R>(_uri, method, body, searchParams);
 
         removeLocalStored(StorageKey.NEXT_LOCATION);
         removeLocalStored(StorageKey.NEXT_SEARCH);
@@ -193,7 +179,7 @@ export const hfetch = async <R>(
 
     saveLoginCredential({});
 
-    return;
+    return { kind: 'unauthenticated' };
   }
 
   // Throw it back.
@@ -203,6 +189,25 @@ export const hfetch = async <R>(
       cause: json
     }
   );
+};
+
+/** Compatibility adapter for callers that use null/undefined for unavailable responses. */
+export const hfetch = async <R>(
+  _uri: string,
+  method: 'get' | 'post' | 'put' | 'delete' | 'patch' = 'get',
+  body?: any,
+  searchParams?: URLSearchParams | null,
+  axiosConfig?: AxiosRequestConfig
+): Promise<R | null | undefined> => {
+  const result = await hfetchResult<R>(_uri, method, body, searchParams, axiosConfig);
+  switch (result.kind) {
+    case 'success':
+      return result.value;
+    case 'missing-response':
+      return null;
+    case 'unauthenticated':
+      return undefined;
+  }
 };
 
 /**
@@ -215,9 +220,9 @@ export const hfetch = async <R>(
  */
 export const hget = <R = any>(
   _uri: string,
-  searchParams?: URLSearchParams,
+  searchParams?: URLSearchParams | null,
   config: AxiosRequestConfig = {}
-): Promise<R> => {
+): Promise<R | null | undefined> => {
   return hfetch<R>(_uri, 'get', null, searchParams, config);
 };
 
@@ -230,7 +235,11 @@ export const hget = <R = any>(
  * @param body - the body of the request.
  * @returns the `api_response` object of the returned {@link ClueResponse}.
  */
-export const hpost = <R = any>(_uri: string, body: any, config: AxiosRequestConfig = {}): Promise<R> => {
+export const hpost = <R = any>(
+  _uri: string,
+  body: any,
+  config: AxiosRequestConfig = {}
+): Promise<R | null | undefined> => {
   return hfetch<R>(_uri, 'post', body, undefined, config);
 };
 
@@ -243,7 +252,11 @@ export const hpost = <R = any>(_uri: string, body: any, config: AxiosRequestConf
  * @param body - the body of the request.
  * @returns the `api_response` object of the returned {@link ClueResponse}.
  */
-export const hput = <R = any>(_uri: string, body: any, config: AxiosRequestConfig = {}): Promise<R> => {
+export const hput = <R = any>(
+  _uri: string,
+  body: any,
+  config: AxiosRequestConfig = {}
+): Promise<R | null | undefined> => {
   return hfetch<R>(_uri, 'put', body, undefined, config);
 };
 
@@ -256,7 +269,11 @@ export const hput = <R = any>(_uri: string, body: any, config: AxiosRequestConfi
  * @param body - the body of the request.
  * @returns the `api_response` object of the returned {@link ClueResponse}.
  */
-export const hpatch = <R = any>(_uri: string, body: any, config: AxiosRequestConfig = {}): Promise<R> => {
+export const hpatch = <R = any>(
+  _uri: string,
+  body: any,
+  config: AxiosRequestConfig = {}
+): Promise<R | null | undefined> => {
   return hfetch<R>(_uri, 'patch', body, undefined, config);
 };
 
@@ -268,7 +285,11 @@ export const hpatch = <R = any>(_uri: string, body: any, config: AxiosRequestCon
  * @param _uri - the uri to fetch.
  * @returns the `api_response` object of the returned {@link ClueResponse}.
  */
-export const hdelete = <R = any>(_uri: string, body = null, config: AxiosRequestConfig = {}): Promise<R> => {
+export const hdelete = <R = any>(
+  _uri: string,
+  body: unknown = null,
+  config: AxiosRequestConfig = {}
+): Promise<R | null | undefined> => {
   return hfetch<R>(_uri, 'delete', body, undefined, config);
 };
 

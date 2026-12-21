@@ -41,7 +41,7 @@ const UIPlugins: FC = () => {
   const pluginStore = usePluginStore();
 
   const monaco = useMonaco();
-  const editor = useRef<editor.IStandaloneCodeEditor>(null);
+  const editor = useRef<editor.IStandaloneCodeEditor | null>(null);
 
   const [pluginName, setPluginName] = useState('');
 
@@ -198,7 +198,7 @@ const UIPlugins: FC = () => {
         }
       });
 
-      let darkBackground = myTheme.palette.dark.background.paper;
+      let darkBackground = myTheme.palette?.dark?.background?.paper ?? themeBuilder.darkTheme.palette.background.paper;
       // monaco doesn't like colours in the form #fff, with only three digits.
       if (darkBackground.startsWith('#') && darkBackground.length < 7) {
         darkBackground = darkBackground.replace(/(\w)/g, '$1$1');

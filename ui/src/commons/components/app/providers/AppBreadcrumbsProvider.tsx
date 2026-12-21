@@ -13,7 +13,7 @@ type AppBreadcrumbsProviderProps = {
   children: ReactNode;
 };
 
-export const AppBreadcrumbsContext = createContext<AppBreadcrumbsContextType>(null);
+export const AppBreadcrumbsContext = createContext<AppBreadcrumbsContextType | null>(null);
 
 export default function AppBreadcrumbsProvider({ children }: AppBreadcrumbsProviderProps) {
   const { pathname } = useLocation();

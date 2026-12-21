@@ -9,7 +9,7 @@ export const uri = () => {
   return joinUri(parentUri(), 'actions');
 };
 
-const get = (config?: AxiosRequestConfig): Promise<ActionDefinitionsResponse> => {
+const get = (config?: AxiosRequestConfig): Promise<ActionDefinitionsResponse | null | undefined> => {
   return hget(uri(), null, config);
 };
 
@@ -19,10 +19,10 @@ const post = (
   params: { [index: string]: any },
   context: ActionContextInformation | null,
   options: {
-    timeout?: number;
+    timeout?: number | null;
   } = { timeout: null },
   config?: AxiosRequestConfig
-): Promise<ActionResult> => {
+): Promise<ActionResult | null | undefined> => {
   const searchParams: string[] = [];
 
   if (!isNil(options.timeout)) {

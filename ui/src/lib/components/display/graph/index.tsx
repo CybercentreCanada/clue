@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 import { parseEvent } from 'commons/components/utils/keyboard';
 import * as d3 from 'd3';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import useComparator from 'lib/hooks/useComparator';
 import { useMyLocalStorageItem } from 'lib/hooks/useMyLocalStorage';
 import type { NestedDataset } from 'lib/types/graph';
@@ -26,7 +26,6 @@ import { StorageKey } from 'lib/utils/constants';
 import get from 'lodash-es/get';
 import type { FC, KeyboardEventHandler } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 import { cssImportant } from '../../../utils/graph';
 import Iconified from '../icons/Iconified';
 import ExpandMoreButton from './ExpandMoreButton';
@@ -35,12 +34,13 @@ import NodePanel from './visualizations/panels/NodePanel';
 import Tree from './visualizations/tree';
 
 const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx = {} }) => {
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
   const theme = useTheme();
   const isDark = useMemo(() => theme.palette.mode === 'dark', [theme]);
   const { runComparator } = useComparator();
 
-  const svgRef = useRef<SVGSVGElement>();
+  const svgRef = useRef<SVGSVGElement>(null);
   const pointRef = useRef<DOMPoint>();
 
   const [showMousePos] = useMyLocalStorageItem(StorageKey.SHOW_MOUSE_POS, false);
@@ -51,7 +51,7 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
   const [showPanel, setShowPanel] = useState(false);
 
   const nodeIds = useMemo(() => (graph?.data ?? []).flat(2).map(node => node.id), [graph?.data]);
-  const zoom = useMemo(() => d3.zoom().scaleExtent([0.1, 6]), []);
+  const zoom = useMemo(() => d3.zoom<SVGSVGElement, unknown>().scaleExtent([0.1, 6]), []);
 
   const [currentZoom, setCurrentZoom] = useState<d3.ZoomTransform>(d3.zoomIdentity);
   const [nodeId, setNodeId] = useState('');
@@ -87,8 +87,9 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
       return;
     }
 
-    const nodeToGet = checkForNode(nodeId.replace(/[^A-Za-z0-9]*/g, ''));
-    if (nodeToGet.empty()) {
+    const nodeToGet = checkForNode(nodeId.replace(/[^A-Za-z0-9]*/g, '')).node();
+    const svgElement = svgRef.current;
+    if (!nodeToGet || !svgElement) {
       setHasError(true);
       return;
     }
@@ -96,10 +97,10 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
     setHasError(false);
     setSelectedNodeIds([nodeId]);
 
-    const clientRect = svgRef.current.getBoundingClientRect();
+    const clientRect = svgElement.getBoundingClientRect();
 
-    const svg = d3.select(svgRef.current);
-    const box = nodeToGet.node().getBBox();
+    const svg = d3.select(svgElement);
+    const box = nodeToGet.getBBox();
 
     svg
       .transition()
@@ -129,27 +130,28 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
 
   const resetZoom = useCallback(
     (instant = false) => {
-      if (!graph) {
+      const svgElement = svgRef.current;
+      if (!graph || !svgElement) {
         return;
       }
-      const box = d3.select(svgRef.current).select<SVGGElement>('#view').node().getBBox();
+      const view = d3.select(svgElement).select<SVGGElement>('#view').node();
+      if (!view) return;
+      const box = view.getBBox();
 
-      const clientRect = svgRef.current.getBoundingClientRect();
+      const clientRect = svgElement.getBoundingClientRect();
 
       const zoomLevel = Math.min(clientRect.width / (box.width + 25), (clientRect.height - 96) / box.height);
 
-      let selection = d3.select<SVGElement, any>(svgRef.current);
-      if (!instant) {
-        selection = selection.transition().duration(500) as any;
+      const selection = d3.select(svgElement);
+      const transform = d3.zoomIdentity
+        .translate(clientRect.width / 2, (clientRect.height + 96) / 2)
+        .scale(zoomLevel)
+        .translate(-box.width / 2, -box.height / 2 - 10);
+      if (instant) {
+        selection.call(zoom.transform, transform);
+      } else {
+        selection.transition().duration(500).call(zoom.transform, transform);
       }
-
-      selection.call(
-        zoom.transform,
-        d3.zoomIdentity
-          .translate(clientRect.width / 2, (clientRect.height + 96) / 2)
-          .scale(zoomLevel)
-          .translate(-box.width / 2, -box.height / 2 - 10)
-      );
     },
     [zoom.transform, graph]
   );
@@ -157,23 +159,27 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
   const onNodeSelectionChanged = useCallback(_nodeIds => setSelectedNodeIds(_nodeIds), []);
 
   useEffect(() => {
-    if (!graph) {
+    const svgElement = svgRef.current;
+    if (!graph || !svgElement) {
       return;
     }
-    pointRef.current = svgRef.current.createSVGPoint();
+    pointRef.current = svgElement.createSVGPoint();
 
-    d3.select(svgRef.current).call(
+    d3.select(svgElement).call(
       zoom.on('zoom', event => {
         setCurrentZoom?.(event.transform);
-        d3.select(svgRef.current).select('#view').attr('transform', event.transform);
+        d3.select(svgElement).select('#view').attr('transform', event.transform);
       })
     );
   }, [setCurrentZoom, zoom, viz, graph]);
 
   useEffect(() => {
-    if (showMousePos) {
-      d3.select(svgRef.current).on('mousemove', event => {
-        const _zoom = d3.zoomTransform(d3.select(svgRef.current).select<SVGGElement>('#view').node());
+    const svgElement = svgRef.current;
+    if (showMousePos && svgElement) {
+      d3.select(svgElement).on('mousemove', event => {
+        const view = d3.select(svgElement).select<SVGGElement>('#view').node();
+        if (!view) return;
+        const _zoom = d3.zoomTransform(view);
         setAbsoluteMousePos(_zoom.invert(d3.pointer(event)).map(n => n.toFixed(0)) as [string, string]);
         setRelativeMousePos(d3.pointer(event).map(n => n.toFixed(0)) as [string, string]);
       });
@@ -221,7 +227,7 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
         <Tree
           svgRef={svgRef}
           graph={graph}
-          labelKeys={labelKeys}
+          labelKeys={labelKeys ?? []}
           onNodeSelectionChanged={onNodeSelectionChanged}
           zoom={currentZoom}
           options={treeOptions}
@@ -353,7 +359,7 @@ const Graph: FC<{ graph: NestedDataset; sx?: StackProps['sx'] }> = ({ graph, sx 
             >
               <Autocomplete
                 disablePortal
-                onChange={(__, value) => onNodeChange(value.id)}
+                onChange={(__, value) => onNodeChange(value?.id ?? '')}
                 onKeyDown={onKeyPress}
                 options={suggestions}
                 sx={{ width: '400px' }}

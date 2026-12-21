@@ -2,15 +2,15 @@ import { TuiPhraseAnalysis, TuiPhraseToken } from '.';
 import TuiPhraseConsumer from './TuiPhraseConsumer';
 
 export default abstract class TuiPhraseLexer {
-  private _phrase: string = null;
+  private _phrase = '';
 
-  private _buffer: string[] = null;
+  private _buffer: string[] = [];
 
-  private _tokens: TuiPhraseToken[] = null;
+  private _tokens: TuiPhraseToken[] = [];
 
-  private _consumers: TuiPhraseConsumer<TuiPhraseLexer>[] = null;
+  private _consumers: TuiPhraseConsumer<TuiPhraseLexer>[] = [];
 
-  private _consumer: TuiPhraseConsumer<TuiPhraseLexer> = null;
+  private _consumer: TuiPhraseConsumer<TuiPhraseLexer> | undefined;
 
   private _startIndex: number = 0;
 
@@ -19,6 +19,7 @@ export default abstract class TuiPhraseLexer {
   private find(cursor: number, tokens: TuiPhraseToken[]): { token: TuiPhraseToken; index: number } {
     const index = tokens.findIndex(t => t.startIndex <= cursor && cursor <= t.endIndex);
     const token = tokens.at(index);
+    if (!token) throw new Error('Cannot find a phrase token');
     return { index, token };
   }
 
@@ -27,7 +28,7 @@ export default abstract class TuiPhraseLexer {
     this._buffer = [];
     this._tokens = [];
     this._consumers = this.consumers();
-    this._consumer = null;
+    this._consumer = undefined;
     this._startIndex = 0;
     this._endIndex = -1;
 
@@ -63,7 +64,7 @@ export default abstract class TuiPhraseLexer {
         if (token) {
           this._tokens.push(token);
           this._buffer = [];
-          this._consumer = null;
+          this._consumer = undefined;
           this._startIndex = this._endIndex + 1;
         }
       }
@@ -100,7 +101,7 @@ export default abstract class TuiPhraseLexer {
     };
   }
 
-  public lock(): TuiPhraseConsumer<TuiPhraseLexer> {
+  public lock(): TuiPhraseConsumer<TuiPhraseLexer> | undefined {
     return this._consumers.find(c => c.lock(this));
   }
 

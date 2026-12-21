@@ -1,6 +1,6 @@
 import { FC, memo } from 'react';
 
-export const NotificationItemImage: FC<{ image?: string }> = memo(
+export const NotificationItemImage: FC<{ image?: string | null }> = memo(
   ({ image = null }) =>
     image && (
       <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>

@@ -4,7 +4,7 @@ import { TuiListItem } from '.';
 export type TuiListMethodsState<T> = {
   load: (items: TuiListItem<T>[]) => void;
   move: (index: number) => void;
-  select: (item: TuiListItem<T>, index: number) => TuiListItem<T>;
+  select: (item: TuiListItem<T>, index: number) => TuiListItem<T> | null;
   replace: (item: TuiListItem<T>, newItem: TuiListItem<T>) => void;
   replaceById: (item: TuiListItem<T>, newItem: TuiListItem<T>) => void;
   remove: (id: string) => void;

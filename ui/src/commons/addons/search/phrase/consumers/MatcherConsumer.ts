@@ -33,10 +33,11 @@ export default class MatcherConsumer extends PhraseConsumer<SearchPhraseLexer> {
     return false;
   }
 
-  public consume(lexer: SearchPhraseLexer): TuiPhraseToken {
+  public consume(lexer: SearchPhraseLexer): TuiPhraseToken | null {
     if (lexer.aheadStartsWithAny(true, ...SEPARATORS) || lexer.aheadIsEmpty(true)) {
       const input = this.bufferValue() + this.matcherValue.join('');
       const result = MATCHER_REGEX.exec(input);
+      if (!result) return null;
 
       // TODO: use match index to parse out extranuous text from input.
       // TODO: parse it out as a Word.
@@ -60,7 +61,7 @@ export default class MatcherConsumer extends PhraseConsumer<SearchPhraseLexer> {
       });
 
       const token = tokens.at(0);
-      return { ...token, children: tokens.slice(1) };
+      return token ? { ...token, children: tokens.slice(1) } : null;
     }
     return null;
   }

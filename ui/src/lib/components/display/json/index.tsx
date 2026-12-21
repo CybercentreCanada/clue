@@ -3,16 +3,15 @@ import type { StackProps } from '@mui/material';
 import { Skeleton, Stack, useTheme } from '@mui/material';
 import { TuiPhrase } from 'commons/addons/controls';
 import { flatten } from 'flat';
-import { ClueComponentContext } from 'lib/hooks/ClueComponentContext';
+import { useClueComponentSelector } from 'lib/hooks/selectors';
 import { useMyLocalStorageItem } from 'lib/hooks/useMyLocalStorage';
 import { StorageKey } from 'lib/utils/constants';
 import { removeEmpty, searchObject } from 'lib/utils/utils';
 import type { ComponentType, FC } from 'react';
 import { lazy, useEffect, useMemo, useState } from 'react';
-import { useContextSelector } from 'use-context-selector';
 
 const JSONViewer: FC<{
-  data: object;
+  data: object | undefined;
   collapse?: boolean;
   forceCompact?: boolean;
   hideSearch?: boolean;
@@ -25,10 +24,11 @@ const JSONViewer: FC<{
 
   const [compact] = useMyLocalStorageItem<boolean>(StorageKey.COMPACT_JSON);
   const [flat] = useMyLocalStorageItem<boolean>(StorageKey.FLATTEN_JSON);
-  const _ProvidedReactJson = useContextSelector(ClueComponentContext, ctx => ctx?.ReactJson);
-  const { t } = useContextSelector(ClueComponentContext, ctx => ctx?.i18next);
+  const _ProvidedReactJson = useClueComponentSelector(ctx => ctx.ReactJson);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
 
-  const [ReactJson, setReactJson] = useState<ComponentType<ReactJsonViewProps>>(null);
+  const [ReactJson, setReactJson] = useState<ComponentType<ReactJsonViewProps> | null>(null);
   const [query, setQuery] = useState('');
 
   const isDark = useMemo(() => theme.palette.mode === 'dark', [theme]);

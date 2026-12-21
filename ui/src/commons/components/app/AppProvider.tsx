@@ -28,7 +28,7 @@ export type AppProviderProps<U extends AppUser> = {
   children: ReactNode;
 };
 
-export const AppContext = createContext<AppContextType>(null);
+export const AppContext = createContext<AppContextType | null>(null);
 
 export default function AppProvider<U extends AppUser>({
   theme,

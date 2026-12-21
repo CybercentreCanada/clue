@@ -227,7 +227,9 @@ describe('useMyLocalStorage', () => {
     });
 
     it('should remove item from localStorage when setting null or undefined', () => {
-      const { result } = renderHook(() => useMyLocalStorageItem(StorageKey.PROVIDER, 'initial'));
+      const { result } = renderHook(() =>
+        useMyLocalStorageItem<string | null | undefined>(StorageKey.PROVIDER, 'initial')
+      );
 
       const [, setValue] = result.current;
 

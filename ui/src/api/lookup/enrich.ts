@@ -13,12 +13,12 @@ export const post = (
   sources: string[] = [],
   options: {
     classification?: string;
-    timeout?: number;
+    timeout?: number | null;
     includeRaw?: boolean;
     noCache?: boolean;
   } = { timeout: null, includeRaw: false, noCache: false },
   config?: AxiosRequestConfig
-): Promise<BulkEnrichResponses> => {
+): Promise<BulkEnrichResponses | null | undefined> => {
   const searchParams: string[] = [];
 
   if (sources?.length > 0) {

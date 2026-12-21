@@ -7,7 +7,8 @@ import { memo, useEffect, useState } from 'react';
  * The Annotation Popover is for showing a permanent popover on click with interactivity. For showing data on hover, use Annotation Popper.
  */
 const SourcePicker: FC = () => {
-  const { t } = useClueComponentSelector(ctx => ctx.i18next);
+  const translation = useClueComponentSelector(ctx => ctx.i18next);
+  const { t } = translation;
   const availableSources = useClueEnrichSelector(state => state.availableSources);
   const sources = useClueEnrichSelector(state => state.sources);
   const setSources = useClueEnrichSelector(state => state.setSources);

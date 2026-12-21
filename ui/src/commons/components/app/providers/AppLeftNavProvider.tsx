@@ -11,7 +11,7 @@ type LeftNavProviderProps = {
   children: ReactNode;
 };
 
-export const AppLeftNavContext = createContext<AppLeftNavContextType>(null);
+export const AppLeftNavContext = createContext<AppLeftNavContextType | null>(null);
 
 export default function AppLeftNavProvider({ children }: LeftNavProviderProps) {
   const { preferences } = useAppConfigs();

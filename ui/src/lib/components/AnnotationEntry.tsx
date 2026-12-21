@@ -59,7 +59,7 @@ const AnnotatonEntry: FC<{
       ))}
       <Stack direction="row">
         <Typography variant="caption" color="text.secondary" fontSize="10px">
-          {twitterShort(annotation.timestamp)}
+          {annotation.timestamp ? twitterShort(annotation.timestamp) : '?'}
         </Typography>
         <div style={{ flex: 1 }} />
         {!!annotation.latency && (

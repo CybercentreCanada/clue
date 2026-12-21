@@ -23,7 +23,7 @@ export const TuiIconButtonMenu: FC<TuiIconButtonSelectProps> = ({
   OptionsPaperProps,
   ...chipProps
 }) => {
-  const anchorRef = useRef<HTMLDivElement>();
+  const anchorRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<boolean>(false);
 
   return (

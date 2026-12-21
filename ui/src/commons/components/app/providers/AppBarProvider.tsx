@@ -18,7 +18,7 @@ type AppTopNavProviderProps = {
   children: ReactElement | ReactElement[];
 };
 
-export const AppBarContext = createContext<AppBarContextType>(null);
+export const AppBarContext = createContext<AppBarContextType | null>(null);
 
 export default function AppBarProvider({ search, notification, children }: AppTopNavProviderProps) {
   const configs = useAppConfigs();

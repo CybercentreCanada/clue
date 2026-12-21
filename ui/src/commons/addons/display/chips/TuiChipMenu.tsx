@@ -30,7 +30,7 @@ export type TuiChipMenuProps = Omit<ChipProps, 'label'> & {
 };
 
 export const TuiChipMenu: FC<TuiChipMenuProps> = ({ title, options, ...chipProps }) => {
-  const anchorRef = useRef<HTMLDivElement>();
+  const anchorRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   const [open, setOpen] = useState<boolean>(false);
 
@@ -40,9 +40,9 @@ export const TuiChipMenu: FC<TuiChipMenuProps> = ({ title, options, ...chipProps
         <Chip
           {...chipProps}
           label={title}
-          onClick={options?.length > 0 && (() => setOpen(!open))}
-          deleteIcon={options?.length > 0 && (open ? <ArrowDropUp /> : <ArrowDropDown />)}
-          onDelete={options?.length > 0 && (() => setOpen(!open))}
+          onClick={options?.length > 0 ? () => setOpen(!open) : undefined}
+          deleteIcon={options?.length > 0 ? open ? <ArrowDropUp /> : <ArrowDropDown /> : undefined}
+          onDelete={options?.length > 0 ? () => setOpen(!open) : undefined}
         />
         <Popper
           anchorEl={anchorRef?.current}
